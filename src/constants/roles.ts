@@ -28,3 +28,18 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   [USER_ROLES.ACCOUNTANT]: "Accountant",
   [USER_ROLES.VIEWER]: "Viewer",
 };
+
+/** What each role can do, in plain words, shown while choosing a role. */
+export const USER_ROLE_SUMMARIES: Record<UserRole, string> = {
+  [USER_ROLES.OWNER]: "Can do everything, including company settings and staff logins.",
+  [USER_ROLES.MANAGER]: "Can do everything except company settings and staff logins.",
+  [USER_ROLES.WORKER]:
+    "Sends out, receives back, counts stock and handles repairs and upkeep. Cannot see invoices, payments or other money.",
+  [USER_ROLES.ACCOUNTANT]:
+    "Handles invoices, payments, expenses and the accounts. Can look at the rest but not change orders or stock.",
+  [USER_ROLES.VIEWER]: "Can look at everything but change nothing.",
+};
+
+export function describeRole(role: string | undefined): string {
+  return USER_ROLE_SUMMARIES[role as UserRole] ?? "Choose what this person is allowed to do.";
+}

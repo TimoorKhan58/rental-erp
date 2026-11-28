@@ -31,11 +31,10 @@ export function UserListPage() {
   return (
     <PageContainer className="space-y-5">
       <PageHeader
-        title="Users"
-        description="Manage user accounts, roles, and sign-in status."
+        title="Staff and logins"
+        description="Who can sign in to RentCore, and what each person is allowed to do."
         breadcrumbs={[
-          { label: "Dashboard", href: ROUTES.dashboard },
-          { label: "Users" },
+          { label: "Staff and logins" },
         ]}
         actions={
           canCreate ? (
@@ -43,7 +42,7 @@ export function UserListPage() {
               leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
               render={<Link href={ROUTES.usersNew} />}
             >
-              New user
+              Add staff
             </AppButton>
           ) : null
         }

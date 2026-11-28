@@ -3,7 +3,6 @@
 import { Suspense } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { AccessDeniedState, LoadingState } from "@/components/feedback";
-import { ROUTES } from "@/config/routes";
 import { useAuditPermissions } from "../hooks";
 import { AuditListTable } from "../tables";
 
@@ -33,11 +32,10 @@ export function AuditListPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Activity Log"
+        title="Activity log"
         description="Every change made in RentCore: who did it, what changed and when. Read only."
         breadcrumbs={[
-          { label: "Dashboard", href: ROUTES.dashboard },
-          { label: "Audit" },
+          { label: "Activity log" },
         ]}
       />
 

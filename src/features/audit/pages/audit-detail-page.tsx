@@ -86,8 +86,7 @@ export function AuditDetailPage({ auditId }: AuditDetailPageProps) {
         title={`Audit ${audit.id.slice(0, 8)}…`}
         description={`${audit.module} · ${audit.entityName}`}
         breadcrumbs={[
-          { label: "Dashboard", href: ROUTES.dashboard },
-          { label: "Audit", href: ROUTES.audit },
+          { label: "Activity log", href: ROUTES.audit },
           { label: audit.id.slice(0, 8) },
         ]}
         actions={
