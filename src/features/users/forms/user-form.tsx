@@ -11,7 +11,7 @@ import {
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { SectionCard } from "@/components/design-system/card";
-import { USER_ROLE_LABELS, USER_ROLE_LIST, USER_ROLES } from "@/constants/roles";
+import { describeRole, USER_ROLE_LABELS, USER_ROLE_LIST, USER_ROLES } from "@/constants/roles";
 import {
   createUserFormSchema,
   updateUserFormSchema,
@@ -105,22 +105,22 @@ function CreateUserForm({
   return (
     <AppForm form={form} onSubmit={onSubmit} className="space-y-6">
       <SectionCard
-        title="Account details"
-        description="Basic identity information for the new user."
+        title="Who is joining?"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             control={form.control}
             name="name"
-            label="Full name"
-            placeholder="Jane Doe"
+            label="Name"
+            placeholder="Full name"
           />
           <TextField
             control={form.control}
             name="email"
             label="Email"
             type="email"
-            placeholder="jane@example.com"
+            placeholder="name@example.com"
+            description="They sign in with this."
           />
           <PasswordField
             control={form.control}
@@ -131,27 +131,27 @@ function CreateUserForm({
           <SelectField
             control={form.control}
             name="role"
-            label="Role"
-            description="Only an Owner can assign the Owner role. The last Owner cannot be demoted."
-            placeholder="Select a role"
+            label="What can they do?"
+            description={describeRole(form.watch("role"))}
+            placeholder="Choose a role"
             options={roleOptions}
           />
         </div>
       </SectionCard>
 
-      <SectionCard title="Status" description="Inactive users cannot sign in.">
+      <SectionCard title="Can they sign in?">
         <SwitchField
           control={form.control}
           name="isActive"
-          label="Active"
-          description="Enable this account immediately."
+          label="Allowed to sign in"
+          description="Switch off to block this person without deleting them."
         />
       </SectionCard>
 
       <FormActions
         onCancel={onCancel}
         isSubmitting={isSubmitting}
-        submitLabel="Create user"
+        submitLabel="Add staff member"
       />
     </AppForm>
   );
@@ -172,29 +172,29 @@ function EditUserForm({
   return (
     <AppForm form={form} onSubmit={onSubmit} className="space-y-6">
       <SectionCard
-        title="Account details"
-        description="Update profile and role assignment."
+        title="Their details"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             control={form.control}
             name="name"
-            label="Full name"
-            placeholder="Jane Doe"
+            label="Name"
+            placeholder="Full name"
           />
           <TextField
             control={form.control}
             name="email"
             label="Email"
             type="email"
-            placeholder="jane@example.com"
+            placeholder="name@example.com"
+            description="They sign in with this."
           />
           <SelectField
             control={form.control}
             name="role"
-            label="Role"
-            description="Only an Owner can assign the Owner role. The last Owner cannot be demoted."
-            placeholder="Select a role"
+            label="What can they do?"
+            description={describeRole(form.watch("role"))}
+            placeholder="Choose a role"
             options={roleOptions}
           />
         </div>

@@ -76,8 +76,7 @@ export function UserEditPage({ userId }: UserEditPageProps) {
       <header className="space-y-4">
         <AppBreadcrumb
           items={[
-            { label: "Dashboard", href: ROUTES.dashboard },
-            { label: "Users", href: ROUTES.users },
+            { label: "Staff and logins", href: ROUTES.users },
             { label: user.name, href: ROUTES.userDetail(user.id) },
             { label: "Edit" },
           ]}

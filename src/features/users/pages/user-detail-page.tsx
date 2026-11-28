@@ -101,8 +101,7 @@ export function UserDetailPage({ userId }: UserDetailPageProps) {
     <PageContainer className="space-y-6">
       <AppBreadcrumb
         items={[
-          { label: "Dashboard", href: ROUTES.dashboard },
-          { label: "Users", href: ROUTES.users },
+          { label: "Staff and logins", href: ROUTES.users },
           { label: user.name },
         ]}
       />

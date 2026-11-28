@@ -159,7 +159,7 @@ describe("Users management UI", () => {
     ).toBeVisible();
   });
 
-  it("shows New user when identity:create is granted", () => {
+  it("shows Add staff when identity:create is granted", () => {
     vi.mocked(useUsersPermissions).mockReturnValue({
       isLoading: false,
       canRead: true,
@@ -170,8 +170,8 @@ describe("Users management UI", () => {
 
     renderWithProviders(<UserListPage />);
 
-    expect(screen.getByRole("heading", { name: "Users" })).toBeVisible();
-    expect(screen.getByRole("link", { name: /new user/i })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "Staff and logins" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /add staff/i })).toHaveAttribute(
       "href",
       "/users/new",
     );

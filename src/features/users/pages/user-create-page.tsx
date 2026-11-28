@@ -42,9 +42,8 @@ export function UserCreatePage() {
       <header className="space-y-4">
         <AppBreadcrumb
           items={[
-            { label: "Dashboard", href: ROUTES.dashboard },
-            { label: "Users", href: ROUTES.users },
-            { label: "New user" },
+            { label: "Staff and logins", href: ROUTES.users },
+            { label: "Add staff" },
           ]}
         />
         <div className="flex items-start gap-4">
@@ -52,9 +51,9 @@ export function UserCreatePage() {
             <UserPlusIcon className="size-6" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <h1 className="font-heading text-2xl font-semibold tracking-tight">New user</h1>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight">Add staff</h1>
             <p className="text-sm text-muted-foreground">
-              Create an enterprise user account with role assignment and access status.
+              Give someone a login and choose what they are allowed to do.
             </p>
           </div>
         </div>
