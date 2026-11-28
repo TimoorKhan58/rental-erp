@@ -52,6 +52,20 @@ describe("invoice WhatsApp message", () => {
     expect(text).not.toContain("To pay");
   });
 
+  it("adds where to pay when there is a balance and bank details are set", () => {
+    const text = buildInvoiceWhatsAppMessage({ ...base, payTo: "HBL, MT Service\nAcc 0123-4567" });
+    expect(text).toContain("Pay to:\nHBL, MT Service\nAcc 0123-4567");
+    expect(text.indexOf("Pay to:")).toBeLessThan(text.indexOf("Thank you!"));
+  });
+
+  it("leaves out where to pay when paid in full or when it is blank", () => {
+    expect(
+      buildInvoiceWhatsAppMessage({ ...base, balanceIsZero: true, balance: "PKR 0", payTo: "HBL" }),
+    ).not.toContain("Pay to");
+    expect(buildInvoiceWhatsAppMessage({ ...base, payTo: "   " })).not.toContain("Pay to");
+    expect(buildInvoiceWhatsAppMessage({ ...base, payTo: null })).not.toContain("Pay to");
+  });
+
   it("works without an order number", () => {
     const text = buildInvoiceWhatsAppMessage({ ...base, orderNumber: undefined });
     expect(text).toContain("Your bill INV-00031 from MT Service is ready.");

@@ -10,6 +10,7 @@ export interface CompanySettingsDto {
   ownerName: string | null;
   phone: string;
   secondaryPhone: string | null;
+  bankDetails: string | null;
   email: string;
   website: string | null;
   address: string;
@@ -97,6 +98,7 @@ export interface UpdateCompanySettingsDto {
   ownerName?: string | null;
   phone?: string;
   secondaryPhone?: string | null;
+  bankDetails?: string | null;
   email?: string;
   website?: string | null;
   address?: string;

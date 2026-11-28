@@ -8,6 +8,7 @@ export type CompanySettingsResponse = {
   ownerName: string | null;
   phone: string;
   secondaryPhone: string | null;
+  bankDetails: string | null;
   email: string;
   website: string | null;
   address: string;

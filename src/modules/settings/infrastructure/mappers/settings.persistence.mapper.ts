@@ -18,6 +18,7 @@ export function toSettingsDomain(record: {
   ownerName: string | null;
   phone: string;
   secondaryPhone: string | null;
+  bankDetails: string | null;
   email: string;
   website: string | null;
   address: string;
@@ -54,6 +55,7 @@ export function toSettingsDomain(record: {
     ownerName: record.ownerName,
     phone: record.phone,
     secondaryPhone: record.secondaryPhone,
+    bankDetails: record.bankDetails,
     email: record.email,
     website: record.website,
     address: record.address,
@@ -108,6 +110,10 @@ export function toSettingsUpdateInput(
 
   if (data.secondaryPhone !== undefined) {
     update.secondaryPhone = data.secondaryPhone;
+  }
+
+  if (data.bankDetails !== undefined) {
+    update.bankDetails = data.bankDetails;
   }
 
   if (data.email !== undefined) {
@@ -228,6 +234,7 @@ export function toSettingsCreateInput(
     ownerName: normalized.ownerName,
     phone: normalized.phone,
     secondaryPhone: normalized.secondaryPhone,
+    bankDetails: normalized.bankDetails,
     email: normalized.email,
     website: normalized.website,
     address: normalized.address,

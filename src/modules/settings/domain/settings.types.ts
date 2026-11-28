@@ -13,6 +13,7 @@ export interface SettingsProps {
   readonly ownerName: string | null;
   readonly phone: string;
   readonly secondaryPhone: string | null;
+  readonly bankDetails: string | null;
   readonly email: string;
   readonly website: string | null;
   readonly address: string;
@@ -95,6 +96,7 @@ export interface CreateSettingsData {
   readonly ownerName?: string | null;
   readonly phone: string;
   readonly secondaryPhone?: string | null;
+  readonly bankDetails?: string | null;
   readonly email: string;
   readonly website?: string | null;
   readonly address: string;
@@ -129,6 +131,7 @@ export interface UpdateSettingsData {
   readonly ownerName?: string | null;
   readonly phone?: string;
   readonly secondaryPhone?: string | null;
+  readonly bankDetails?: string | null;
   readonly email?: string;
   readonly website?: string | null;
   readonly address?: string;

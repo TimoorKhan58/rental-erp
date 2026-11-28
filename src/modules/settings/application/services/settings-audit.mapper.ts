@@ -12,6 +12,7 @@ export function toCompanySettingsAuditValues(settings: Settings): AuditValues {
     ownerName: props.ownerName,
     phone: props.phone,
     secondaryPhone: props.secondaryPhone,
+    bankDetails: props.bankDetails,
     email: props.email,
     website: props.website,
     address: props.address,

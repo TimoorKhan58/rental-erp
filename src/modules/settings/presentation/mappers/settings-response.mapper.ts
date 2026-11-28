@@ -12,6 +12,7 @@ export interface CompanySettingsResponse {
   ownerName: string | null;
   phone: string;
   secondaryPhone: string | null;
+  bankDetails: string | null;
   email: string;
   website: string | null;
   address: string;
@@ -115,6 +116,7 @@ export function toCompanySettingsResponse(
     ownerName: dto.ownerName,
     phone: dto.phone,
     secondaryPhone: dto.secondaryPhone,
+    bankDetails: dto.bankDetails,
     email: dto.email,
     website: dto.website,
     address: dto.address,
