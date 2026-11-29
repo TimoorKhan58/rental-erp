@@ -195,8 +195,8 @@ describe("tenant model map", () => {
     expect(OWNING_RELATIONS).toEqual(fromSchema.owning);
   });
 
-  it("covers the 51 per-business tables and not the platform ones", () => {
-    expect(TENANT_MODELS.size).toBe(51);
+  it("covers the 53 per-business tables and not the platform ones", () => {
+    expect(TENANT_MODELS.size).toBe(53);
     for (const platform of ["AuthUser", "AuthSession", "Role", "SystemSetting", "Organization"]) {
       expect(TENANT_MODELS.has(platform)).toBe(false);
     }

@@ -193,6 +193,8 @@ model Organization {
 
   advances            Advance[]
   advanceApplications AdvanceApplication[]
+  brandingSettings    BrandingSetting[]
+  brandingAssets      BrandingAsset[]
 
   @@map("organizations")
 }
@@ -2106,4 +2108,66 @@ model AdvanceApplication {
   @@index([advanceId])
   @@index([organizationId])
   @@map("advance_applications")
+}
+
+/// One look-and-printout setup per business (Settings → Branding). Colours are
+/// null while the business uses the RentCore default.
+model BrandingSetting {
+  id                String       @id @default(uuid()) @db.Uuid
+  organizationId    String       @default(dbgenerated("rentcore_current_organization_id()")) @db.Uuid
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  themePreset       String       @default("rentcore")
+  primaryColor      String?
+  sidebarColor      String?
+  fontKey           String       @default("hanken")
+  cornerStyle       String       @default("standard")
+  sidebarLogoSize   String       @default("medium")
+  defaultAppearance String       @default("light")
+  /// Uploaded files (BrandingAsset ids), checked to belong to this business on save.
+  logoLightAssetId  String?      @db.Uuid
+  logoDarkAssetId   String?      @db.Uuid
+  iconAssetId       String?      @db.Uuid
+  letterheadPreset  String       @default("classic")
+  showLogo          Boolean      @default(true)
+  logoAlign         String       @default("left")
+  logoSize          String       @default("medium")
+  nameSize          String       @default("medium")
+  ruleStyle         String       @default("thin")
+  tagline           String       @default("")
+  showAddress       Boolean      @default(true)
+  showContact       Boolean      @default(true)
+  showTaxId         Boolean      @default(true)
+  inkMode           String       @default("black")
+  stationeryMode    Boolean      @default(false)
+  stationeryTopMm   Int          @default(40)
+  footerText        String       @default("")
+  footerAlign       String       @default("centre")
+  updatedById       String?      @db.Uuid
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([organizationId])
+  @@map("branding_settings")
+}
+
+enum BrandingAssetKind {
+  LOGO_LIGHT
+  LOGO_DARK
+  ICON
+}
+
+/// An uploaded logo or icon. Files wait here unused (staged) until a save
+/// points the settings at them; unused ones are cleaned up later.
+model BrandingAsset {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @default(dbgenerated("rentcore_current_organization_id()")) @db.Uuid
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  kind           BrandingAssetKind
+  contentType    String
+  byteSize       Int
+  data           Bytes
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId])
+  @@map("branding_assets")
 }

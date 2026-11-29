@@ -1,6 +1,6 @@
 "use client";
 
-import { BrandLogo } from "@/components/shared/brand-logo";
+import { SidebarBrand } from "@/features/branding/components/sidebar-brand";
 import {
   Sheet,
   SheetContent,
@@ -22,7 +22,7 @@ export function MobileSidebar() {
         className="w-[min(20rem,88vw)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground shadow-none"
       >
         <SheetHeader className="border-b border-sidebar-border px-4 py-3.5 text-left">
-          <BrandLogo size="sm" showTagline />
+          <SidebarBrand />
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">
             Main application navigation

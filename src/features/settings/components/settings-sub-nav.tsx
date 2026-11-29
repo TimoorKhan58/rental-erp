@@ -10,6 +10,7 @@ const LINKS = [
   { label: "Overview", href: ROUTES.settings, requires: "any" as const },
   { label: "Profile", href: ROUTES.settingsProfile, requires: "profile" as const },
   { label: "Company", href: ROUTES.settingsCompany, requires: "settings" as const },
+  { label: "Branding", href: ROUTES.settingsBranding, requires: "settings" as const },
   { label: "Preferences", href: ROUTES.settingsPreferences, requires: "settings" as const },
   { label: "Security", href: ROUTES.settingsSecurity, requires: "settings" as const },
 ] as const;

@@ -1,7 +1,17 @@
 "use client";
 
+import {
+  Letterhead,
+  PrintFooter,
+  PrintPageFrame,
+  SellerLine,
+  StationerySpace,
+} from "@/features/branding/components/letterhead";
+import { useBranding } from "@/features/branding/use-branding";
+import { assetUrl, type PrintoutSettings } from "@/lib/branding/branding.constants";
+import { resolveLetterheadCompany, type LetterheadCompany } from "@/lib/branding/letterhead";
 import { useCompanySettings } from "@/features/settings/hooks";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { RentalInvoiceLineItemsTable } from "./rental-invoice-line-items-table";
 import type { RentalInvoiceResponse } from "../types";
 
@@ -19,37 +29,51 @@ type RentalInvoicePrintBillProps = {
   className?: string;
 };
 
-export function RentalInvoicePrintBill({
+type RentalInvoiceBillViewProps = RentalInvoicePrintBillProps & {
+  printout: PrintoutSettings;
+  primaryColor: string | null;
+  company: LetterheadCompany;
+  logoUrl: string | null;
+  /** How to pay, shown while something is owed. */
+  bankDetails?: string | null;
+  /** The settings preview uses its own id so only the real bill is printed. */
+  documentId?: string;
+};
+
+/**
+ * The printed bill. Settings → Branding → Printouts draws its sample with this
+ * same component, so the preview and the real print cannot drift apart.
+ */
+export function RentalInvoiceBillView({
   invoice,
   customer,
   orderNumber,
   className,
-}: RentalInvoicePrintBillProps) {
-  // The customer must see who the bill is from (QA V1).
-  const { data: company } = useCompanySettings();
-  const companyName = company?.businessName?.trim() || company?.companyName?.trim() || "";
-  const companyPlace = [company?.address, company?.city].filter((part) => part?.trim()).join(", ");
-  const companyContact = [company?.phone, company?.email].filter((part) => part?.trim()).join(" · ");
-
+  printout,
+  primaryColor,
+  company: letterheadCompany,
+  logoUrl,
+  bankDetails,
+  documentId = "rental-invoice-print-bill",
+}: RentalInvoiceBillViewProps) {
   return (
+    // Paper is always white, so the bill always uses the light colours.
     <div
-      id="rental-invoice-print-bill"
-      className={className}
+      id={documentId}
+      className={cn("rc-light rc-paper bg-white text-foreground", className)}
     >
-      {companyName ? (
-        <div className="mb-5 flex items-start gap-4 border-b border-border pb-4">
-          {company?.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- printed bill; logo is any web address
-            <img src={company.logoUrl} alt="" className="size-14 rounded-md object-contain" />
-          ) : null}
-          <div className="space-y-0.5 text-sm">
-            <p className="font-heading text-xl font-semibold">{companyName}</p>
-            {companyPlace ? <p className="text-muted-foreground">{companyPlace}</p> : null}
-            {companyContact ? <p className="text-muted-foreground">{companyContact}</p> : null}
-            {company?.ntn ? <p className="text-muted-foreground">NTN {company.ntn}</p> : null}
-          </div>
-        </div>
-      ) : null}
+      <PrintPageFrame withFooter={printout.footerText !== ""}>
+      {printout.stationeryMode ? (
+        <StationerySpace topMm={printout.stationeryTopMm} />
+      ) : (
+        <Letterhead
+          printout={printout}
+          primaryColor={primaryColor}
+          company={letterheadCompany}
+          logoUrl={logoUrl}
+        />
+      )}
+      <SellerLine printout={printout} company={letterheadCompany} />
       <header className="space-y-4 border-b border-border pb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
@@ -116,12 +140,12 @@ export function RentalInvoicePrintBill({
         />
       </div>
 
-      {company?.bankDetails?.trim() && invoice.balance > 0 && invoice.status !== "VOID" ? (
+      {bankDetails?.trim() && invoice.balance > 0 && invoice.status !== "VOID" ? (
         <div className="mt-5 space-y-1 border-t border-border pt-4 text-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             How to pay
           </p>
-          <p className="whitespace-pre-line">{company.bankDetails}</p>
+          <p className="whitespace-pre-line">{bankDetails}</p>
         </div>
       ) : null}
 
@@ -133,6 +157,28 @@ export function RentalInvoicePrintBill({
           <p className="text-muted-foreground">{invoice.notes}</p>
         </div>
       ) : null}
+      </PrintPageFrame>
+      <PrintFooter printout={printout} primaryColor={primaryColor} />
     </div>
+  );
+}
+
+export function RentalInvoicePrintBill(
+  props: RentalInvoicePrintBillProps & { documentId?: string },
+) {
+  const { data: company } = useCompanySettings();
+  const { branding } = useBranding();
+  const letterheadCompany = resolveLetterheadCompany(company);
+  const logoUrl = assetUrl(branding.assets.logoLight) ?? (letterheadCompany.legacyLogoUrl || null);
+
+  return (
+    <RentalInvoiceBillView
+      {...props}
+      printout={branding.printout}
+      primaryColor={branding.look.primaryColor}
+      company={letterheadCompany}
+      logoUrl={logoUrl}
+      bankDetails={company?.bankDetails}
+    />
   );
 }

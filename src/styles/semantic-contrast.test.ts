@@ -48,7 +48,7 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-const light = { ...tokens(block(globals, ":root")), ...tokens(block(css, ":root")) };
+const light = { ...tokens(block(globals, ":root, .rc-light")), ...tokens(block(css, ":root, .rc-light")) };
 const dark = { ...light, ...tokens(block(globals, ".dark")), ...tokens(block(css, ".dark")) };
 
 describe("status colours stay readable (usability revamp R1)", () => {

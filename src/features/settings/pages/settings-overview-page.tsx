@@ -23,6 +23,12 @@ const SECTIONS = [
     requires: "settings" as const,
   },
   {
+    title: "Branding",
+    description: "Your logo, colours and the letterhead on printed bills.",
+    href: ROUTES.settingsBranding,
+    requires: "settings" as const,
+  },
+  {
     title: "Preferences",
     description: "Light or dark screen.",
     href: ROUTES.settingsPreferences,

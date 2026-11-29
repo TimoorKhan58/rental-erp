@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { PrinterIcon } from "lucide-react";
 import { AppModal } from "@/components/design-system/modal";
 import { AppButton } from "@/components/design-system/button";
@@ -57,12 +58,26 @@ export function RentalInvoicePrintPreviewDialog({
       <div className="min-h-0 flex-1 overflow-y-auto bg-muted/30 px-4 py-5 sm:px-6">
         <div className="mx-auto max-w-4xl rounded-xl border border-border/60 bg-background p-6 shadow-soft print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <RentalInvoicePrintBill
+            documentId="rental-invoice-print-bill-screen"
             invoice={invoice}
             customer={customer}
             orderNumber={orderNumber}
           />
         </div>
       </div>
+      {/* The copy that is actually printed: alone at the top of the page. */}
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div className="rc-print-root" data-testid="print-root">
+              <RentalInvoicePrintBill
+                invoice={invoice}
+                customer={customer}
+                orderNumber={orderNumber}
+              />
+            </div>,
+            document.body,
+          )
+        : null}
     </AppModal>
   );
 }

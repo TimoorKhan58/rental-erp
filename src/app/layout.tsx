@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import { APPLICATION } from "@/constants/application";
 import { AppProviders } from "@/providers";
+import { BrandingBoot } from "@/features/branding/branding-boot";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 import "@/styles/tokens.css";
@@ -39,7 +40,9 @@ export default function RootLayout({
       className={cn("h-full antialiased", hankenGrotesk.variable)}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          <BrandingBoot>{children}</BrandingBoot>
+        </AppProviders>
       </body>
     </html>
   );

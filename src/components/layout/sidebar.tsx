@@ -2,7 +2,7 @@
 
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { useSession } from "@/lib/auth/client";
-import { BrandLogo } from "@/components/shared/brand-logo";
+import { SidebarBrand } from "@/features/branding/components/sidebar-brand";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
@@ -39,8 +39,7 @@ export function Sidebar() {
           collapsed ? "justify-center" : "justify-between gap-2",
         )}
       >
-        {!collapsed && <BrandLogo size="sm" showTagline />}
-        {collapsed && <BrandLogo size="icon" />}
+        <SidebarBrand collapsed={collapsed} />
         {!collapsed && (
           <Button
             variant="ghost"
@@ -80,9 +79,9 @@ export function Sidebar() {
               {userInitials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">{userName}</p>
+              <p className="truncate text-sm font-medium text-sidebar-foreground">{userName}</p>
               {userEmail ? (
-                <p className="truncate text-xs text-muted-foreground">{userEmail}</p>
+                <p className="truncate text-xs text-sidebar-foreground/70">{userEmail}</p>
               ) : null}
             </div>
           </div>
