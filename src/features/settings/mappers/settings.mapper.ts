@@ -62,6 +62,7 @@ export function toCompanyUpdatePayload(values: {
   ownerName?: string | null;
   phone: string;
   secondaryPhone?: string | null;
+  bankDetails?: string | null;
   email: string;
   website?: string | null;
   address: string;
@@ -100,6 +101,7 @@ export function toCompanyUpdatePayload(values: {
     ...values,
     ownerName: emptyToNull(values.ownerName),
     secondaryPhone: emptyToNull(values.secondaryPhone),
+    bankDetails: emptyToNull(values.bankDetails),
     website: emptyToNull(values.website),
     postalCode: emptyToNull(values.postalCode),
     ntn: emptyToNull(values.ntn),

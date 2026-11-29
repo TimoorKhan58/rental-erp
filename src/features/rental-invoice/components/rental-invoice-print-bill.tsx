@@ -116,6 +116,15 @@ export function RentalInvoicePrintBill({
         />
       </div>
 
+      {company?.bankDetails?.trim() && invoice.balance > 0 && invoice.status !== "VOID" ? (
+        <div className="mt-5 space-y-1 border-t border-border pt-4 text-sm">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            How to pay
+          </p>
+          <p className="whitespace-pre-line">{company.bankDetails}</p>
+        </div>
+      ) : null}
+
       {invoice.notes ? (
         <div className="mt-5 space-y-1 border-t border-border pt-4 text-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

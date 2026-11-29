@@ -19,6 +19,7 @@ export class Settings implements Entity<CompanySettingId> {
   readonly ownerName: string | null;
   readonly phone: string;
   readonly secondaryPhone: string | null;
+  readonly bankDetails: string | null;
   readonly email: string;
   readonly website: string | null;
   readonly address: string;
@@ -57,6 +58,7 @@ export class Settings implements Entity<CompanySettingId> {
     this.ownerName = normalized.ownerName;
     this.phone = normalized.phone;
     this.secondaryPhone = normalized.secondaryPhone;
+    this.bankDetails = normalized.bankDetails;
     this.email = normalized.email;
     this.website = normalized.website;
     this.address = normalized.address;
@@ -105,6 +107,7 @@ export class Settings implements Entity<CompanySettingId> {
       ownerName: this.ownerName,
       phone: this.phone,
       secondaryPhone: this.secondaryPhone,
+      bankDetails: this.bankDetails,
       email: this.email,
       website: this.website,
       address: this.address,
@@ -150,6 +153,10 @@ export class Settings implements Entity<CompanySettingId> {
         normalized.secondaryPhone !== undefined
           ? normalized.secondaryPhone
           : this.secondaryPhone,
+      bankDetails:
+        normalized.bankDetails !== undefined
+          ? normalized.bankDetails
+          : this.bankDetails,
       email: normalized.email ?? this.email,
       website: normalized.website !== undefined ? normalized.website : this.website,
       address: normalized.address ?? this.address,

@@ -29,6 +29,8 @@ export type InvoiceWhatsAppInput = {
   /** Already formatted. When it is zero the message says the bill is paid. */
   balance: string;
   balanceIsZero: boolean;
+  /** Where to pay (the company's bank details). Left out of the message when empty or when nothing is owed. */
+  payTo?: string | null;
 };
 
 export function buildInvoiceWhatsAppMessage(input: InvoiceWhatsAppInput): string {
@@ -41,6 +43,10 @@ export function buildInvoiceWhatsAppMessage(input: InvoiceWhatsAppInput): string
     `Total: ${input.total}`,
     input.balanceIsZero ? "Paid in full. Thank you!" : `To pay: ${input.balance}`,
   ];
+  const payTo = input.payTo?.trim();
+  if (!input.balanceIsZero && payTo) {
+    lines.push("", "Pay to:", payTo);
+  }
   if (!input.balanceIsZero) {
     lines.push("", "Thank you!");
   }

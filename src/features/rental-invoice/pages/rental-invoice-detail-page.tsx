@@ -35,7 +35,7 @@ import {
 } from "@/features/rental-order/navigation/rental-workflow-breadcrumbs";
 import { cn, formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { useCustomer } from "@/features/customer/hooks";
-import { useOrganizationName } from "@/features/settings/hooks";
+import { useCompanySettings, useOrganizationName } from "@/features/settings/hooks";
 import { buildInvoiceWhatsAppLink } from "../mappers/invoice-whatsapp";
 import { usePaymentPermissions } from "@/features/payment/hooks";
 import {
@@ -170,6 +170,7 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
   const { rentalOrderLabelById } = useRentalInvoiceFilterOptions();
   const { data: customer } = useCustomer(invoice?.customerId ?? "");
   const { organizationName } = useOrganizationName();
+  const { data: companySettings } = useCompanySettings(true);
   const convertMissingToLoss = useConvertMissingToLoss();
 
   const [issueOpen, setIssueOpen] = useState(false);
@@ -241,6 +242,7 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
           total: formatCurrency(invoice.grandTotal),
           balance: formatCurrency(invoice.balance),
           balanceIsZero: invoice.balance <= 0,
+          payTo: companySettings?.bankDetails,
         })
       : null;
   const canRecordPayment =

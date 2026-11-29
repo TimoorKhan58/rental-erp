@@ -20,6 +20,7 @@ export const updateCompanyFormSchema = z.object({
   ownerName: z.string().trim().max(200).nullable().optional(),
   phone: phoneSchema,
   secondaryPhone: z.string().trim().max(20).nullable().optional(),
+  bankDetails: z.string().trim().max(500).nullable().optional(),
   email: z.string().trim().email(),
   website: z.string().trim().max(500).nullable().optional(),
   address: z.string().trim().min(1).max(500),

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AppForm } from "@/components/forms";
 import {
+  TextAreaField,
   TextField,
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
@@ -29,6 +30,7 @@ function toFormValues(company: CompanySettingsResponse): UpdateCompanyFormValues
     ownerName: company.ownerName,
     phone: company.phone,
     secondaryPhone: company.secondaryPhone,
+    bankDetails: company.bankDetails,
     email: company.email,
     website: company.website,
     address: company.address,
@@ -112,6 +114,16 @@ export function CompanyForm({
           <TextField control={form.control} name="phone" label="Phone" disabled={disabled} />
           <TextField control={form.control} name="secondaryPhone" label="Second phone" disabled={disabled} />
           <TextField control={form.control} name="website" label="Website" disabled={disabled} />
+          <TextAreaField
+            control={form.control}
+            name="bankDetails"
+            label="Bank details for bills"
+            description="Where customers can pay you. Shown on invoices and in the WhatsApp message."
+            placeholder="Bank, account title, account number or IBAN, JazzCash or Easypaisa number"
+            rows={3}
+            className="md:col-span-2"
+            disabled={disabled}
+          />
           <TextField
             control={form.control}
             name="logoUrl"

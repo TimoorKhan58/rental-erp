@@ -30,6 +30,7 @@ const UpdateCompanySettingsSchema = z
     ownerName: TrimmedStringSchema.max(200).optional().nullable(),
     phone: PhoneSchema.optional(),
     secondaryPhone: PhoneSchema.optional().nullable(),
+    bankDetails: z.string().trim().max(500).optional().nullable(),
     email: EmailSchema.optional(),
     website: TrimmedStringSchema.max(500).optional().nullable(),
     address: NonEmptyStringSchema.max(500).optional(),

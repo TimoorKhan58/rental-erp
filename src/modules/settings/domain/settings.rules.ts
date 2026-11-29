@@ -50,6 +50,7 @@ export function normalizeCreateSettingsData(
     ownerName: normalizeOptionalText(data.ownerName),
     phone: normalizeRequiredText(data.phone, "phone"),
     secondaryPhone: normalizeOptionalText(data.secondaryPhone),
+    bankDetails: normalizeOptionalText(data.bankDetails),
     email: normalizeRequiredText(data.email, "email"),
     website: normalizeOptionalText(data.website),
     address: normalizeRequiredText(data.address, "address"),
@@ -119,6 +120,7 @@ export function normalizeSettingsProps(props: SettingsProps): SettingsProps {
     ownerName: normalizeOptionalText(props.ownerName),
     phone: normalizeRequiredText(props.phone, "phone"),
     secondaryPhone: normalizeOptionalText(props.secondaryPhone),
+    bankDetails: normalizeOptionalText(props.bankDetails),
     email: normalizeRequiredText(props.email, "email"),
     website: normalizeOptionalText(props.website),
     address: normalizeRequiredText(props.address, "address"),
@@ -168,6 +170,10 @@ export function normalizeUpdateSettingsData(
 
   if (data.secondaryPhone !== undefined) {
     normalized.secondaryPhone = normalizeOptionalText(data.secondaryPhone);
+  }
+
+  if (data.bankDetails !== undefined) {
+    normalized.bankDetails = normalizeOptionalText(data.bankDetails);
   }
 
   if (data.email !== undefined) {
