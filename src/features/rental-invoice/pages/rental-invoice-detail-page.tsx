@@ -36,6 +36,7 @@ import {
 import { cn, formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { useCustomer } from "@/features/customer/hooks";
 import { useCompanySettings, useOrganizationName } from "@/features/settings/hooks";
+import { useApplyAdvances, useOrderAdvances } from "@/features/advance/hooks";
 import { buildInvoiceWhatsAppLink } from "../mappers/invoice-whatsapp";
 import { usePaymentPermissions } from "@/features/payment/hooks";
 import {
@@ -167,6 +168,8 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
   const { data: invoice, isLoading, isError, error, refetch } = useRentalInvoice(invoiceId);
   const { canIssue, canVoid, canUpdate } = useRentalInvoicePermissions();
   const { canCreate: canCreatePayment } = usePaymentPermissions();
+  const orderAdvances = useOrderAdvances(invoice?.rentalOrderId ?? "", canCreatePayment);
+  const applyAdvances = useApplyAdvances();
   const { rentalOrderLabelById } = useRentalInvoiceFilterOptions();
   const { data: customer } = useCustomer(invoice?.customerId ?? "");
   const { organizationName } = useOrganizationName();
@@ -250,6 +253,8 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
     invoice.status !== "VOID" &&
     invoice.status !== "DRAFT" &&
     invoice.balance > 0;
+  // Advance paid before the rental that has not been used on a bill yet.
+  const heldAdvance = canRecordPayment ? (orderAdvances.data?.remainingAmount ?? 0) : 0;
 
   return (
     <PageContainer className="space-y-5 print:space-y-4">
@@ -279,6 +284,15 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
             >
               All invoices
             </AppButton>
+            {heldAdvance > 0 ? (
+              <AppButton
+                variant="outline"
+                loading={applyAdvances.isPending}
+                onClick={() => applyAdvances.mutate(invoice.id)}
+              >
+                Use advance ({formatCurrency(heldAdvance)})
+              </AppButton>
+            ) : null}
             {whatsAppLink ? (
               <AppButton
                 variant="outline"

@@ -13,6 +13,10 @@ export const mockNotificationDb = {
   product: {
     findMany: async () => [],
   },
+  // Posting a payment checks whether it was paid from an advance.
+  advanceApplication: {
+    findUnique: async () => null,
+  },
 } as unknown as DbClient;
 
 export const mockNotificationWriteScopeDeps = {

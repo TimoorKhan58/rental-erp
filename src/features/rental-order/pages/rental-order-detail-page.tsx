@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
+import { OrderAdvancesCard } from "@/features/advance/order-advances-card";
 import { RentalOrderBillingSection } from "@/features/rental-invoice/components";
 import { SectionCard } from "@/components/design-system/card";
 import { AppButton } from "@/components/design-system/button";
@@ -372,6 +373,8 @@ export function RentalOrderDetailPage({ orderId }: RentalOrderDetailPageProps) {
           <RentalOrderDispatchesSection rentalOrderId={order.id} orderStatus={order.status} />
 
           <RentalOrderReturnsSection rentalOrderId={order.id} orderStatus={order.status} />
+
+          <OrderAdvancesCard rentalOrderId={order.id} orderStatus={order.status} />
 
           <RentalOrderBillingSection
             rentalOrderId={order.id}

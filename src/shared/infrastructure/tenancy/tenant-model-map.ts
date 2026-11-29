@@ -4,6 +4,8 @@
 /** Models whose rows belong to one organization (have organizationId). */
 export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "Account",
+  "Advance",
+  "AdvanceApplication",
   "Asset",
   "AssetCategory",
   "AssetMaintenanceHistory",
@@ -57,6 +59,8 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
 /** Relation fields per model: field name → related model. */
 export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   Account: { journalLines: "JournalEntryLine", organization: "Organization" },
+  Advance: { applications: "AdvanceApplication", createdBy: "User", customer: "Customer", organization: "Organization", rentalOrder: "RentalOrder" },
+  AdvanceApplication: { advance: "Advance", organization: "Organization", payment: "Payment" },
   Asset: { assignedEmployee: "User", category: "AssetCategory", createdBy: "User", disposedBy: "User", maintenanceHistory: "AssetMaintenanceHistory", organization: "Organization", transfers: "AssetTransfer", vendor: "Supplier", warehouse: "Warehouse" },
   AssetCategory: { assets: "Asset", organization: "Organization" },
   AssetMaintenanceHistory: { asset: "Asset", completedBy: "User", organization: "Organization" },
@@ -69,7 +73,7 @@ export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, st
   Brand: { organization: "Organization", products: "Product" },
   Category: { organization: "Organization", products: "Product" },
   CompanySetting: { documentSequences: "DocumentSequence", organization: "Organization" },
-  Customer: { organization: "Organization", payments: "Payment", rentalInvoices: "RentalInvoice", rentalOrders: "RentalOrder" },
+  Customer: { advances: "Advance", organization: "Organization", payments: "Payment", rentalInvoices: "RentalInvoice", rentalOrders: "RentalOrder" },
   Dashboard: { userDashboards: "UserDashboard", widgets: "DashboardWidget" },
   DashboardWidget: { dashboard: "Dashboard" },
   Dispatch: { createdBy: "User", items: "DispatchItem", organization: "Organization", rentalOrder: "RentalOrder", returnInspections: "ReturnInspection" },
@@ -88,8 +92,8 @@ export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, st
   Notification: { organization: "Organization", recipients: "NotificationRecipient", template: "NotificationTemplate" },
   NotificationRecipient: { notification: "Notification", organization: "Organization", user: "User" },
   NotificationTemplate: { notifications: "Notification" },
-  Organization: { accounts: "Account", assetCategorys: "AssetCategory", assetMaintenanceHistorys: "AssetMaintenanceHistory", assets: "Asset", assetTransfers: "AssetTransfer", auditLogs: "AuditLog", brands: "Brand", categorys: "Category", companySettings: "CompanySetting", customers: "Customer", dispatchItems: "DispatchItem", dispatchs: "Dispatch", documentSequences: "DocumentSequence", expenseCategorys: "ExpenseCategory", expenses: "Expense", externalRentalAgreementItems: "ExternalRentalAgreementItem", externalRentalAgreements: "ExternalRentalAgreement", inventorys: "Inventory", inventoryTransactions: "InventoryTransaction", journalEntryLines: "JournalEntryLine", journalEntrys: "JournalEntry", maintenances: "Maintenance", notificationRecipients: "NotificationRecipient", notifications: "Notification", payments: "Payment", productAttributes: "ProductAttribute", productAttributeValues: "ProductAttributeValue", productImages: "ProductImage", products: "Product", productSpecifications: "ProductSpecification", productTagAssignments: "ProductTagAssignment", productTags: "ProductTag", productVariants: "ProductVariant", purchaseOrderItems: "PurchaseOrderItem", purchaseOrders: "PurchaseOrder", rentalInvoiceItems: "RentalInvoiceItem", rentalInvoices: "RentalInvoice", rentalOrderItems: "RentalOrderItem", rentalOrders: "RentalOrder", repairItems: "RepairItem", repairs: "Repair", returnInspectionItems: "ReturnInspectionItem", returnInspections: "ReturnInspection", supplierPayments: "SupplierPayment", suppliers: "Supplier", unitOfMeasures: "UnitOfMeasure", userDashboards: "UserDashboard", users: "User", warehouses: "Warehouse" },
-  Payment: { createdBy: "User", customer: "Customer", organization: "Organization", rentalInvoice: "RentalInvoice" },
+  Organization: { accounts: "Account", advanceApplications: "AdvanceApplication", advances: "Advance", assetCategorys: "AssetCategory", assetMaintenanceHistorys: "AssetMaintenanceHistory", assets: "Asset", assetTransfers: "AssetTransfer", auditLogs: "AuditLog", brands: "Brand", categorys: "Category", companySettings: "CompanySetting", customers: "Customer", dispatchItems: "DispatchItem", dispatchs: "Dispatch", documentSequences: "DocumentSequence", expenseCategorys: "ExpenseCategory", expenses: "Expense", externalRentalAgreementItems: "ExternalRentalAgreementItem", externalRentalAgreements: "ExternalRentalAgreement", inventorys: "Inventory", inventoryTransactions: "InventoryTransaction", journalEntryLines: "JournalEntryLine", journalEntrys: "JournalEntry", maintenances: "Maintenance", notificationRecipients: "NotificationRecipient", notifications: "Notification", payments: "Payment", productAttributes: "ProductAttribute", productAttributeValues: "ProductAttributeValue", productImages: "ProductImage", products: "Product", productSpecifications: "ProductSpecification", productTagAssignments: "ProductTagAssignment", productTags: "ProductTag", productVariants: "ProductVariant", purchaseOrderItems: "PurchaseOrderItem", purchaseOrders: "PurchaseOrder", rentalInvoiceItems: "RentalInvoiceItem", rentalInvoices: "RentalInvoice", rentalOrderItems: "RentalOrderItem", rentalOrders: "RentalOrder", repairItems: "RepairItem", repairs: "Repair", returnInspectionItems: "ReturnInspectionItem", returnInspections: "ReturnInspection", supplierPayments: "SupplierPayment", suppliers: "Supplier", unitOfMeasures: "UnitOfMeasure", userDashboards: "UserDashboard", users: "User", warehouses: "Warehouse" },
+  Payment: { advanceApplication: "AdvanceApplication", createdBy: "User", customer: "Customer", organization: "Organization", rentalInvoice: "RentalInvoice" },
   PlatformAuditLog: { platformOwner: "PlatformOwner" },
   PlatformOwner: { auditLogs: "PlatformAuditLog", authUser: "AuthUser" },
   Product: { attributeValues: "ProductAttributeValue", brand: "Brand", category: "Category", dispatchItems: "DispatchItem", externalRentalAgreementItems: "ExternalRentalAgreementItem", images: "ProductImage", inventories: "Inventory", maintenances: "Maintenance", organization: "Organization", purchaseOrderItems: "PurchaseOrderItem", rentalOrderItems: "RentalOrderItem", repairItems: "RepairItem", repairs: "Repair", specifications: "ProductSpecification", tagAssignments: "ProductTagAssignment", unitOfMeasure: "UnitOfMeasure", variants: "ProductVariant" },
@@ -104,7 +108,7 @@ export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, st
   PurchaseOrderItem: { organization: "Organization", product: "Product", purchaseOrder: "PurchaseOrder" },
   RentalInvoice: { createdBy: "User", customer: "Customer", items: "RentalInvoiceItem", organization: "Organization", payments: "Payment", rentalOrder: "RentalOrder" },
   RentalInvoiceItem: { organization: "Organization", rentalInvoice: "RentalInvoice" },
-  RentalOrder: { createdBy: "User", customer: "Customer", dispatches: "Dispatch", externalRentalAgreements: "ExternalRentalAgreement", items: "RentalOrderItem", organization: "Organization", rentalInvoices: "RentalInvoice", returnInspections: "ReturnInspection", warehouse: "Warehouse" },
+  RentalOrder: { advances: "Advance", createdBy: "User", customer: "Customer", dispatches: "Dispatch", externalRentalAgreements: "ExternalRentalAgreement", items: "RentalOrderItem", organization: "Organization", rentalInvoices: "RentalInvoice", returnInspections: "ReturnInspection", warehouse: "Warehouse" },
   RentalOrderItem: { dispatchItems: "DispatchItem", externalRentalAgreementItems: "ExternalRentalAgreementItem", organization: "Organization", product: "Product", rentalOrder: "RentalOrder", returnInspectionItems: "ReturnInspectionItem" },
   Repair: { createdBy: "User", items: "RepairItem", organization: "Organization", product: "Product", returnInspection: "ReturnInspection", returnInspectionItem: "ReturnInspectionItem", warehouse: "Warehouse" },
   RepairItem: { organization: "Organization", product: "Product", repair: "Repair" },
@@ -115,7 +119,7 @@ export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, st
   SupplierPayment: { createdBy: "User", organization: "Organization", purchaseOrder: "PurchaseOrder", supplier: "Supplier" },
   SystemSetting: { featureFlags: "FeatureFlag" },
   UnitOfMeasure: { organization: "Organization", products: "Product" },
-  User: { approvedExpenses: "Expense", assetMaintenanceRecords: "AssetMaintenanceHistory", assetTransfers: "AssetTransfer", assignedAssets: "Asset", auditLogs: "AuditLog", authUser: "AuthUser", createdAssets: "Asset", createdExternalRentalAgreements: "ExternalRentalAgreement", createdJournalEntries: "JournalEntry", createdPayments: "Payment", createdSupplierPayments: "SupplierPayment", dispatches: "Dispatch", disposedAssets: "Asset", inventoryTransactions: "InventoryTransaction", linkedAuthUser: "AuthUser", maintenances: "Maintenance", notificationRecipients: "NotificationRecipient", organization: "Organization", paidExpenses: "Expense", postedJournalEntries: "JournalEntry", recordedExpenses: "Expense", rentalInvoices: "RentalInvoice", rentalOrders: "RentalOrder", repairs: "Repair", returnInspections: "ReturnInspection", role: "Role", userDashboards: "UserDashboard" },
+  User: { approvedExpenses: "Expense", assetMaintenanceRecords: "AssetMaintenanceHistory", assetTransfers: "AssetTransfer", assignedAssets: "Asset", auditLogs: "AuditLog", authUser: "AuthUser", createdAdvances: "Advance", createdAssets: "Asset", createdExternalRentalAgreements: "ExternalRentalAgreement", createdJournalEntries: "JournalEntry", createdPayments: "Payment", createdSupplierPayments: "SupplierPayment", dispatches: "Dispatch", disposedAssets: "Asset", inventoryTransactions: "InventoryTransaction", linkedAuthUser: "AuthUser", maintenances: "Maintenance", notificationRecipients: "NotificationRecipient", organization: "Organization", paidExpenses: "Expense", postedJournalEntries: "JournalEntry", recordedExpenses: "Expense", rentalInvoices: "RentalInvoice", rentalOrders: "RentalOrder", repairs: "Repair", returnInspections: "ReturnInspection", role: "Role", userDashboards: "UserDashboard" },
   UserDashboard: { dashboard: "Dashboard", organization: "Organization", user: "User" },
   Warehouse: { assets: "Asset", assetTransfersFrom: "AssetTransfer", assetTransfersTo: "AssetTransfer", externalRentalAgreements: "ExternalRentalAgreement", inventories: "Inventory", maintenances: "Maintenance", organization: "Organization", purchaseOrders: "PurchaseOrder", rentalOrders: "RentalOrder", repairs: "Repair" },
 };
@@ -123,6 +127,8 @@ export const MODEL_RELATIONS: Readonly<Record<string, Readonly<Record<string, st
 /** Relation fields that hold this model's own foreign key (forward relations). */
 export const OWNING_RELATIONS: Readonly<Record<string, readonly string[]>> = {
   Account: ["organization"],
+  Advance: ["createdBy", "customer", "organization", "rentalOrder"],
+  AdvanceApplication: ["advance", "organization", "payment"],
   Asset: ["assignedEmployee", "category", "createdBy", "disposedBy", "organization", "vendor", "warehouse"],
   AssetCategory: ["organization"],
   AssetMaintenanceHistory: ["asset", "completedBy", "organization"],
