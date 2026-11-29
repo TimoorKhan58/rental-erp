@@ -46,6 +46,7 @@ export const CreateProductSchema = z.object({
   unit: NonEmptyStringSchema.max(50),
   rentalRate: PositiveNumberSchema,
   replacementCost: OptionalReplacementCostSchema,
+  damageCharge: OptionalReplacementCostSchema,
   isActive: z.boolean().optional(),
   categoryId: UUIDSchema.optional().nullable(),
   brandId: UUIDSchema.optional().nullable(),
@@ -63,6 +64,7 @@ export const UpdateProductSchema = z
     unit: NonEmptyStringSchema.max(50).optional(),
     rentalRate: PositiveNumberSchema.optional(),
     replacementCost: OptionalReplacementCostSchema,
+    damageCharge: OptionalReplacementCostSchema,
     isActive: z.boolean().optional(),
     categoryId: UUIDSchema.optional().nullable(),
     brandId: UUIDSchema.optional().nullable(),
@@ -80,6 +82,7 @@ export const UpdateProductSchema = z
       value.unit !== undefined ||
       value.rentalRate !== undefined ||
       value.replacementCost !== undefined ||
+      value.damageCharge !== undefined ||
       value.isActive !== undefined ||
       value.categoryId !== undefined ||
       value.brandId !== undefined ||

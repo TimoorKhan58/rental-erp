@@ -29,6 +29,7 @@ export type ProductResponse = {
   unit: string;
   rentalRate: string;
   replacementCost: string | null;
+  damageCharge: string | null;
   isActive: boolean;
   categoryId: string | null;
   brandId: string | null;
@@ -96,6 +97,7 @@ export type CreateProductPayload = {
   unit: string;
   rentalRate: number;
   replacementCost?: number | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: string | null;
   brandId?: string | null;
@@ -112,6 +114,7 @@ export type UpdateProductPayload = {
   unit?: string;
   rentalRate?: number;
   replacementCost?: number | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: string | null;
   brandId?: string | null;

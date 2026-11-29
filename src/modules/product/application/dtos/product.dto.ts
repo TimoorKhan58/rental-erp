@@ -27,6 +27,7 @@ export interface ProductDto {
   unit: string;
   rentalRate: string;
   replacementCost: string | null;
+  damageCharge: string | null;
   isActive: boolean;
   categoryId: string | null;
   brandId: string | null;
@@ -47,6 +48,7 @@ export interface CreateProductDto {
   unit: string;
   rentalRate: number;
   replacementCost?: number | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: string | null;
   brandId?: string | null;
@@ -75,6 +77,7 @@ export interface UpdateProductDto {
   unit?: string;
   rentalRate?: number;
   replacementCost?: number | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: string | null;
   brandId?: string | null;

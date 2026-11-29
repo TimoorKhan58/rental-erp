@@ -58,6 +58,7 @@ const createDefaults: CreateProductFormValues = {
   unit: "",
   rentalRate: 1,
   replacementCost: null,
+  damageCharge: null,
   categoryId: "",
   brandId: "",
   unitId: "",
@@ -131,7 +132,15 @@ function CreateProductForm({
             label="Cost to replace"
             min={0}
             step={0.01}
-            description="Optional replacement value."
+            description="Charged to the customer when an item is lost."
+          />
+          <NumberField
+            control={form.control}
+            name="damageCharge"
+            label="Charge if broken"
+            min={0}
+            step={0.01}
+            description="Optional. Leave empty to charge the cost to replace."
           />
         </div>
       </SectionCard>
@@ -253,7 +262,15 @@ function EditProductForm({
             label="Cost to replace"
             min={0}
             step={0.01}
-            description="Optional replacement value."
+            description="Charged to the customer when an item is lost."
+          />
+          <NumberField
+            control={form.control}
+            name="damageCharge"
+            label="Charge if broken"
+            min={0}
+            step={0.01}
+            description="Optional. Leave empty to charge the cost to replace."
           />
         </div>
       </SectionCard>

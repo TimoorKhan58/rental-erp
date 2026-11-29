@@ -143,10 +143,17 @@ export class ConvertMissingToLossService {
 
       const productNameById = new Map<string, string>();
       const actualPriceByProductId = new Map<string, number>();
+      const damageChargeByProductId = new Map<string, number>();
 
       for (const record of productRecords) {
         if (record) {
           productNameById.set(record.product.id, String(record.product.name));
+          if (record.product.damageCharge != null) {
+            damageChargeByProductId.set(
+              record.product.id,
+              Number(record.product.damageCharge),
+            );
+          }
           if (record.product.replacementCost != null) {
             actualPriceByProductId.set(
               record.product.id,
@@ -161,6 +168,7 @@ export class ConvertMissingToLossService {
         returns: refreshedReturns,
         productNameById,
         actualPriceByProductId,
+        damageChargeByProductId,
         // Keep the damage/loss prices the user set on this invoice (A-to-Z
         // test 2026-11-19: they were dropped and re-priced at replacement cost).
         conditionChargeOverrides: conditionPricesFromInvoice({

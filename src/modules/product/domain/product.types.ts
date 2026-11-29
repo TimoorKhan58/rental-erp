@@ -59,6 +59,7 @@ export interface CreateProductData {
   unit: Unit;
   rentalRate: RentalRate;
   replacementCost?: ReplacementCost | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: CategoryId | null;
   brandId?: BrandId | null;
@@ -75,6 +76,7 @@ export interface UpdateProductData {
   unit?: Unit;
   rentalRate?: RentalRate;
   replacementCost?: ReplacementCost | null;
+  damageCharge?: number | null;
   isActive?: boolean;
   categoryId?: CategoryId | null;
   brandId?: BrandId | null;

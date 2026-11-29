@@ -49,6 +49,7 @@ export function toProductDto(
     unit: props.unit,
     rentalRate: decimalToDtoString(props.rentalRate)!,
     replacementCost: decimalToDtoString(props.replacementCost),
+    damageCharge: decimalToDtoString(props.damageCharge),
     isActive: props.isActive,
     categoryId: props.categoryId,
     brandId: props.brandId,
@@ -88,6 +89,7 @@ export function toCreateProductData(
     unit: createUnit(input.unit),
     rentalRate: createRentalRate(input.rentalRate),
     replacementCost: createReplacementCost(input.replacementCost),
+    damageCharge: input.damageCharge,
     isActive: input.isActive,
     categoryId:
       input.categoryId !== undefined && input.categoryId !== null
@@ -124,6 +126,7 @@ export function toUpdateProductData(input: UpdateProductInput): UpdateProductDat
       input.replacementCost !== undefined
         ? createReplacementCost(input.replacementCost)
         : undefined,
+    damageCharge: input.damageCharge,
     isActive: input.isActive,
     categoryId:
       input.categoryId !== undefined
