@@ -63,7 +63,11 @@ export function deriveRentalOrderBillingPresentation(
 
     return {
       state: "invoice_exists",
-      statusLabel: `${issueLabel} · ${collectionLabel}`,
+      // One plain status: a draft or void invoice says so, otherwise how much is paid.
+      statusLabel:
+        activeInvoice.status === "DRAFT" || activeInvoice.status === "VOID"
+          ? issueLabel
+          : collectionLabel,
       statusDescription: `Invoice ${activeInvoice.invoiceNumber} is linked to this rental. ${remainder}.`,
       nextStep:
         activeInvoice.status === "DRAFT"

@@ -54,7 +54,12 @@ export function MoneyTrendChart({ data }: { data: MonthPoint[] }) {
           cursor={{ fill: "var(--muted)", opacity: 0.5 }}
           formatter={(value, name) => [formatCurrency(Number(value)), name]}
         />
-        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+        <Legend
+          iconType="circle"
+          iconSize={8}
+          wrapperStyle={{ fontSize: 12 }}
+          formatter={(value) => <span className="text-foreground">{value}</span>}
+        />
         <Bar dataKey="booked" name="Sales booked" fill="var(--viz-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
         <Line dataKey="collected" name="Cash collected" stroke="var(--viz-2)" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
         <Line dataKey="expenses" name="Expenses" stroke="var(--viz-3)" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3 }} activeDot={{ r: 5 }} />
@@ -187,7 +192,12 @@ export function CustomerMixChart({ data }: { data: CustomerMixPoint[] }) {
         <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
         <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={32} allowDecimals={false} />
         <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "var(--muted)", opacity: 0.5 }} />
-        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+        <Legend
+          iconType="circle"
+          iconSize={8}
+          wrapperStyle={{ fontSize: 12 }}
+          formatter={(value) => <span className="text-foreground">{value}</span>}
+        />
         <Bar dataKey="returning" name="Returning" stackId="c" fill="var(--viz-1)" stroke="var(--card)" strokeWidth={2} maxBarSize={28} />
         <Bar dataKey="fresh" name="New" stackId="c" fill="var(--viz-3)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>
