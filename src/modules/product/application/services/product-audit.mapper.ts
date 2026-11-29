@@ -14,6 +14,7 @@ export function toProductAuditValues(product: Product): AuditValues {
     unit: props.unit,
     rentalRate: decimalToDtoString(props.rentalRate),
     replacementCost: decimalToDtoString(props.replacementCost),
+    damageCharge: decimalToDtoString(props.damageCharge),
     isActive: props.isActive,
     categoryId: props.categoryId,
     brandId: props.brandId,

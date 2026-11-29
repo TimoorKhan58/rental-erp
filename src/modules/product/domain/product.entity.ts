@@ -26,6 +26,7 @@ export interface ProductProps {
   unit: Unit;
   rentalRate: RentalRate;
   replacementCost: ReplacementCost | null;
+  damageCharge: number | null;
   isActive: boolean;
   categoryId: CategoryId | null;
   brandId: BrandId | null;
@@ -42,6 +43,7 @@ export class Product implements Entity<ProductId> {
   readonly unit: Unit;
   readonly rentalRate: RentalRate;
   readonly replacementCost: ReplacementCost | null;
+  readonly damageCharge: number | null;
   readonly isActive: boolean;
   readonly categoryId: CategoryId | null;
   readonly brandId: BrandId | null;
@@ -57,6 +59,7 @@ export class Product implements Entity<ProductId> {
     this.unit = props.unit;
     this.rentalRate = props.rentalRate;
     this.replacementCost = props.replacementCost;
+    this.damageCharge = props.damageCharge;
     this.isActive = props.isActive;
     this.categoryId = props.categoryId;
     this.brandId = props.brandId;
@@ -75,6 +78,7 @@ export class Product implements Entity<ProductId> {
       unit: data.unit,
       rentalRate: data.rentalRate,
       replacementCost: data.replacementCost ?? null,
+      damageCharge: data.damageCharge ?? null,
       isActive: data.isActive ?? true,
       categoryId: data.categoryId ?? null,
       brandId: data.brandId ?? null,
@@ -91,6 +95,7 @@ export class Product implements Entity<ProductId> {
       unit: createUnit(props.unit),
       rentalRate: createRentalRate(props.rentalRate),
       replacementCost: createReplacementCost(props.replacementCost),
+      damageCharge: props.damageCharge ?? null,
       isActive: props.isActive,
       categoryId: props.categoryId,
       brandId: props.brandId,
@@ -109,6 +114,7 @@ export class Product implements Entity<ProductId> {
       unit: this.unit,
       rentalRate: this.rentalRate,
       replacementCost: this.replacementCost,
+      damageCharge: this.damageCharge,
       isActive: this.isActive,
       categoryId: this.categoryId,
       brandId: this.brandId,

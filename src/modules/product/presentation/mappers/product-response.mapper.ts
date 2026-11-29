@@ -30,6 +30,7 @@ export interface ProductResponse {
   unit: string;
   rentalRate: string;
   replacementCost: string | null;
+  damageCharge: string | null;
   isActive: boolean;
   categoryId: string | null;
   brandId: string | null;
@@ -57,6 +58,7 @@ export function toProductResponse(dto: ProductDto): ProductResponse {
     unit: dto.unit,
     rentalRate: dto.rentalRate,
     replacementCost: dto.replacementCost,
+    damageCharge: dto.damageCharge,
     isActive: dto.isActive,
     categoryId: dto.categoryId,
     brandId: dto.brandId,

@@ -552,6 +552,7 @@ model Product {
   name                         String
   description                  String?
   purchaseCost                 Decimal                       @db.Decimal(12, 2)
+  damageCharge                 Decimal?                      @db.Decimal(12, 2)
   rentalPricePerDay            Decimal                       @db.Decimal(12, 2)
   totalQuantity                Int                           @default(0)
   minimumStock                 Int                           @default(0)

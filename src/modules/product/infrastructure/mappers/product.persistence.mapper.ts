@@ -106,6 +106,7 @@ export function toProductDomain(record: {
   unit: string;
   rentalPricePerDay: Prisma.Decimal;
   purchaseCost: Prisma.Decimal;
+  damageCharge: Prisma.Decimal | null;
   categoryId: string | null;
   brandId: string | null;
   unitId: string | null;
@@ -125,6 +126,8 @@ export function toProductDomain(record: {
     replacementCost: createReplacementCost(
       purchaseCost === 0 ? null : purchaseCost,
     ),
+    damageCharge:
+      record.damageCharge == null ? null : decimalToNumber(record.damageCharge),
     isActive: record.isActive,
     categoryId: record.categoryId as CategoryId | null,
     brandId: record.brandId as BrandId | null,
@@ -215,6 +218,10 @@ export function toProductCreateInput(
     unit: normalized.unit,
     rentalPricePerDay: toPrismaDecimal(normalized.rentalRate),
     purchaseCost: replacementCostToPurchaseCost(normalized.replacementCost),
+    damageCharge:
+      normalized.damageCharge === null
+        ? null
+        : toPrismaDecimal(normalized.damageCharge),
     totalQuantity: 0,
     minimumStock: 0,
     isRentable: true,
@@ -334,6 +341,12 @@ export function toProductUpdateInput(
       : {}),
     ...(data.replacementCost !== undefined
       ? { purchaseCost: replacementCostToPurchaseCost(data.replacementCost) }
+      : {}),
+    ...(data.damageCharge !== undefined
+      ? {
+          damageCharge:
+            data.damageCharge === null ? null : toPrismaDecimal(data.damageCharge),
+        }
       : {}),
     ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
     ...mapUpdateCatalogRelations(data),

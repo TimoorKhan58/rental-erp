@@ -158,6 +158,12 @@ export function useUpdateProduct() {
                 ? null
                 : String(payload.replacementCost)
               : (previous as { replacementCost: string | null }).replacementCost,
+          damageCharge:
+            payload.damageCharge !== undefined
+              ? payload.damageCharge === null
+                ? null
+                : String(payload.damageCharge)
+              : (previous as { damageCharge: string | null }).damageCharge,
           updatedAt: new Date().toISOString(),
         });
       }

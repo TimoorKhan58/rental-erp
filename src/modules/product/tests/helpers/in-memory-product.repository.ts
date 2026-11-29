@@ -211,6 +211,10 @@ export class InMemoryProductRepository implements IProductRepository {
         data.replacementCost !== undefined
           ? data.replacementCost
           : existing.record.replacementCost,
+      damageCharge:
+        data.damageCharge !== undefined
+          ? data.damageCharge
+          : existing.record.damageCharge,
       isActive: data.isActive ?? existing.record.isActive,
       categoryId:
         data.categoryId !== undefined

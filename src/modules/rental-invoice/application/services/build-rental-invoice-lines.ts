@@ -4,6 +4,8 @@ import type { CreateRentalInvoiceItemData } from "@/modules/rental-invoice/domai
 
 export type InvoiceProductNameById = ReadonlyMap<string, string>;
 export type InvoiceActualPriceByProductId = ReadonlyMap<string, number>;
+/** Per-item "charge if broken" prices; used for damage lines instead of replacement cost. */
+export type InvoiceDamageChargeByProductId = ReadonlyMap<string, number>;
 
 export type ConditionChargeOverride = {
   rentalOrderItemId: string;
@@ -119,6 +121,7 @@ export function buildRentalInvoiceLinesFromOrder(params: {
   returns: Return[];
   productNameById?: InvoiceProductNameById;
   actualPriceByProductId?: InvoiceActualPriceByProductId;
+  damageChargeByProductId?: InvoiceDamageChargeByProductId;
   conditionChargeOverrides?: ConditionChargeOverride[];
 }): CreateRentalInvoiceItemData[] {
   const lines: CreateRentalInvoiceItemData[] = [];
@@ -136,6 +139,7 @@ export function buildRentalInvoiceLinesFromOrder(params: {
     const rentalTotal = item.quantity * item.dailyRate * item.numberOfDays;
     const override = overrideByOrderItemId.get(item.id);
     const actualPrice = params.actualPriceByProductId?.get(item.productId);
+    const damageDefault = params.damageChargeByProductId?.get(item.productId) ?? actualPrice;
 
     lines.push({
       lineType: "RENTAL_CHARGE",
@@ -156,11 +160,11 @@ export function buildRentalInvoiceLinesFromOrder(params: {
     if (condition.damagedQuantity > 0) {
       const unitPrice = resolveUnitPrice({
         override: override?.damageUnitPrice,
-        actualPrice,
+        actualPrice: damageDefault,
       });
       const source = priceSourceLabel({
         override: override?.damageUnitPrice,
-        actualPrice,
+        actualPrice: damageDefault,
       });
 
       lines.push({

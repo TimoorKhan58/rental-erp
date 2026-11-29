@@ -76,6 +76,7 @@ export function toCreateProductPayload(
     unit: values.unit.trim(),
     rentalRate: values.rentalRate,
     replacementCost: normalizeOptionalNumber(values.replacementCost),
+    damageCharge: normalizeOptionalNumber(values.damageCharge),
     categoryId: normalizeOptionalString(values.categoryId),
     brandId: normalizeOptionalString(values.brandId),
     unitId: normalizeOptionalString(values.unitId),
@@ -95,6 +96,7 @@ export function toUpdateProductPayload(
     unit: values.unit.trim(),
     rentalRate: values.rentalRate,
     replacementCost: normalizeOptionalNumber(values.replacementCost),
+    damageCharge: normalizeOptionalNumber(values.damageCharge),
     categoryId: normalizeOptionalString(values.categoryId),
     brandId: normalizeOptionalString(values.brandId),
     unitId: normalizeOptionalString(values.unitId),
@@ -111,6 +113,8 @@ export function toProductFormValues(product: ProductResponse): UpdateProductForm
     rentalRate: Number(product.rentalRate),
     replacementCost:
       product.replacementCost === null ? null : Number(product.replacementCost),
+    damageCharge:
+      product.damageCharge === null ? null : Number(product.damageCharge),
     categoryId: product.categoryId ?? "",
     brandId: product.brandId ?? "",
     unitId: product.unitId ?? "",

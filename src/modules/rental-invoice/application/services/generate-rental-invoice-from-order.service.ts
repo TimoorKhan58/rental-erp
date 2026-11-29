@@ -105,9 +105,16 @@ export class GenerateRentalInvoiceFromOrderService {
       );
       const productNameById = new Map<string, string>();
       const actualPriceByProductId = new Map<string, number>();
+      const damageChargeByProductId = new Map<string, number>();
       for (const record of productRecords) {
         if (record) {
           productNameById.set(record.product.id, String(record.product.name));
+          if (record.product.damageCharge != null) {
+            damageChargeByProductId.set(
+              record.product.id,
+              Number(record.product.damageCharge),
+            );
+          }
           if (record.product.replacementCost != null) {
             actualPriceByProductId.set(
               record.product.id,
@@ -123,6 +130,7 @@ export class GenerateRentalInvoiceFromOrderService {
           returns,
           productNameById,
           actualPriceByProductId,
+          damageChargeByProductId,
           conditionChargeOverrides: data.conditionChargeOverrides,
         }),
         {

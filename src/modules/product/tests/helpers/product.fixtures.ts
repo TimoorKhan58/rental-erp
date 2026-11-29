@@ -58,6 +58,7 @@ export function buildProductEntity(
     unit: override.unit ?? created.unit,
     rentalRate: override.rentalRate ?? created.rentalRate,
     replacementCost: override.replacementCost ?? created.replacementCost,
+    damageCharge: override.damageCharge ?? created.damageCharge,
     isActive: override.isActive ?? created.isActive,
     categoryId: override.categoryId ?? created.categoryId,
     brandId: override.brandId ?? created.brandId,
@@ -81,6 +82,8 @@ export function buildProductDtoFromEntity(product: Product) {
       props.replacementCost === null
         ? null
         : props.replacementCost.toFixed(2),
+    damageCharge:
+      props.damageCharge === null ? null : props.damageCharge.toFixed(2),
     isActive: props.isActive,
     categoryId: props.categoryId,
     brandId: props.brandId,

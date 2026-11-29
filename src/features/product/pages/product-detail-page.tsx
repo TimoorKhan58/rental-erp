@@ -211,7 +211,11 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
           <span className="text-2xl font-semibold tabular-nums tracking-tight">
             {product.replacementCost === null ? "—" : formatCurrency(Number(product.replacementCost))}
           </span>
-          <span className="text-xs text-muted-foreground">If it is lost or broken</span>
+          <span className="text-xs text-muted-foreground">
+            {product.damageCharge == null
+              ? "If it is lost or broken"
+              : `If it is lost. If broken: ${formatCurrency(Number(product.damageCharge))}`}
+          </span>
         </div>
       </section>
 

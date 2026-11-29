@@ -72,6 +72,13 @@ export function GenerateRentalInvoiceDialog({
       ]),
     );
 
+    const damageChargeById = new Map(
+      (productsQuery.data?.items ?? []).map((product) => [
+        product.id,
+        product.damageCharge == null ? null : Number(product.damageCharge),
+      ]),
+    );
+
     const damagedByItem = new Map<string, number>();
     const lostByItem = new Map<string, number>();
     const missingByItem = new Map<string, number>();
@@ -107,7 +114,7 @@ export function GenerateRentalInvoiceDialog({
           damagedQuantity,
           lostQuantity,
           missingQuantity,
-          damageUnitPrice: defaultPrice,
+          damageUnitPrice: damageChargeById.get(item.productId) ?? defaultPrice,
           lossUnitPrice: defaultPrice,
           actualPrice,
         };
@@ -159,7 +166,7 @@ export function GenerateRentalInvoiceDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Generate customer invoice"
-      description="Creates a draft invoice for a Completed rental order. Rental is billed separately. Damage and loss use actual product price by default — you can change the price here. Missing items from completed returns are listed with no charge until converted to loss."
+      description="Creates a draft invoice for a Completed rental order. Rental is billed separately. A broken item uses its 'Charge if broken' price (or its replacement price if none is set); a lost item uses its replacement price. You can change either here. Missing items from completed returns are listed with no charge until converted to loss."
       size="lg"
     >
       {isLoading ? (
