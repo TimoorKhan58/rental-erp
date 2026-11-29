@@ -2072,6 +2072,11 @@ model Advance {
   amount          Decimal              @db.Decimal(12, 2)
   referenceNumber String?
   notes           String?
+  /// Paid back to the customer when the order was cancelled.
+  refundedAmount  Decimal              @default(0) @db.Decimal(12, 2)
+  /// Kept as a cancellation fee when the order was cancelled.
+  keptAmount      Decimal              @default(0) @db.Decimal(12, 2)
+  settledAt       DateTime?
   status          AdvanceStatus        @default(ACTIVE)
   createdById     String               @db.Uuid
   createdBy       User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)

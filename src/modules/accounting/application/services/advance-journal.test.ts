@@ -6,7 +6,9 @@ import { InMemoryJournalEntryRepository } from "@/modules/accounting/tests/helpe
 import type { UserId } from "@/shared/domain/ids";
 
 import {
+  postAdvanceKeptAsFeeJournal,
   postAdvanceReceivedJournal,
+  postAdvanceRefundedJournal,
   postPaymentReceivedJournal,
   voidOperationalJournals,
 } from "./operational-journal-posting.service";
@@ -139,5 +141,82 @@ describe("advance journals", () => {
 
     expect(await voidOperationalJournals(journalEntryRepository, "OTHER", "adv-9")).toBe(1);
     expect(await voidOperationalJournals(journalEntryRepository, "OTHER", "adv-9")).toBe(0);
+  });
+
+  it("pays an advance back out of the same cash or bank account type", async () => {
+    const { deps, accountRepository } = setup();
+
+    const entry = await postAdvanceRefundedJournal(deps, {
+      advanceId: "adv-1",
+      advanceNumber: "ADV-00001",
+      refundDate: DATE,
+      amount: 4000,
+      paymentMethod: "BANK_TRANSFER",
+    });
+
+    const debit = entry!.lines.find((line) => line.debit > 0)!;
+    const credit = entry!.lines.find((line) => line.credit > 0)!;
+    expect(debit.debit).toBe(4000);
+    expect(credit.credit).toBe(4000);
+    expect(await codeOf(accountRepository, debit.accountId)).toBe(
+      DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES,
+    );
+    // No bank account set up, so it falls back to the main cash account.
+    expect(await codeOf(accountRepository, credit.accountId)).toBe(DEFAULT_ACCOUNT_CODES.CASH);
+  });
+
+  it("turns a kept advance into cancellation-fee income", async () => {
+    const { deps, accountRepository } = setup();
+
+    const entry = await postAdvanceKeptAsFeeJournal(deps, {
+      advanceId: "adv-1",
+      advanceNumber: "ADV-00001",
+      date: DATE,
+      amount: 1000,
+    });
+
+    const credit = entry!.lines.find((line) => line.credit > 0)!;
+    expect(credit.credit).toBe(1000);
+    expect(await codeOf(accountRepository, credit.accountId)).toBe(
+      DEFAULT_ACCOUNT_CODES.CANCELLATION_FEES,
+    );
+  });
+
+  it("clears the advance completely when the order is cancelled with a fee", async () => {
+    const { deps, accountRepository, journalEntryRepository } = setup();
+
+    await postAdvanceReceivedJournal(deps, {
+      advanceId: "adv-1",
+      advanceNumber: "ADV-00001",
+      advanceDate: DATE,
+      amount: 5000,
+    });
+    await postAdvanceKeptAsFeeJournal(deps, {
+      advanceId: "adv-1",
+      advanceNumber: "ADV-00001",
+      date: DATE,
+      amount: 1000,
+    });
+    await postAdvanceRefundedJournal(deps, {
+      advanceId: "adv-1",
+      advanceNumber: "ADV-00001",
+      refundDate: DATE,
+      amount: 4000,
+    });
+
+    const entries = (await journalEntryRepository.findPaged({ page: 1, pageSize: 50 })).items;
+    expect(entries).toHaveLength(3);
+    const balanceByCode = new Map<string, number>();
+    for (const entry of entries) {
+      for (const line of entry.lines) {
+        const code = (await codeOf(accountRepository, line.accountId))!;
+        balanceByCode.set(code, (balanceByCode.get(code) ?? 0) + line.debit - line.credit);
+      }
+    }
+    expect(balanceByCode.get(DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES)).toBe(0);
+    // 5,000 came in and 4,000 went back: the 1,000 fee stays in the till.
+    expect(balanceByCode.get(DEFAULT_ACCOUNT_CODES.CASH)).toBe(1000);
+    // ...and is counted as income.
+    expect(balanceByCode.get(DEFAULT_ACCOUNT_CODES.CANCELLATION_FEES)).toBe(-1000);
   });
 });

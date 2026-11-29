@@ -6,6 +6,7 @@ import {
   applyAdvancesToInvoice,
   createAdvance,
   getOrderAdvances,
+  settleAdvancesOnCancel,
   voidAdvance,
 } from "./services";
 import type { CreateAdvancePayload } from "./types";
@@ -62,5 +63,13 @@ export function useApplyAdvances() {
     showSuccessToast: true,
     successMessage: "Advance applied to the invoice.",
     onSuccess: () => refresh(),
+  });
+}
+
+export function useSettleAdvances(rentalOrderId: string) {
+  const refresh = useRefreshMoney();
+  return useAppMutation({
+    mutationFn: (keepAmount: number) => settleAdvancesOnCancel(rentalOrderId, keepAmount),
+    onSuccess: () => refresh(rentalOrderId),
   });
 }
