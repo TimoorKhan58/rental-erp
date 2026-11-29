@@ -80,7 +80,25 @@ describe("deriveRentalOrderBillingPresentation", () => {
     });
 
     expect(result.state).toBe("invoice_exists");
-    expect(result.statusLabel).toContain("Partially paid");
+    expect(result.statusLabel).toBe("Partially paid");
+  });
+
+  it("shows one plain status, not the invoice and payment status together", () => {
+    const issued = deriveRentalOrderBillingPresentation({
+      rentalOrderStatus: "COMPLETED",
+      canGenerate: false,
+      canCreate: true,
+      activeInvoice: invoice({ status: "ISSUED", paidAmount: 0, balance: 100 }),
+    });
+    expect(issued.statusLabel).not.toContain("·");
+
+    const draft = deriveRentalOrderBillingPresentation({
+      rentalOrderStatus: "COMPLETED",
+      canGenerate: false,
+      canCreate: true,
+      activeInvoice: invoice({ status: "DRAFT", paidAmount: 0, balance: 100 }),
+    });
+    expect(draft.statusLabel).toBe("Draft");
   });
 
   it("handles cancelled rental orders", () => {

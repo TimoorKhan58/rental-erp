@@ -118,16 +118,6 @@ export function RentalOrderBillingSection({
                     {presentation.statusLabel}
                   </SemanticBadge>
                 </div>
-                {activeInvoice ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <RentalInvoiceStatusBadge status={activeInvoice.status} />
-                    <PaymentStatusBadge
-                      status={activeInvoice.status}
-                      balance={activeInvoice.balance}
-                      paidAmount={activeInvoice.paidAmount}
-                    />
-                  </div>
-                ) : null}
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
                 {presentation.statusDescription}
