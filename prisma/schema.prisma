@@ -23,17 +23,17 @@ datasource db {
 // Canonical credentials and sessions. Linked to ERP users via erpUserId / authUserId.
 
 model AuthUser {
-  id            String        @id
+  id            String         @id
   name          String
-  email         String        @unique
-  emailVerified Boolean       @default(false)
+  email         String         @unique
+  emailVerified Boolean        @default(false)
   image         String?
-  role          String        @default("viewer")
-  erpUserId     String?       @unique @db.Uuid
-  erpUser       User?         @relation("AuthUserToErpUser", fields: [erpUserId], references: [id], onDelete: SetNull)
-  linkedErpUser User?         @relation("ErpUserToAuthUser")
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  role          String         @default("viewer")
+  erpUserId     String?        @unique @db.Uuid
+  erpUser       User?          @relation("AuthUserToErpUser", fields: [erpUserId], references: [id], onDelete: SetNull)
+  linkedErpUser User?          @relation("ErpUserToAuthUser")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   sessions      AuthSession[]
   accounts      AuthAccount[]
   platformOwner PlatformOwner?
@@ -191,6 +191,9 @@ model Organization {
   assetMaintenanceHistorys     AssetMaintenanceHistory[]
   userDashboards               UserDashboard[]
 
+  advances            Advance[]
+  advanceApplications AdvanceApplication[]
+
   @@map("organizations")
 }
 
@@ -251,6 +254,8 @@ model User {
   assetMaintenanceRecords         AssetMaintenanceHistory[]
   createdExternalRentalAgreements ExternalRentalAgreement[]
 
+  createdAdvances Advance[]
+
   @@index([roleId])
   @@index([isActive])
   @@index([organizationId])
@@ -278,6 +283,8 @@ model Customer {
   rentalOrders   RentalOrder[]
   rentalInvoices RentalInvoice[]
   payments       Payment[]
+
+  advances Advance[]
 
   @@unique([organizationId, customerCode])
   @@unique([organizationId, phone])
@@ -753,6 +760,8 @@ model RentalOrder {
   // Active-only uniqueness: at most one non-CANCELLED hire-in agreement per rental order
   // (PostgreSQL partial unique index; see migration external_rental_active_only_uniqueness).
   externalRentalAgreements ExternalRentalAgreement[]
+
+  advances Advance[]
 
   @@unique([organizationId, orderNumber])
   @@index([customerId])
@@ -1304,6 +1313,8 @@ model Payment {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
+  advanceApplication AdvanceApplication?
+
   @@unique([organizationId, paymentNumber])
   @@index([paymentNumber])
   @@index([paymentDate])
@@ -1553,7 +1564,7 @@ model CompanySetting {
   ownerName              String?
   phone                  String
   secondaryPhone         String?
-  bankDetails         String?
+  bankDetails            String?
   email                  String
   website                String?
   address                String
@@ -1584,9 +1595,9 @@ model CompanySetting {
   updatedAt              DateTime           @updatedAt
   documentSequences      DocumentSequence[]
 
-  @@index([organizationId])
   // One active company profile per business (SaaS phase 3a).
   @@unique([organizationId], where: { isActive: true }, map: "company_settings_one_active_per_organization")
+  @@index([organizationId])
   @@map("company_settings")
 }
 
@@ -2037,4 +2048,57 @@ model UserDashboard {
   @@index([isFavorite])
   @@index([organizationId])
   @@map("user_dashboards")
+}
+
+enum AdvanceStatus {
+  ACTIVE
+  VOID
+}
+
+/// Money a customer paid before the rental was billed. It sits in the
+/// "Customer advances" liability account until an invoice is issued, when it
+/// is applied to that invoice as a payment (see AdvanceApplication).
+model Advance {
+  id              String               @id @default(uuid()) @db.Uuid
+  organizationId  String               @default(dbgenerated("rentcore_current_organization_id()")) @db.Uuid
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  advanceNumber   String
+  rentalOrderId   String               @db.Uuid
+  rentalOrder     RentalOrder          @relation(fields: [rentalOrderId], references: [id], onDelete: Restrict)
+  customerId      String               @db.Uuid
+  customer        Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  advanceDate     DateTime
+  paymentMethod   PaymentMethod
+  amount          Decimal              @db.Decimal(12, 2)
+  referenceNumber String?
+  notes           String?
+  status          AdvanceStatus        @default(ACTIVE)
+  createdById     String               @db.Uuid
+  createdBy       User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  applications    AdvanceApplication[]
+
+  @@unique([organizationId, advanceNumber])
+  @@index([rentalOrderId])
+  @@index([customerId])
+  @@index([organizationId])
+  @@map("advances")
+}
+
+/// One use of an advance: the payment (on an invoice) that it paid.
+model AdvanceApplication {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @default(dbgenerated("rentcore_current_organization_id()")) @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  advanceId      String       @db.Uuid
+  advance        Advance      @relation(fields: [advanceId], references: [id], onDelete: Restrict)
+  paymentId      String       @unique @db.Uuid
+  payment        Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  amount         Decimal      @db.Decimal(12, 2)
+  createdAt      DateTime     @default(now())
+
+  @@index([advanceId])
+  @@index([organizationId])
+  @@map("advance_applications")
 }

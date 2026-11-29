@@ -17,6 +17,8 @@ import { getOrganizationScope } from "@/shared/infrastructure/tenancy/organizati
  *
  *   invoice issued        Dr Accounts Receivable   Cr Rental Revenue
  *   customer payment      Dr Cash/Bank             Cr Accounts Receivable
+ *   advance received      Dr Cash/Bank             Cr Customer Advances
+ *   advance applied       Dr Customer Advances     Cr Accounts Receivable
  *   expense paid          Dr General Expense       Cr Cash/Bank
  *   stock received (PO)   Dr Rental Equipment      Cr Accounts Payable
  *   supplier payment      Dr Accounts Payable      Cr Cash/Bank
@@ -263,16 +265,44 @@ export async function postPaymentReceivedJournal(
     paymentDate: Date;
     amount: number;
     paymentMethod?: string | null;
+    /** The payment was made from an advance the customer paid earlier: no money moves now. */
+    fundedByAdvance?: boolean;
   },
 ): Promise<JournalEntry | null> {
   return postPair(deps, {
     amount: input.amount,
     date: input.paymentDate,
-    description: `Payment received ${input.paymentNumber}`,
+    description: input.fundedByAdvance
+      ? `Advance applied ${input.paymentNumber}`
+      : `Payment received ${input.paymentNumber}`,
     referenceType: "PAYMENT",
     referenceId: input.paymentId,
-    debit: { account: await moneyAccountFor(deps, input.paymentMethod), memo: "Money received" },
+    debit: input.fundedByAdvance
+      ? { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES), memo: "Customer advance used" }
+      : { account: await moneyAccountFor(deps, input.paymentMethod), memo: "Money received" },
     credit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.ACCOUNTS_RECEIVABLE), memo: "Accounts receivable" },
+  });
+}
+
+/** Money taken before the rental is billed: Dr Cash/Bank, Cr Customer Advances (not income yet). */
+export async function postAdvanceReceivedJournal(
+  deps: OperationalJournalPostingDeps,
+  input: {
+    advanceId: string;
+    advanceNumber: string;
+    advanceDate: Date;
+    amount: number;
+    paymentMethod?: string | null;
+  },
+): Promise<JournalEntry | null> {
+  return postPair(deps, {
+    amount: input.amount,
+    date: input.advanceDate,
+    description: `Advance received ${input.advanceNumber}`,
+    referenceType: "OTHER",
+    referenceId: input.advanceId,
+    debit: { account: await moneyAccountFor(deps, input.paymentMethod), memo: "Money received" },
+    credit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES), memo: "Customer advance" },
   });
 }
 

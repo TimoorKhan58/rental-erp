@@ -186,6 +186,12 @@ export class PostPaymentService {
         });
 
         if (userId !== undefined) {
+          // A payment made from an advance moves no money: it uses up the
+          // advance the customer paid earlier instead.
+          const advanceApplication = await db.advanceApplication.findUnique({
+            where: { paymentId: updated.id },
+            select: { id: true },
+          });
           await postPaymentReceivedJournal(
             {
               accountRepository,
@@ -198,6 +204,7 @@ export class PostPaymentService {
               paymentDate: updated.paymentDate,
               amount: updated.amount,
               paymentMethod: updated.paymentMethod,
+              fundedByAdvance: advanceApplication !== null,
             },
           );
         }
