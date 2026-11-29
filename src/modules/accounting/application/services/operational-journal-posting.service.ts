@@ -19,6 +19,8 @@ import { getOrganizationScope } from "@/shared/infrastructure/tenancy/organizati
  *   customer payment      Dr Cash/Bank             Cr Accounts Receivable
  *   advance received      Dr Cash/Bank             Cr Customer Advances
  *   advance applied       Dr Customer Advances     Cr Accounts Receivable
+ *   advance refunded      Dr Customer Advances     Cr Cash/Bank
+ *   advance kept as fee   Dr Customer Advances     Cr Cancellation Fees
  *   expense paid          Dr General Expense       Cr Cash/Bank
  *   stock received (PO)   Dr Rental Equipment      Cr Accounts Payable
  *   supplier payment      Dr Accounts Payable      Cr Cash/Bank
@@ -281,6 +283,52 @@ export async function postPaymentReceivedJournal(
       ? { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES), memo: "Customer advance used" }
       : { account: await moneyAccountFor(deps, input.paymentMethod), memo: "Money received" },
     credit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.ACCOUNTS_RECEIVABLE), memo: "Accounts receivable" },
+  });
+}
+
+/**
+ * An advance paid back to the customer when their order is cancelled:
+ * Dr Customer Advances, Cr Cash/Bank.
+ */
+export async function postAdvanceRefundedJournal(
+  deps: OperationalJournalPostingDeps,
+  input: {
+    advanceId: string;
+    advanceNumber: string;
+    refundDate: Date;
+    amount: number;
+    paymentMethod?: string | null;
+  },
+): Promise<JournalEntry | null> {
+  return postPair(deps, {
+    amount: input.amount,
+    date: input.refundDate,
+    description: `Advance refunded ${input.advanceNumber}`,
+    referenceType: "OTHER",
+    referenceId: input.advanceId,
+    allowRepeat: true,
+    debit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES), memo: "Customer advance paid back" },
+    credit: { account: await moneyAccountFor(deps, input.paymentMethod), memo: "Money paid out" },
+  });
+}
+
+/**
+ * An advance kept as a cancellation fee: it becomes income.
+ * Dr Customer Advances, Cr Cancellation Fees.
+ */
+export async function postAdvanceKeptAsFeeJournal(
+  deps: OperationalJournalPostingDeps,
+  input: { advanceId: string; advanceNumber: string; date: Date; amount: number },
+): Promise<JournalEntry | null> {
+  return postPair(deps, {
+    amount: input.amount,
+    date: input.date,
+    description: `Cancellation fee ${input.advanceNumber}`,
+    referenceType: "OTHER",
+    referenceId: input.advanceId,
+    allowRepeat: true,
+    debit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CUSTOMER_ADVANCES), memo: "Customer advance kept" },
+    credit: { account: await ensureStandardAccount(deps, DEFAULT_ACCOUNT_CODES.CANCELLATION_FEES), memo: "Cancellation fee" },
   });
 }
 

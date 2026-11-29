@@ -21,6 +21,13 @@ export function voidAdvance(id: string): Promise<AdvanceResponse> {
   return apiPost<AdvanceResponse>(`/advances/${id}/void`, {});
 }
 
+export function settleAdvancesOnCancel(
+  rentalOrderId: string,
+  keepAmount: number,
+): Promise<{ refundedAmount: number; keptAmount: number }> {
+  return apiPost(`/rental-orders/${rentalOrderId}/advances/settle`, { keepAmount });
+}
+
 export function applyAdvancesToInvoice(
   invoiceId: string,
 ): Promise<{ appliedAmount: number; paymentIds: string[] }> {

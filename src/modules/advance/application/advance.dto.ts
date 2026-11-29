@@ -8,6 +8,9 @@ export interface AdvanceDto {
   amount: number;
   /** How much of it has been used on invoices. */
   appliedAmount: number;
+  /** Paid back, or kept as a cancellation fee, when the order was cancelled. */
+  refundedAmount: number;
+  keptAmount: number;
   /** What is still held for the customer. */
   remainingAmount: number;
   referenceNumber: string | null;
@@ -27,4 +30,9 @@ export interface OrderAdvancesDto {
 export interface ApplyAdvancesResultDto {
   appliedAmount: number;
   paymentIds: string[];
+}
+
+export interface SettleAdvancesResultDto {
+  refundedAmount: number;
+  keptAmount: number;
 }

@@ -1,6 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import {
+  postAdvanceKeptAsFeeJournal,
   postAdvanceReceivedJournal,
+  postAdvanceRefundedJournal,
   voidOperationalJournals,
 } from "@/modules/accounting/application/services/operational-journal-posting.service";
 import { createAccountRepositoryFromUnitOfWork } from "@/modules/accounting/infrastructure/factories/create-account.repository";
@@ -20,6 +22,7 @@ import type {
   AdvanceDto,
   ApplyAdvancesResultDto,
   OrderAdvancesDto,
+  SettleAdvancesResultDto,
 } from "./advance.dto";
 import {
   AdvanceIdSchema,
@@ -54,7 +57,12 @@ function toDto(row: AdvanceRow): AdvanceDto {
     paymentMethod: row.paymentMethod,
     amount,
     appliedAmount,
-    remainingAmount: row.status === "ACTIVE" ? money(amount - appliedAmount) : 0,
+    refundedAmount: Number(row.refundedAmount),
+    keptAmount: Number(row.keptAmount),
+    remainingAmount:
+      row.status === "ACTIVE"
+        ? money(amount - appliedAmount - Number(row.refundedAmount) - Number(row.keptAmount))
+        : 0,
     referenceNumber: row.referenceNumber,
     notes: row.notes,
     status: row.status,
@@ -180,10 +188,16 @@ export class AdvanceService {
       if (existing.status === "VOID") {
         throw new UnprocessableError({ message: "This advance is already cancelled." });
       }
-      if (toDto(existing).appliedAmount > 0) {
+      const current = toDto(existing);
+      if (current.appliedAmount > 0) {
         throw new UnprocessableError({
           message:
             "Part of this advance is already used on an invoice, so it cannot be cancelled.",
+        });
+      }
+      if (current.refundedAmount > 0 || current.keptAmount > 0) {
+        throw new UnprocessableError({
+          message: "This advance was already refunded or kept when the order was cancelled.",
         });
       }
 
@@ -209,6 +223,105 @@ export class AdvanceService {
       });
 
       return toDto(updated);
+    });
+  }
+
+  /** How much advance money this order still holds (what a cancellation must settle). */
+  async heldForOrder(rentalOrderId: string): Promise<number> {
+    return (await this.listForOrder(rentalOrderId)).remainingAmount;
+  }
+
+  /**
+   * When an order is cancelled: pays back the advance it still holds, except
+   * `keepAmount`, which the business keeps as a cancellation fee (income).
+   * The fee is taken from the oldest advances first.
+   */
+  async settleOnCancel(params: {
+    rentalOrderId: string;
+    keepAmount: number;
+  }): Promise<SettleAdvancesResultDto> {
+    const { id: rentalOrderId } = parseRequest(AdvanceIdSchema, { id: params.rentalOrderId });
+    const userId = this.requireUser();
+    const keepAmount = money(params.keepAmount);
+    if (!Number.isFinite(keepAmount) || keepAmount < 0) {
+      throw new UnprocessableError({ message: "The fee cannot be less than zero." });
+    }
+
+    return runWithRepositoryUnitOfWork(this.deps, async (context) => {
+      const { tx } = context;
+      const rows = await tx.advance.findMany({
+        where: { rentalOrderId, status: "ACTIVE" },
+        orderBy: { createdAt: "asc" },
+        include: ADVANCE_INCLUDE,
+      });
+      const held = money(rows.reduce((sum, row) => sum + toDto(row).remainingAmount, 0));
+      if (held <= 0) {
+        return { refundedAmount: 0, keptAmount: 0 };
+      }
+      if (keepAmount > held) {
+        throw new UnprocessableError({
+          message: `The fee cannot be more than the advance held (${held.toFixed(2)}).`,
+        });
+      }
+
+      const deps = {
+        accountRepository: createAccountRepositoryFromUnitOfWork(context),
+        journalEntryRepository: createJournalEntryRepositoryFromUnitOfWork(context),
+        userId: userId as UserId,
+      };
+      const today = new Date();
+      let feeLeft = keepAmount;
+      let refunded = 0;
+      let kept = 0;
+
+      for (const row of rows) {
+        const remaining = toDto(row).remainingAmount;
+        if (remaining <= 0) {
+          continue;
+        }
+        const keep = money(Math.min(remaining, feeLeft));
+        const refund = money(remaining - keep);
+        feeLeft = money(feeLeft - keep);
+
+        if (refund > 0) {
+          await postAdvanceRefundedJournal(deps, {
+            advanceId: row.id,
+            advanceNumber: row.advanceNumber,
+            refundDate: today,
+            amount: refund,
+            paymentMethod: row.paymentMethod,
+          });
+        }
+        if (keep > 0) {
+          await postAdvanceKeptAsFeeJournal(deps, {
+            advanceId: row.id,
+            advanceNumber: row.advanceNumber,
+            date: today,
+            amount: keep,
+          });
+        }
+
+        await tx.advance.update({
+          where: { id: row.id },
+          data: {
+            refundedAmount: money(Number(row.refundedAmount) + refund),
+            keptAmount: money(Number(row.keptAmount) + keep),
+            settledAt: today,
+          },
+        });
+        await context.deps.auditLogger.log({
+          module: ADVANCE_MODULE,
+          entityName: ADVANCE_ENTITY,
+          recordId: row.id,
+          action: "UPDATE",
+          status: "SUCCESS",
+          newValues: { refunded: refund, keptAsFee: keep, reason: "order cancelled" },
+        });
+        refunded = money(refunded + refund);
+        kept = money(kept + keep);
+      }
+
+      return { refundedAmount: refunded, keptAmount: kept };
     });
   }
 
