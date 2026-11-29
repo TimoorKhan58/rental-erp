@@ -1,7 +1,7 @@
 /**
  * Semantic color tokens — Tent Pro theme.
  */
-:root {
+:root, .rc-light {
   --surface: var(--card);
   --surface-foreground: var(--card-foreground);
 

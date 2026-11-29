@@ -66,7 +66,7 @@
     --radius-4xl: calc(var(--radius) * 2);
 }
 
-:root {
+:root, .rc-light {
     /*
      * Tent Pro — enterprise ops chrome.
      * Slate-teal authority, restrained gold accent, cool neutral canvas
@@ -297,49 +297,51 @@ aside[data-auth-panel] {
   color: #ffffff !important;
 }
 
-/* Customer bill print preview — print only the bill document */
+/*
+ * Printing a document: while a print preview is open, a clean copy of the
+ * document sits in .rc-print-root at the top of <body>. Only that copy is
+ * printed, so the page behind it takes no space and page breaks, the
+ * letterhead and the footer on every page all work.
+ */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+.rc-print-root {
+  display: none;
+}
+
+/* A printed document fits the paper: no sideways scrolling, no cut-off columns. */
+.rc-paper table {
+  min-width: 0 !important;
+}
+
+.rc-paper .overflow-x-auto {
+  overflow: visible !important;
+}
+
+.rc-paper tr {
+  break-inside: avoid;
+}
+
+/* Totals print once, at the end, not again at the foot of every page. */
+.rc-paper tfoot:not(.rc-page-reserve) {
+  display: table-row-group;
+}
+
 @media print {
-  body * {
-    visibility: hidden !important;
-  }
-
-  #rental-invoice-print-bill,
-  #rental-invoice-print-bill * {
-    visibility: visible !important;
-  }
-
-  #rental-invoice-print-bill {
-    position: absolute !important;
-    inset: 0 auto auto 0 !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: white !important;
-    color: black !important;
-  }
-
-  [data-slot="dialog-overlay"],
-  [data-slot="dialog-close"] {
+  body:has(> .rc-print-root) > *:not(.rc-print-root) {
     display: none !important;
   }
 
-  [data-slot="dialog-content"] {
-    position: static !important;
-    inset: auto !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    padding: 0 !important;
+  body:has(> .rc-print-root) {
+    background: #ffffff !important;
   }
 
-  [data-slot="dialog-header"],
-  [data-slot="dialog-footer"] {
-    display: none !important;
+  .rc-print-root {
+    display: block;
+    background: #ffffff;
+    color: #000000;
   }
 }

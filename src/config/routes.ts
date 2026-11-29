@@ -119,6 +119,7 @@ export const ROUTES = {
   settings: "/settings",
   settingsProfile: "/settings/profile",
   settingsCompany: "/settings/company",
+  settingsBranding: "/settings/branding",
   settingsPreferences: "/settings/preferences",
   settingsSecurity: "/settings/security",
 } as const;
