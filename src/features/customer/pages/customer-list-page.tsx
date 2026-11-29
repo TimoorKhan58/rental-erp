@@ -22,7 +22,6 @@ export function CustomerListPage() {
         actions={
           canCreate ? (
             <AppButton
-              className="bg-brand text-brand-foreground hover:bg-brand/90"
               leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
               render={<Link href={ROUTES.customersNew} />}
             >

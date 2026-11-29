@@ -35,7 +35,7 @@ export function NextStepCard<K extends string>({ step, allowed = true, onAction 
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Next step</p>
+        <p className="text-xs font-semibold text-muted-foreground">Next step</p>
         <p className={cn("text-base font-semibold", step.tone === "urgent" ? "text-destructive" : "text-foreground")}>
           {step.title}
         </p>

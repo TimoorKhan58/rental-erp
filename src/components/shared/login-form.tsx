@@ -100,7 +100,7 @@ export function LoginForm() {
           )}
           <Button
             type="submit"
-            className="h-10 w-full bg-brand text-brand-foreground hover:bg-brand/90"
+            className="h-10 w-full"
             disabled={isSubmitting}
           >
             {isSubmitting ? (

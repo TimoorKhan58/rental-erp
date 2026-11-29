@@ -94,19 +94,19 @@ export function TrialBalanceTable() {
         <SectionCard title="Totals">
           <dl className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Total debit
               </dt>
               <dd className="text-lg font-semibold">{formatCurrency(data.totalDebit)}</dd>
             </div>
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Total credit
               </dt>
               <dd className="text-lg font-semibold">{formatCurrency(data.totalCredit)}</dd>
             </div>
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Balanced
               </dt>
               <dd className="text-lg font-semibold">{data.isBalanced ? "Yes" : "No"}</dd>

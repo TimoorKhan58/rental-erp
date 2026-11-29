@@ -44,7 +44,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -157,7 +157,7 @@ export function JournalEntryDetailPage({ journalId }: JournalEntryDetailPageProp
               <DetailField label="Journal date" value={formatDate(journal.journalDate)} />
               <DetailField label="Description" value={journal.description} />
               <div className="space-y-1">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   Reference
                 </dt>
                 <dd className="text-sm">

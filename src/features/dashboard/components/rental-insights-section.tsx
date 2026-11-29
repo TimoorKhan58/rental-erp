@@ -27,7 +27,7 @@ export const RentalInsightsSection = memo(function RentalInsightsSection({
     <section aria-label="Rental business insights" className={className}>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-heading text-[length:var(--text-small)] font-semibold tracking-[0.06em] text-foreground uppercase">
+          <h2 className="font-heading text-[length:var(--text-small)] font-semibold text-foreground">
             Rental insights
           </h2>
           <p className="text-[length:var(--text-caption)] text-muted-foreground">

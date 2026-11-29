@@ -77,7 +77,7 @@ export function SidebarGroup({
 
   return (
     <div className="space-y-1">
-      <p className="px-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="px-2.5 text-xs font-medium text-muted-foreground">
         {label}
       </p>
       <div className="space-y-0.5">{children}</div>

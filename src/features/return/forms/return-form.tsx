@@ -302,7 +302,7 @@ function EditReturnForm({
       <SectionCard title="Return details">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Return number
             </p>
             <p className="text-sm font-medium">{returnNumber}</p>

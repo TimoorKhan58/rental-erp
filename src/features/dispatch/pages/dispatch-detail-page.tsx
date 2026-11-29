@@ -79,7 +79,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -101,7 +101,7 @@ function MetricTile({
   return (
     <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {label}
         </p>
         {icon}
@@ -313,7 +313,7 @@ export function DispatchDetailPage({ dispatchId }: DispatchDetailPageProps) {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Total units
               </p>
               <p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">

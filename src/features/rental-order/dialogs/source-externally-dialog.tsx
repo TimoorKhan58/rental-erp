@@ -135,13 +135,13 @@ export function SourceExternallyDialog({
         <AppForm form={form} onSubmit={handleSubmit} className="space-y-4">
           <dl className="grid gap-3 rounded-lg border border-border/60 bg-muted/20 p-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 Product
               </dt>
               <dd className="font-medium">{productLabel}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 Hire period
               </dt>
               <dd className="font-medium">
@@ -149,25 +149,25 @@ export function SourceExternallyDialog({
               </dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 Required
               </dt>
               <dd className="tabular-nums">{item.requiredQuantity}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 You have free
               </dt>
               <dd className="tabular-nums">{item.ownedFulfillableQuantity}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 Short by
               </dt>
               <dd className="tabular-nums font-medium">{item.shortfallQuantity}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs text-muted-foreground">
                 Still to arrange
               </dt>
               <dd className="tabular-nums font-medium">

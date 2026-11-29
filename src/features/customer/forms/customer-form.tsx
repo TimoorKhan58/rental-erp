@@ -182,7 +182,6 @@ function FormActions({
       </AppButton>
       <AppButton
         type="submit"
-        className="bg-brand text-brand-foreground hover:bg-brand/90"
         loading={isSubmitting}
       >
         {submitLabel}

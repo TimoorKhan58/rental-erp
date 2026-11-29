@@ -125,7 +125,7 @@ export const JsonViewer = memo(function JsonViewer({
   return (
     <div className={cn("rounded-lg border bg-muted/20", className)}>
       <div className="flex items-center justify-between border-b px-3 py-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {title}
         </p>
         <AppButton

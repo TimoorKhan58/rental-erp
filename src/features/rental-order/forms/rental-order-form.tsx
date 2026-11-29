@@ -390,7 +390,7 @@ function EditRentalOrderForm({
             />
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1 rounded-md border border-border bg-muted/20 px-3 py-2">
-                <p className="text-[length:var(--text-caption)] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-[length:var(--text-caption)] font-medium text-muted-foreground">
                   Order number
                 </p>
                 <p className="text-sm font-medium">{orderNumber}</p>

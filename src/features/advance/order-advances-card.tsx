@@ -195,7 +195,6 @@ function TakeAdvanceDialog({
           </AppButton>
           <AppButton
             type="submit"
-            className="bg-brand text-brand-foreground hover:bg-brand/90"
             loading={createAdvance.isPending}
           >
             Save advance

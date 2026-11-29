@@ -108,7 +108,7 @@ function QuantityCell({
 }) {
   return (
     <div className="min-w-0 space-y-0.5">
-      <p className="truncate text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="truncate text-xs font-medium text-muted-foreground">
         {label}
       </p>
       <p
@@ -137,7 +137,7 @@ function QuantityTile({
 }) {
   return (
     <div className="rounded-md border border-border bg-muted/20 px-3 py-3">
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd

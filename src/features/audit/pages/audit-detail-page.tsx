@@ -36,7 +36,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="break-all text-sm">{display}</dd>
@@ -126,7 +126,7 @@ export function AuditDetailPage({ auditId }: AuditDetailPageProps) {
           <SectionCard title="Change details">
             {changedFields.length > 0 ? (
               <div className="mb-4">
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="mb-2 text-xs font-medium text-muted-foreground">
                   Changed fields
                 </p>
                 <ul className="flex flex-wrap gap-2">

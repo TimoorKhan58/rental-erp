@@ -72,19 +72,19 @@ export function SupplierPaymentsSection({
     >
       <dl className="mb-4 grid grid-cols-3 gap-3">
         <div className="space-y-1">
-          <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <dt className="text-xs font-medium text-muted-foreground">
             Order total
           </dt>
           <dd className="text-sm font-medium">{formatCurrency(orderTotal)}</dd>
         </div>
         <div className="space-y-1">
-          <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <dt className="text-xs font-medium text-muted-foreground">
             Paid
           </dt>
           <dd className="text-sm font-medium">{formatCurrency(paidAmount)}</dd>
         </div>
         <div className="space-y-1">
-          <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <dt className="text-xs font-medium text-muted-foreground">
             Balance
           </dt>
           <dd className="text-sm font-medium">{formatCurrency(balance)}</dd>

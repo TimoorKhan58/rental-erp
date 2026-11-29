@@ -216,7 +216,7 @@ function CreateRepairForm({
       <SectionCard title="Asset context">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Product
             </dt>
             <dd className="text-sm">
@@ -225,7 +225,7 @@ function CreateRepairForm({
             </dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Warehouse
             </dt>
             <dd className="text-sm">
@@ -291,7 +291,7 @@ function EditRepairForm({
       <SectionCard title="Repair details">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Repair number
             </p>
             <p className="text-sm font-medium">{repairNumber}</p>
@@ -329,13 +329,13 @@ function EditRepairForm({
       <SectionCard title="Asset context">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Product
             </dt>
             <dd className="text-sm">{productLabelById.get(productId) ?? productId}</dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Warehouse
             </dt>
             <dd className="text-sm">{warehouseLabelById.get(warehouseId) ?? warehouseId}</dd>

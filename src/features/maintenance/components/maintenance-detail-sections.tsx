@@ -195,7 +195,7 @@ export function MaintenanceInventoryImpactSection({
           ) : (
             <dl className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   On hand
                 </dt>
                 <dd className="text-sm font-medium tabular-nums">
@@ -203,7 +203,7 @@ export function MaintenanceInventoryImpactSection({
                 </dd>
               </div>
               <div className="space-y-1">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   Reserved
                 </dt>
                 <dd className="text-sm font-medium tabular-nums">
@@ -211,7 +211,7 @@ export function MaintenanceInventoryImpactSection({
                 </dd>
               </div>
               <div className="space-y-1">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   Available
                 </dt>
                 <dd className="text-sm font-medium tabular-nums">

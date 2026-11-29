@@ -175,7 +175,7 @@ function CreateMaintenanceForm({
       <SectionCard title="Asset context">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Product
             </dt>
             <dd className="text-sm">
@@ -184,7 +184,7 @@ function CreateMaintenanceForm({
             </dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Warehouse
             </dt>
             <dd className="text-sm">
@@ -237,7 +237,7 @@ function EditMaintenanceForm({
       <SectionCard title="Maintenance details">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Maintenance number
             </p>
             <p className="text-sm font-medium">{maintenanceNumber}</p>
@@ -293,13 +293,13 @@ function EditMaintenanceForm({
       <SectionCard title="Asset context">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Product
             </dt>
             <dd className="text-sm">{productLabelById.get(productId) ?? productId}</dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Warehouse
             </dt>
             <dd className="text-sm">{warehouseLabelById.get(warehouseId) ?? warehouseId}</dd>

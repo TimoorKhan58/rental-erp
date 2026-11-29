@@ -95,7 +95,7 @@ export function InspectReturnDialog({
               {requiresSourceCondition ? (
                 <div className="space-y-4">
                   <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">
                       Owned condition
                     </p>
                     <div className="grid gap-3 sm:grid-cols-3">
@@ -120,7 +120,7 @@ export function InspectReturnDialog({
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">
                       External condition
                     </p>
                     <div className="grid gap-3 sm:grid-cols-3">

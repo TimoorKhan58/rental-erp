@@ -115,7 +115,7 @@ export const BusinessPulseRow = memo(function BusinessPulseRow({
   return (
     <section aria-label="Business health">
       <div className="mb-2">
-        <h2 className="font-heading text-[length:var(--text-small)] font-semibold tracking-[0.06em] text-foreground uppercase">
+        <h2 className="font-heading text-[length:var(--text-small)] font-semibold text-foreground">
           Business health
         </h2>
         <p className="text-[length:var(--text-caption)] text-muted-foreground">

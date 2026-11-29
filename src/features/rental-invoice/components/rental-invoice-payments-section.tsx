@@ -58,7 +58,6 @@ export function RentalInvoicePaymentsSection({
           {canRecordPayment ? (
             <AppButton
               size="sm"
-              className="bg-brand text-brand-foreground hover:bg-brand/90"
               leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
               render={
                 <Link
