@@ -166,7 +166,7 @@ export function GenerateRentalInvoiceDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Generate customer invoice"
-      description="Creates a draft invoice for a Completed rental order. Rental is billed separately. Damage and loss use actual product price by default — you can change the price here. Missing items from completed returns are listed with no charge until converted to loss."
+      description="Creates a draft invoice for a Completed rental order. Rental is billed separately. A broken item uses its 'Charge if broken' price (or its replacement price if none is set); a lost item uses its replacement price. You can change either here. Missing items from completed returns are listed with no charge until converted to loss."
       size="lg"
     >
       {isLoading ? (
