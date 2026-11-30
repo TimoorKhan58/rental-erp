@@ -1,7 +1,7 @@
 "use client";
 
 import { calendarDayToIso, isoToCalendarDay } from "@/lib/utils/local-date";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, StickyNoteIcon } from "lucide-react";
@@ -27,6 +27,7 @@ import {
 import { useRentalOrderFilterOptions } from "../hooks";
 import { RentalOrderFormSummary } from "../components/rental-order-form-summary";
 import { RentalOrderLineItemsField } from "./rental-order-line-items-field";
+import { createSaveOnce, isSaveShortcut } from "./save-guard";
 import { calculateRentalDays } from "../mappers";
 import { cn } from "@/lib/utils";
 
@@ -222,11 +223,23 @@ function CreateRentalOrderForm({
   const remarks = form.watch("remarks");
   const [notesOpen, setNotesOpen] = useState(Boolean(defaultValues?.remarks));
 
+  // Pressing save again while a save is running must not make a second order.
+  const onSubmitRef = useRef(onSubmit);
+  useEffect(() => {
+    onSubmitRef.current = onSubmit;
+  }, [onSubmit]);
+  const [saveOnce] = useState(() =>
+    createSaveOnce((values: CreateRentalOrderFormValues) => {
+      rememberWarehouse(values.warehouseId);
+      return onSubmitRef.current(values);
+    }),
+  );
+
   // Ctrl+Enter (⌘Enter on a Mac) saves from anywhere in the form.
   const formId = useId();
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      if (isSaveShortcut(event)) {
         const element = document.getElementById(formId);
         if (element instanceof HTMLFormElement) {
           event.preventDefault();
@@ -245,10 +258,7 @@ function CreateRentalOrderForm({
       <AppForm
         id={formId}
         form={form}
-        onSubmit={(values) => {
-          rememberWarehouse(values.warehouseId);
-          return onSubmit(values);
-        }}
+        onSubmit={saveOnce}
         className={cn(
           "app-grid pb-24 lg:items-start lg:pb-0 [&>*:first-child]:lg:col-span-8 [&>*:last-child]:lg:col-span-4 [&>*]:sm:col-span-6",
         )}
