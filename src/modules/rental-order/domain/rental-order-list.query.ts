@@ -17,4 +17,8 @@ export interface RentalOrderListQuery {
   eventFrom?: Date;
   /** Inclusive — keep orders with eventStartDate <= eventTo. */
   eventTo?: Date;
+  /** Inclusive — keep orders with eventStartDate >= startFrom. */
+  startFrom?: Date;
+  /** Inclusive — keep orders with eventStartDate <= startTo. */
+  startTo?: Date;
 }

@@ -32,6 +32,9 @@ export function useRentalOrderListParams() {
       stage: (searchParams.get("stage") as RentalOrderStage | null) ?? undefined,
       customerId: searchParams.get("customerId") ?? undefined,
       warehouseId: searchParams.get("warehouseId") ?? undefined,
+      // Filtered by the server, so every page of orders is searched.
+      startFrom: searchParams.get("startDateFrom") ?? undefined,
+      startTo: searchParams.get("startDateTo") ?? undefined,
     };
   }, [searchParams]);
 

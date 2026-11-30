@@ -17,5 +17,7 @@ export function toRentalOrderListQuery(
     warehouseId: input.warehouseId,
     eventFrom: input.eventFrom,
     eventTo: input.eventTo,
+    startFrom: input.startFrom,
+    startTo: input.startTo,
   };
 }

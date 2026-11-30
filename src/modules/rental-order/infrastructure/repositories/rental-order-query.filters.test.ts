@@ -26,6 +26,25 @@ describe("order list stage filter (usability revamp R3)", () => {
     expect(RENTAL_ORDER_STAGE_STATUSES.active).toHaveLength(8);
   });
 
+  it("start dates filter the start day, both ends included", () => {
+    const startFrom = new Date("2026-11-30T00:00:00.000Z");
+    const startTo = new Date("2026-12-06T00:00:00.000Z");
+    expect(mapRentalOrderFilter({ startFrom, startTo })).toEqual({ eventStartDate: { gte: startFrom, lte: startTo } });
+    expect(mapRentalOrderFilter({ startFrom })).toEqual({ eventStartDate: { gte: startFrom } });
+    expect(mapRentalOrderFilter({ startTo })).toEqual({ eventStartDate: { lte: startTo } });
+  });
+
+  it("a start limit and the calendar window combine, and the earlier end decides", () => {
+    const eventFrom = new Date("2026-11-01T00:00:00.000Z");
+    const eventTo = new Date("2026-11-30T00:00:00.000Z");
+    const startTo = new Date("2026-11-15T00:00:00.000Z");
+    expect(mapRentalOrderFilter({ eventFrom, eventTo })).toEqual({
+      eventEndDate: { gte: eventFrom },
+      eventStartDate: { lte: eventTo },
+    });
+    expect(mapRentalOrderFilter({ eventTo, startTo })).toEqual({ eventStartDate: { lte: startTo } });
+  });
+
   it("an exact status wins over the stage", () => {
     expect(mapRentalOrderFilter({ status: "DRAFT", statusIn: ["CANCELLED"] })).toMatchObject({ status: "DRAFT" });
   });

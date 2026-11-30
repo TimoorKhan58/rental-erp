@@ -20,7 +20,7 @@ import {
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { formatDate } from "@/lib/utils";
-import { matchesReservationFilter, matchesStartDateRange, RESERVATION_LABELS, STATUS_LABELS } from "../mappers";
+import { matchesReservationFilter, RESERVATION_LABELS, STATUS_LABELS } from "../mappers";
 import { RentalOrderReservationFilterChips, RentalOrderStageTabs, stageCounts } from "../components";
 import {
   useRentalOrderFilterOptions,
@@ -103,12 +103,8 @@ export function RentalOrderListTable({
 
   const rows = useMemo(() => {
     const items = data?.items ?? [];
-    return items.filter(
-      (item) =>
-        matchesReservationFilter(item, reservationStatus) &&
-        matchesStartDateRange(item.startDate, startDateFrom, startDateTo),
-    );
-  }, [data?.items, reservationStatus, startDateFrom, startDateTo]);
+    return items.filter((item) => matchesReservationFilter(item, reservationStatus));
+  }, [data?.items, reservationStatus]);
 
   const columns = getRentalOrderTableColumns({
     params,
