@@ -70,6 +70,21 @@ describe("branding theme", () => {
     expect(contrastRatio(vars["--primary"]!, "#0f1419")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("keeps links readable on dark cards, not just on the darker page behind them", () => {
+    const channel = ["00", "33", "66", "99", "cc", "ff"];
+    for (const r of channel) {
+      for (const g of channel) {
+        for (const b of channel) {
+          const primaryColor = `#${r}${g}${b}`;
+          const vars = brandingCssVariables({ ...DEFAULT_LOOK, primaryColor }, "dark");
+          const link = vars["--primary"];
+          if (link === undefined) continue;
+          expect(contrastRatio(link, "#161e28"), primaryColor).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   it("derives readable sidebar text for dark and light sidebars", () => {
     const dark = brandingCssVariables({ ...DEFAULT_LOOK, sidebarColor: "#1e1b4b" }, "light");
     expect(dark["--sidebar-foreground"]).toBe("#ffffff");

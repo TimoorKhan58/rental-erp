@@ -15,6 +15,8 @@ import {
 export type ThemeMode = "light" | "dark";
 
 const PAGE_BACKGROUND: Record<ThemeMode, string> = { light: "#f6f8f9", dark: "#0f1419" };
+/** Cards on dark screens: lighter than the page, so links on them are the harder case. */
+const DARK_CARD = "#161e28";
 
 /**
  * Nudges a mid-tone colour (lighter on dark screens, darker on light ones)
@@ -52,7 +54,7 @@ export function brandingCssVariables(look: LookSettings, mode: ThemeMode): Recor
     // colour would vanish, so it is lightened just enough to be seen.
     const fill = readableButton(
       mode === "dark"
-        ? ensureContrast(look.primaryColor, PAGE_BACKGROUND.dark, 4.5, "lighten")
+        ? ensureContrast(look.primaryColor, DARK_CARD, 4.5, "lighten")
         : look.primaryColor,
       mode,
     );

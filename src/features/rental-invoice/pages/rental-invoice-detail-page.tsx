@@ -250,7 +250,7 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
                 Invoiced {formatDate(invoice.invoiceDate)} · for{" "}
                 <Link
                   href={ROUTES.rentalOrderDetail(invoice.rentalOrderId)}
-                  className="text-foreground hover:text-primary hover:underline"
+                  className="text-foreground underline underline-offset-2 hover:text-primary"
                 >
                   {rentalOrderLabel ? `order ${rentalOrderLabel}` : "its order"}
                 </Link>
