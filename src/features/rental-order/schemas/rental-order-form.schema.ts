@@ -77,7 +77,7 @@ export const createRentalOrderFormSchema = z
       if (start.getTime() < today.getTime()) {
         ctx.addIssue({
           code: "custom",
-          message: "Advance bookings must start today or later",
+          message: "To confirm now, the order must start today or later",
           path: ["startDate"],
         });
       }

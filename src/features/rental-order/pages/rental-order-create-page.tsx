@@ -35,12 +35,12 @@ export function RentalOrderCreatePage() {
   return (
     <PageContainer>
       <PageHeader
-        title="New rental order"
-        description="Choose the customer, the dates and the items, then check and create the order."
+        title="New order"
+        description="Pick the customer, the dates and the items. The total updates as you go."
         breadcrumbs={[
           { label: "Dashboard", href: ROUTES.dashboard },
           { label: "Orders", href: ROUTES.rentalOrders },
-          { label: "New rental order" },
+          { label: "New order" },
         ]}
       />
 

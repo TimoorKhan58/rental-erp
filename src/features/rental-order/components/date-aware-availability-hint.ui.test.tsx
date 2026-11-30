@@ -19,13 +19,17 @@ const BASE_DATA = {
   heldForOtherDatesQuantity: 0,
 };
 
-const availability = vi.hoisted(() => ({ data: {} as Record<string, unknown> }));
+const availability = vi.hoisted(() => ({
+  data: {} as Record<string, unknown>,
+  error: null as { status: number } | null,
+}));
 
 vi.mock("../hooks", () => ({
   useDateAwareAvailability: () => ({
     isLoading: false,
-    isError: false,
-    data: availability.data,
+    isError: availability.error !== null,
+    error: availability.error,
+    data: availability.error ? undefined : availability.data,
   }),
 }));
 
@@ -49,6 +53,19 @@ function render(requestedQuantity: number) {
 describe("DateAwareAvailabilityHint", () => {
   beforeEach(() => {
     availability.data = { ...BASE_DATA };
+    availability.error = null;
+  });
+
+  it("says plainly when the warehouse keeps none of the item (UI revamp step 6)", () => {
+    availability.error = { status: 404 };
+    expect(render(1)).toContain("This warehouse has none of this item.");
+  });
+
+  it("other load failures ask to try again", () => {
+    availability.error = { status: 500 };
+    const html = render(1);
+    expect(html).toContain("Could not check how many are free.");
+    expect(html).not.toContain("has none of this item");
   });
 
   it("shows 'Available N' regardless of shortage state and adds 'Short by' when requested > available", () => {

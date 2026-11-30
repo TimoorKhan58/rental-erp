@@ -1,10 +1,10 @@
 "use client";
 
-import { calendarDayToIso } from "@/lib/utils/local-date";
-import { useEffect, useMemo, useState } from "react";
+import { calendarDayToIso, isoToCalendarDay } from "@/lib/utils/local-date";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, StickyNoteIcon } from "lucide-react";
 import { AppForm } from "@/components/forms";
 import {
   ComboboxField,
@@ -27,6 +27,7 @@ import {
 import { useRentalOrderFilterOptions } from "../hooks";
 import { RentalOrderFormSummary } from "../components/rental-order-form-summary";
 import { RentalOrderLineItemsField } from "./rental-order-line-items-field";
+import { calculateRentalDays } from "../mappers";
 import { cn } from "@/lib/utils";
 
 type RentalOrderFormBaseProps = {
@@ -62,6 +63,39 @@ export function endDateAfterStart(startDate?: string, endDate?: string): string 
   const start = new Date(startDate).getTime();
   if (Number.isNaN(start) || new Date(endDate).getTime() >= start) return null;
   return new Date(start + DAY_MS).toISOString();
+}
+
+/** The calendar day `days` after an ISO start date, as an ISO date. */
+export function addDaysIso(startDate: string, days: number): string {
+  const start = isoToCalendarDay(startDate);
+  return calendarDayToIso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + days));
+}
+
+/** One-click rental lengths under the dates (UI revamp step 6). */
+const LENGTH_CHOICES = [
+  { days: 1, label: "1 day" },
+  { days: 2, label: "2 days" },
+  { days: 3, label: "3 days" },
+  { days: 7, label: "1 week" },
+] as const;
+
+/** The warehouse picked on the last new order, remembered in this browser. */
+const LAST_WAREHOUSE_KEY = "rentcore:new-order:warehouse";
+
+function readLastWarehouse(): string | null {
+  try {
+    return window.localStorage.getItem(LAST_WAREHOUSE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberWarehouse(id: string) {
+  try {
+    window.localStorage.setItem(LAST_WAREHOUSE_KEY, id);
+  } catch {
+    // Private windows can refuse storage; the form still works.
+  }
 }
 
 function createDefaults(): CreateRentalOrderFormValues {
@@ -158,10 +192,16 @@ function CreateRentalOrderForm({
   const warehouseId = form.watch("warehouseId");
   const formError = form.formState.errors.root?.message;
 
-  // With only one warehouse there is nothing to choose: pick it for them.
+  // One warehouse: nothing to choose. Several: start with the one used last time.
   useEffect(() => {
-    if (!warehouseId && warehouseOptions.length === 1) {
+    if (warehouseId || warehouseOptions.length === 0) return;
+    if (warehouseOptions.length === 1) {
       form.setValue("warehouseId", warehouseOptions[0]!.id, { shouldValidate: true });
+      return;
+    }
+    const last = readLastWarehouse();
+    if (last && warehouseOptions.some((option) => option.id === last)) {
+      form.setValue("warehouseId", last, { shouldValidate: true });
     }
   }, [warehouseId, warehouseOptions, form]);
 
@@ -178,13 +218,37 @@ function CreateRentalOrderForm({
     form.setValue("customerId", customer.id, { shouldValidate: true, shouldDirty: true });
   };
 
-  const submitLabel = bookInAdvance ? "Create advance booking" : "Create rental order";
+  const rentalDays = startDate && endDate ? calculateRentalDays(startDate, endDate) : 0;
+  const remarks = form.watch("remarks");
+  const [notesOpen, setNotesOpen] = useState(Boolean(defaultValues?.remarks));
+
+  // Ctrl+Enter (⌘Enter on a Mac) saves from anywhere in the form.
+  const formId = useId();
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        const element = document.getElementById(formId);
+        if (element instanceof HTMLFormElement) {
+          event.preventDefault();
+          element.requestSubmit();
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [formId]);
+
+  const submitLabel = bookInAdvance ? "Create and confirm" : "Create order";
 
   return (
     <>
       <AppForm
+        id={formId}
         form={form}
-        onSubmit={onSubmit}
+        onSubmit={(values) => {
+          rememberWarehouse(values.warehouseId);
+          return onSubmit(values);
+        }}
         className={cn(
           "app-grid pb-24 lg:items-start lg:pb-0 [&>*:first-child]:lg:col-span-8 [&>*:last-child]:lg:col-span-4 [&>*]:sm:col-span-6",
         )}
@@ -196,118 +260,122 @@ function CreateRentalOrderForm({
             </p>
           ) : null}
 
+          {/* Who and when in one card (UI revamp step 6): it used to be two. */}
           <Card className="border-border">
-            <CardContent className="p-4 md:p-5">
-            <SectionHeading
-              step={1}
-              title="Customer & warehouse"
-              description="Who is renting, and which warehouse fulfills the order."
-            />
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <ComboboxField
+            <CardContent className="space-y-4 p-4 md:p-5">
+              <h2 className="font-heading text-base font-semibold tracking-tight">Who and when</h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <ComboboxField
+                    control={form.control}
+                    name="customerId"
+                    label="Customer"
+                    placeholder="Pick a customer"
+                    searchPlaceholder="Search by name, code, or phone..."
+                    emptyMessage="No matching customers."
+                    options={mergedCustomerOptions.map((option) => ({
+                      value: option.id,
+                      label: option.label,
+                      keywords: option.keywords,
+                    }))}
+                  />
+                  {canCreateCustomer ? (
+                    <button
+                      type="button"
+                      onClick={() => setCreateCustomerOpen(true)}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                    >
+                      <PlusIcon className="size-3.5" aria-hidden="true" />
+                      New customer
+                    </button>
+                  ) : null}
+                </div>
+                <SelectField
                   control={form.control}
-                  name="customerId"
-                  label="Customer"
-                  placeholder="Select customer"
-                  searchPlaceholder="Search by name, code, or phone..."
-                  emptyMessage="No matching customers."
-                  options={mergedCustomerOptions.map((option) => ({
+                  name="warehouseId"
+                  label="Warehouse"
+                  placeholder="Pick a warehouse"
+                  options={warehouseOptions.map((option) => ({
                     value: option.id,
                     label: option.label,
-                    keywords: option.keywords,
                   }))}
                 />
-                {canCreateCustomer ? (
-                  <AppButton
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
-                    onClick={() => setCreateCustomerOpen(true)}
-                  >
-                    New customer
-                  </AppButton>
-                ) : null}
+                <DatePickerField control={form.control} name="startDate" label="From" />
+                <DatePickerField control={form.control} name="endDate" label="To" minDate={startDate} />
               </div>
-              <SelectField
-                control={form.control}
-                name="warehouseId"
-                label="Warehouse"
-                placeholder="Select warehouse"
-                options={warehouseOptions.map((option) => ({
-                  value: option.id,
-                  label: option.label,
-                }))}
-              />
-            </div>
-            </CardContent>
-          </Card>
 
-          <Card className="border-border">
-            <CardContent className="p-4 md:p-5">
-            <SectionHeading
-              step={2}
-              title="Rental period"
-              description="Set the rental window. Advance booking reserves future calendar dates."
-            />
-            <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Rental length">
+                <span className="text-sm text-muted-foreground">Length:</span>
+                {LENGTH_CHOICES.map((choice) => {
+                  const active = rentalDays === choice.days;
+                  return (
+                    <button
+                      key={choice.days}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={!startDate}
+                      onClick={() =>
+                        form.setValue("endDate", addDaysIso(startDate, choice.days), {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                      className={cn(
+                        "rounded-md border px-2.5 py-1 text-sm transition-colors",
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background hover:bg-muted",
+                      )}
+                    >
+                      {choice.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <SwitchField
                 control={form.control}
                 name="bookInAdvance"
-                label="This is a future booking"
-                description="Turn on when the event is later. The dates are then held for this customer on the booking calendar."
-                className="md:col-span-2"
+                label="Confirm now"
+                description="Turn on when the customer has agreed: the order is confirmed and its dates are held. Leave off to save a draft."
               />
-              <DatePickerField
-                control={form.control}
-                name="startDate"
-                label={bookInAdvance ? "Reservation start date" : "Rental start date"}
-              />
-              <DatePickerField
-                control={form.control}
-                name="endDate"
-                label={bookInAdvance ? "Reservation end date" : "Rental end date"}
-                minDate={startDate}
-              />
-            </div>
             </CardContent>
           </Card>
 
           <Card className="border-border">
-            <CardContent className="p-4 md:p-5">
-            <SectionHeading
-              step={3}
-              title="Items"
-              description="Add the items, how many and the daily rate. RentCore shows how many are free for your dates."
-            />
-            <RentalOrderLineItemsField
-              productOptions={productOptions}
-              startDate={startDate}
-              endDate={endDate}
-            />
+            <CardContent className="space-y-4 p-4 md:p-5">
+              <h2 className="font-heading text-base font-semibold tracking-tight">Items</h2>
+              <RentalOrderLineItemsField
+                productOptions={productOptions}
+                startDate={startDate}
+                endDate={endDate}
+              />
             </CardContent>
           </Card>
 
-          <Card className="border-border">
-            <CardContent className="p-4 md:p-5">
-            <SectionHeading
-              step={4}
-              title="Review"
-              description="Optional remarks, then confirm the summary and create the order."
-            />
-            <TextAreaField
-              control={form.control}
-              name="remarks"
-              label="Remarks"
-              placeholder="Delivery notes, event details, special instructions…"
-            />
-            <p className="mt-3 text-[length:var(--text-caption)] text-muted-foreground">
-              The order number is given when you save. The total here is quantity × daily rate ×
-              days; the saved order and invoice use the same rule.
-            </p>
-            </CardContent>
-          </Card>
+          {notesOpen || remarks ? (
+            <Card className="border-border">
+              <CardContent className="p-4 md:p-5">
+                <TextAreaField
+                  control={form.control}
+                  name="remarks"
+                  label="Notes"
+                  placeholder="Delivery notes, event details, special instructions…"
+                  rows={3}
+                />
+              </CardContent>
+            </Card>
+          ) : (
+            <AppButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<StickyNoteIcon className="size-4" aria-hidden="true" />}
+              onClick={() => setNotesOpen(true)}
+            >
+              Add a note
+            </AppButton>
+          )}
         </div>
 
         <aside className="lg:sticky lg:top-4">
