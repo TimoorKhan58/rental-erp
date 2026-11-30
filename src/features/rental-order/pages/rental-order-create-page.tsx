@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
 import {
@@ -24,7 +25,16 @@ export function RentalOrderCreatePage() {
     const order = await createMutation.mutateAsync(toCreateRentalOrderPayload(values));
 
     if (values.bookInAdvance && canConfirm) {
-      await confirmMutation.mutateAsync(order.id);
+      try {
+        await confirmMutation.mutateAsync(order.id);
+      } catch {
+        // The order is already saved, so never go back to the form: saving
+        // again there made a second order. Its own page has Confirm order.
+        toast.warning(
+          `Order ${order.orderNumber} is saved, but confirming it did not finish. Check it here and confirm it if needed.`,
+          { duration: 10_000 },
+        );
+      }
     }
 
     router.push(ROUTES.rentalOrderDetail(order.id));
