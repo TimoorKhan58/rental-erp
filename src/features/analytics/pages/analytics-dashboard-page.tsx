@@ -1,5 +1,7 @@
 "use client";
 
+import { RefreshCwIcon } from "lucide-react";
+
 import { RentalInsightsSection } from "@/features/dashboard/components/rental-insights-section";
 
 import { Suspense, useMemo, useState } from "react";
@@ -88,11 +90,13 @@ function AnalyticsDashboardContent() {
             />
             <AppButton
               variant="outline"
-              size="sm"
+              size="icon-sm"
               loading={isFetching && !isLoading}
               onClick={() => void refetch()}
+              aria-label="Refresh"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
           </div>
           {dateRangeError ? (

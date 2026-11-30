@@ -77,7 +77,7 @@ export const DashboardHero = memo(function DashboardHero({
             leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
             render={<Link href={ROUTES.rentalOrdersNew} />}
           >
-            New rental order
+            New order
           </AppButton>
           <AppButton
             variant="outline"

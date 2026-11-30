@@ -7,6 +7,7 @@ import { SemanticBadge } from "@/components/design-system/badge";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyResults, InlineError } from "@/components/design-system/feedback";
 import { DataTable, type DataTableColumn } from "@/components/design-system/table";
+import { ListSummary } from "@/components/shared";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,23 +138,28 @@ export function PlatformBusinessesView() {
         <AppButton onClick={() => setCreating(true)}>New business</AppButton>
       </div>
       {query.data !== undefined && query.data.length > 0 && (
-        <dl className="grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "All businesses", value: query.data.length },
-            { label: "Active", value: query.data.filter((b) => b.isActive).length },
-            {
-              label: "Near their plan limit",
-              value: query.data.filter(
-                (b) => atLimit(b.activeUsers, b.plan.maxUsers) || atLimit(b.activeWarehouses, b.plan.maxWarehouses),
-              ).length,
-            },
-          ].map((tile) => (
-            <div key={tile.label} className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
-              <dt className="text-xs text-muted-foreground">{tile.label}</dt>
-              <dd className="text-2xl font-semibold tabular-nums tracking-tight">{tile.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ListSummary
+          label="Businesses summary"
+          items={(() => {
+            const nearLimit = query.data.filter(
+              (b) => atLimit(b.activeUsers, b.plan.maxUsers) || atLimit(b.activeWarehouses, b.plan.maxWarehouses),
+            ).length;
+            return [
+              { id: "all", label: "All businesses", value: query.data.length.toLocaleString() },
+              {
+                id: "active",
+                label: "Active",
+                value: query.data.filter((b) => b.isActive).length.toLocaleString(),
+              },
+              {
+                id: "near-limit",
+                label: "Near their plan limit",
+                value: nearLimit.toLocaleString(),
+                tone: nearLimit > 0 ? ("warning" as const) : undefined,
+              },
+            ];
+          })()}
+        />
       )}
       {query.isError ? (
         <InlineError message="Could not load the businesses. Refresh to try again." />

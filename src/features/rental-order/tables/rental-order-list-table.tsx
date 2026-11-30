@@ -368,7 +368,7 @@ export function RentalOrderListTable({
                 </AppButton>
               ) : canCreate ? (
                 <Link href={ROUTES.rentalOrdersNew}>
-                  <EmptyStateActionButton>Create rental order</EmptyStateActionButton>
+                  <EmptyStateActionButton>Create an order</EmptyStateActionButton>
                 </Link>
               ) : undefined
             }

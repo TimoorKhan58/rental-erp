@@ -19,7 +19,7 @@ export function RentalOrderCalendarPage() {
   return (
     <PageContainer className="space-y-6">
       <PageHeader
-        title="Booking Calendar"
+        title="Booking calendar"
         description="Each order shown across its rental dates, so you can see busy days at a glance."
         breadcrumbs={[
           { label: "Dashboard", href: ROUTES.dashboard },
@@ -40,7 +40,7 @@ export function RentalOrderCalendarPage() {
                 leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
                 render={<Link href={ROUTES.rentalOrdersNew} />}
               >
-                New rental order
+                New order
               </AppButton>
             ) : null}
           </>

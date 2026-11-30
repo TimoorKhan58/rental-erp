@@ -66,7 +66,7 @@ export function RentalOrderFormSummary({
               Order summary
             </p>
             <p className="mt-1 text-sm font-medium text-foreground">
-              {mode === "edit" && orderNumber ? orderNumber : "New rental order"}
+              {mode === "edit" && orderNumber ? orderNumber : "New order"}
             </p>
           </div>
 

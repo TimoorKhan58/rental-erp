@@ -9,12 +9,11 @@ import {
   RefreshCwIcon,
 } from "lucide-react";
 import { formatISO } from "date-fns";
-import { ActiveFilters } from "@/components/shared";
+import { ActiveFilters, DateFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState } from "@/components/feedback";
 import { LoadingState, QueryErrorState } from "@/components/feedback";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -246,17 +245,12 @@ export function ReservationCalendar() {
               ))}
             </SelectContent>
           </Select>
-          <Input
-            type="date"
+          <DateFilter
+            label="Go to"
             value={formatCalendarDateParam(anchor)}
-            onChange={(event) => {
-              if (!event.target.value) {
-                return;
-              }
-              setAnchor(parseCalendarDateParam(event.target.value));
+            onChange={(value) => {
+              if (value) setAnchor(parseCalendarDateParam(value));
             }}
-            className="w-full sm:w-40"
-            aria-label="Jump to date"
           />
         </div>
         <AppButton
@@ -282,8 +276,8 @@ export function ReservationCalendar() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <TabsList aria-label="Calendar view">
-              <TabsTrigger value="week">Weekly</TabsTrigger>
-              <TabsTrigger value="month">Monthly</TabsTrigger>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="month">Month</TabsTrigger>
             </TabsList>
 
             <div className="flex items-center gap-1">
@@ -322,20 +316,17 @@ export function ReservationCalendar() {
           </div>
         </div>
 
-        <p className="mt-3 text-xs text-muted-foreground">
-          Each block is a rental order event window. Cancelled orders stay hidden
-          unless you filter to Cancelled.
-        </p>
-
+        {/* Colour key in one quiet row (UI revamp step 7). */}
         <ul
-          className="mt-2 flex flex-wrap gap-2"
-          aria-label="Reservation status legend"
+          className="mt-3 flex flex-wrap items-center gap-2"
+          aria-label="Colour key"
         >
+          <li className="text-xs text-muted-foreground">Colour key:</li>
           {RENTAL_ORDER_STATUSES.filter((item) => item !== "CANCELLED" || status === "CANCELLED").map(
             (item) => (
               <li key={item}>
                 <span
-                  className={`inline-flex items-center rounded-sm border-l-2 px-1.5 py-0.5 text-[11px] ${STATUS_EVENT_CLASS[item]}`}
+                  className={`inline-flex items-center rounded-sm border-l-2 px-1.5 py-0.5 text-xs ${STATUS_EVENT_CLASS[item]}`}
                 >
                   {STATUS_LABELS[item]}
                 </span>

@@ -40,7 +40,7 @@ export function ReservationCalendarMobileList({
                 {format(day, "EEE d MMM")}
                 {today ? " · Today" : ""}
               </p>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {dayEvents.length} order{dayEvents.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -59,8 +59,8 @@ export function ReservationCalendarMobileList({
                       )}
                     >
                       <p className="truncate text-xs font-semibold">{event.orderNumber}</p>
-                      <p className="truncate text-[11px] opacity-80">{event.customerLabel}</p>
-                      <p className="text-[10px] font-medium opacity-80">
+                      <p className="truncate text-xs">{event.customerLabel}</p>
+                      <p className="text-xs font-medium">
                         {STATUS_LABELS[event.status]}
                         {" · "}
                         {format(event.start, "d MMM")} – {format(event.end, "d MMM")}
