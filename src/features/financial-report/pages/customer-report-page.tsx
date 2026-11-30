@@ -1,5 +1,7 @@
 "use client";
 
+import { RefreshCwIcon } from "lucide-react";
+
 import { Suspense, useEffect, useMemo } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { MetricCard } from "@/components/design-system/card";
@@ -206,11 +208,13 @@ function CustomerReportContent() {
           <>
             <AppButton
               variant="outline"
-              size="sm"
+              size="icon-sm"
               loading={isFetching && !isLoading}
               onClick={() => void refetch()}
+              aria-label="Refresh"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
             <ExportReportButton
               filename="customer-report.csv"

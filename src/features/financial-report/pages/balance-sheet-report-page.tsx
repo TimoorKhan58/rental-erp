@@ -1,5 +1,7 @@
 "use client";
 
+import { RefreshCwIcon } from "lucide-react";
+
 import { Suspense } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ActiveFilters } from "@/components/shared";
@@ -57,11 +59,13 @@ function BalanceSheetContent() {
         />
         <AppButton
           variant="outline"
-          size="sm"
+          size="icon-sm"
           loading={isFetching && !isLoading}
           onClick={() => void refetch()}
+          aria-label="Refresh"
+          title="Refresh"
         >
-          Refresh
+          <RefreshCwIcon aria-hidden="true" />
         </AppButton>
         <ExportReportButton
           filename="balance-sheet-report.csv"

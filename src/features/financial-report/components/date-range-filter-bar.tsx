@@ -1,7 +1,6 @@
 "use client";
 
-import { DateRangeFilter } from "@/components/shared";
-import { Input } from "@/components/ui/input";
+import { DateFilter, DateRangeFilter } from "@/components/shared";
 
 type DateRangeFilterBarProps = {
   dateFrom?: string;
@@ -25,12 +24,11 @@ export function DateRangeFilterBar({
   if (mode === "asOf") {
     return (
       <div className="flex flex-col gap-1">
-        <Input
-          type="date"
-          value={asOfDate ?? ""}
-          onChange={(event) => onAsOfDateChange?.(event.target.value || undefined)}
-          className="w-full sm:w-44"
-          aria-label={fieldHint ? `As of date (${fieldHint})` : "As of date"}
+        <DateFilter
+          label="As of"
+          value={asOfDate}
+          onChange={(value) => onAsOfDateChange?.(value)}
+          emptyText="today"
         />
         {fieldHint ? (
           <p className="text-xs text-muted-foreground">{fieldHint}</p>

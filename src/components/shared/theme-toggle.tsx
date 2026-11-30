@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { THEME_OPTIONS } from "@/config/theme";
@@ -18,9 +19,15 @@ const themeIcons = {
   system: MonitorIcon,
 } as const;
 
+const noSubscribe = () => () => {};
+
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const activeTheme = theme ?? "system";
+  // The saved theme is only known in the browser. Until the page has loaded,
+  // draw the same icon the server sent, or React reports a mismatch and
+  // redraws the whole bar (UI revamp step 7).
+  const loaded = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const activeTheme = loaded ? (theme ?? "system") : "system";
   const ActiveIcon =
     activeTheme === "system"
       ? themeIcons.system

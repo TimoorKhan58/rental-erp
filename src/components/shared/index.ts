@@ -21,3 +21,4 @@ export {
   type ListSummaryTone,
 } from "./list-summary";
 export { DateRangeFilter, type DateRangePresets } from "./date-range-filter";
+export { DateFilter } from "./date-filter";

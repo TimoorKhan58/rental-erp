@@ -1,5 +1,7 @@
 "use client";
 
+import { RefreshCwIcon } from "lucide-react";
+
 import { Suspense, useEffect, type ReactNode } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { MetricCard } from "@/components/design-system/card";
@@ -201,11 +203,13 @@ function OperationalListReportShell<T extends object>({
                   <>
                     <AppButton
                       variant="outline"
-                      size="sm"
+                      size="icon-sm"
                       loading={isFetching && !isLoading}
                       onClick={onRefresh}
+                      aria-label="Refresh"
+                      title="Refresh"
                     >
-                      Refresh
+                      <RefreshCwIcon aria-hidden="true" />
                     </AppButton>
                     <ExportReportButton
                       filename={csvFilename}
