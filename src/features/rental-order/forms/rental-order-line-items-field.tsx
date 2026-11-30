@@ -165,7 +165,7 @@ export function RentalOrderLineItemsField({
               className="rounded-md border border-border bg-card p-3"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-[length:var(--text-caption)] font-semibold tracking-wide text-muted-foreground uppercase">
+                <p className="text-[length:var(--text-caption)] font-semibold text-muted-foreground">
                   Line {index + 1}
                 </p>
                 <div className="flex items-center gap-2">

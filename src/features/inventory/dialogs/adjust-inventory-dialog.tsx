@@ -98,19 +98,19 @@ export function AdjustInventoryDialog({
         <div className="rounded-md border border-border bg-muted/20 p-3 text-sm">
           <div className="grid grid-cols-3 gap-2 tabular-nums">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 On hand
               </p>
               <p className="font-medium">{inventory.quantityOnHand.toLocaleString()}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Committed
               </p>
               <p className="font-medium">{inventory.reservedQuantity.toLocaleString()}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Available
               </p>
               <p className="font-medium">{inventory.availableQuantity.toLocaleString()}</p>

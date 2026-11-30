@@ -64,7 +64,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -244,7 +244,6 @@ export function InventoryDetailPage({ inventoryId }: InventoryDetailPageProps) {
             ) : null}
             {canAdjust ? (
               <AppButton
-                className="bg-brand text-brand-foreground hover:bg-brand/90"
                 leftIcon={<ScaleIcon className="size-4" aria-hidden="true" />}
                 onClick={() => setAdjustOpen(true)}
               >

@@ -119,7 +119,7 @@ export const AttentionNeeded = memo(function AttentionNeeded({
                   <p className="text-sm font-medium text-foreground">{item.title}</p>
                   <span
                     className={cn(
-                      "rounded-md px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                      "rounded-md px-1.5 py-0.5 text-xs font-semibold",
                       style.badge,
                     )}
                   >

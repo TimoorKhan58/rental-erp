@@ -39,7 +39,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const breadcrumbs = visibleBreadcrumbs(rawBreadcrumbs);
   return (
-    <header className={cn("mb-4 space-y-2", className)}>
+    <header className={cn("mb-5 space-y-2", className)}>
       {breadcrumbs && breadcrumbs.length > 0 ? (
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1 text-[length:var(--text-caption)] text-muted-foreground">
@@ -77,7 +77,7 @@ export function PageHeader({
       ) : null}
 
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="min-w-0 space-y-0.5">
+        <div className="min-w-0 space-y-1">
           <h1 className="font-heading text-[length:var(--text-h1)] font-semibold leading-[var(--leading-tight)] tracking-tight text-foreground">
             {title}
           </h1>

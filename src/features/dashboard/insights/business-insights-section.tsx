@@ -483,7 +483,7 @@ export function BusinessInsightsSection() {
     <section aria-labelledby="business-insights-heading" className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="business-insights-heading" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2 id="business-insights-heading" className="text-xs font-semibold text-muted-foreground">
             Business insights
           </h2>
           <p className="text-sm text-muted-foreground">How the business is doing, when it is busiest, and where to act.</p>

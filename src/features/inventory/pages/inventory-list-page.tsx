@@ -35,7 +35,6 @@ export function InventoryListPage() {
             </AppButton>
             {canCreate ? (
               <AppButton
-                className="bg-brand text-brand-foreground hover:bg-brand/90"
                 leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
                 onClick={() => setCreateOpen(true)}
               >

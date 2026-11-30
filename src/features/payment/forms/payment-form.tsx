@@ -204,7 +204,6 @@ function CreatePaymentForm({
         </AppButton>
         <AppButton
           type="submit"
-          className="bg-brand text-brand-foreground hover:bg-brand/90"
           loading={isSubmitting}
         >
           Save payment
@@ -234,19 +233,19 @@ function EditPaymentForm({
       <SectionCard title="Payment details">
         <dl className="mb-4 grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Payment number
             </dt>
             <dd className="text-sm">{paymentNumber}</dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Customer
             </dt>
             <dd className="text-sm">{customerLabelById.get(customerId) ?? customerId}</dd>
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Invoice
             </dt>
             <dd className="text-sm">

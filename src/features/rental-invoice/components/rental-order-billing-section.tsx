@@ -81,7 +81,6 @@ export function RentalOrderBillingSection({
           showGenerate ? (
             <AppButton
               size="sm"
-              className="bg-brand text-brand-foreground hover:bg-brand/90"
               leftIcon={<ReceiptIcon className="size-4" aria-hidden="true" />}
               onClick={() => setGenerateOpen(true)}
             >
@@ -111,7 +110,7 @@ export function RentalOrderBillingSection({
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1.5 min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Billing state
                   </p>
                   <SemanticBadge semantic={billingSemantic[presentation.state]}>
@@ -155,7 +154,7 @@ export function RentalOrderBillingSection({
 
             {invoices.length > 1 ? (
               <div className="space-y-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   All invoices on this rental
                 </p>
                 {invoices.map((invoice) => (

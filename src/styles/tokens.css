@@ -1,123 +1,94 @@
 /**
- * Enterprise design tokens — spacing, typography, layout, elevation, motion.
- * Consumed via Tailwind @theme and utility classes.
+ * Design tokens: spacing, typography, layout, elevation, motion.
+ *
+ * These are plain CSS variables on :root, read by components through
+ * `var(--token)` (for example `text-[length:var(--text-h1)]`).
+ *
+ * This file used to wrap them in `@theme inline`. This file is imported on
+ * its own (not through globals.css), so Tailwind dropped that block and none
+ * of these variables existed in the browser: page titles fell back to body
+ * size and pages had no top padding. Keep them on :root.
+ * Colour tokens live in globals.css.
  */
-@theme inline {
-  /* Spacing scale */
-  --spacing-0: 0;
-  --spacing-1: 0.25rem;
-  --spacing-2: 0.5rem;
-  --spacing-3: 0.75rem;
-  --spacing-4: 1rem;
-  --spacing-5: 1.25rem;
-  --spacing-6: 1.5rem;
-  --spacing-8: 2rem;
-  --spacing-10: 2.5rem;
-  --spacing-12: 3rem;
-  --spacing-16: 4rem;
-
+:root {
+  /* Page rhythm */
   --spacing-page-x: 1.25rem;
-  --spacing-page-y: 1rem;
-  --spacing-section: 1.125rem;
+  --spacing-page-y: 1.5rem;
+  --spacing-section: 1.25rem;
   --spacing-stack-xs: 0.25rem;
   --spacing-stack-sm: 0.5rem;
   --spacing-stack-md: 0.875rem;
   --spacing-stack-lg: 1.25rem;
   --spacing-stack-xl: 1.75rem;
 
-  /* Application grid — gutters for the 12-column fluid workspace */
+  /* Application grid gutters for the 12-column fluid workspace */
   --grid-gutter: 1rem;
   --grid-gutter-sm: 0.75rem;
   --grid-gutter-lg: 1.25rem;
 
-  /*
-   * Text readability measures only — NOT the operational application canvas.
-   * Operational pages use a fluid PageContainer (no global max-width).
-   */
+  /* Text readability widths (not the app canvas, which is fluid) */
   --measure-prose: 42rem;
   --container-app: 100%;
   --container-content: 48rem;
   --container-narrow: 36rem;
   --container-wide: 100%;
 
-  /* Typography — font sizes */
-  --text-display: 1.875rem;
-  --text-h1: 1.75rem;
-  --text-h2: 1.25rem;
-  --text-h3: 1.125rem;
-  --text-h4: 1rem;
-  --text-title: 1rem;
-  --text-subtitle: 0.9375rem;
-  --text-body: 0.875rem;
-  --text-small: 0.8125rem;
-  --text-caption: 0.75rem;
-  --text-label: 0.8125rem;
-  --text-mono: 0.8125rem;
+  /*
+   * Type scale in px (the root font size is 14px, so rem would shrink it):
+   * page title 24 / section 18 / card title 16 / body 14 / small 13 / caption 12
+   */
+  --text-display: 30px;
+  --text-h1: 24px;
+  --text-h2: 18px;
+  --text-h3: 16px;
+  --text-h4: 15px;
+  --text-title: 16px;
+  --text-subtitle: 15px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-caption: 12px;
+  --text-label: 13px;
+  --text-mono: 13px;
 
-  /* Typography — weights */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* Typography — line heights */
   --leading-tight: 1.25;
   --leading-snug: 1.375;
   --leading-normal: 1.5;
   --leading-relaxed: 1.625;
 
-  /* Shadows — sparse; prefer borders for surface separation */
+  /* Shadows: sparse, prefer borders for surface separation */
   --shadow-xs: 0 1px 1px var(--shadow-color);
   --shadow-sm: 0 1px 2px var(--shadow-color);
   --shadow-md: 0 1px 2px var(--shadow-color), 0 2px 8px color-mix(in oklch, var(--shadow-color) 70%, transparent);
   --shadow-lg: 0 2px 4px var(--shadow-color), 0 8px 16px color-mix(in oklch, var(--shadow-color) 65%, transparent);
   --shadow-xl: 0 4px 8px var(--shadow-color), 0 12px 24px color-mix(in oklch, var(--shadow-color) 60%, transparent);
 
-  /* Z-index scale */
+  /*
+   * Layers. Dialogs, menus and popovers from components/ui use z-50,
+   * so sticky bars must stay below 50 or they would cover open dialogs.
+   */
   --z-base: 0;
-  --z-dropdown: 1000;
-  --z-sticky: 1100;
-  --z-fixed: 1200;
-  --z-modal-backdrop: 1300;
-  --z-modal: 1400;
-  --z-popover: 1500;
-  --z-toast: 1600;
-  --z-tooltip: 1700;
+  --z-sticky: 30;
+  --z-fixed: 30;
+  --z-dropdown: 40;
+  --z-popover: 45;
+  --z-modal-backdrop: 50;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
 
-  /* Opacity */
   --opacity-disabled: 0.5;
   --opacity-muted: 0.72;
   --opacity-overlay: 0.6;
 
-  /* Motion — minimal durations */
   --duration-instant: 75ms;
   --duration-fast: 150ms;
   --duration-normal: 200ms;
   --duration-slow: 300ms;
-
-  /* Breakpoints */
-  --breakpoint-xs: 30rem;
-  --breakpoint-sm: 40rem;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 96rem;
-
-  /* Semantic color bridge for Tailwind */
-  --color-surface: var(--surface);
-  --color-surface-foreground: var(--surface-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-success-muted: var(--success-muted);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-warning-muted: var(--warning-muted);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-info-muted: var(--info-muted);
-  --color-error: var(--error);
-  --color-error-foreground: var(--error-foreground);
-  --color-error-muted: var(--error-muted);
 }
 
 @layer utilities {

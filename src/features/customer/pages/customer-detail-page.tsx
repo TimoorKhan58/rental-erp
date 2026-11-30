@@ -34,7 +34,7 @@ function DetailField({
 }) {
   return (
     <div className="space-y-1 rounded-md border border-border bg-muted/15 px-3 py-2.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="text-sm font-medium">{value?.trim() ? value : "—"}</dd>
     </div>
   );

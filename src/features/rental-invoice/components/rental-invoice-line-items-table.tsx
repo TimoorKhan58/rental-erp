@@ -117,7 +117,7 @@ export function RentalInvoiceLineItemsTable({
                 isConditionCharge && "bg-muted/10",
               )}
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 {lineTypeLabel(item)}
               </p>
               <div className="mt-1 flex items-start justify-between gap-3">
@@ -190,7 +190,7 @@ export function RentalInvoiceLineItemsTable({
                   )}
                 >
                   <td className="px-4 py-3 align-top">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       {lineTypeLabel(item)}
                     </p>
                     <p className="font-medium">{item.description}</p>

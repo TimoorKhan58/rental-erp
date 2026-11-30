@@ -18,7 +18,7 @@ type AuditPreviewDrawerProps = {
 function PreviewField({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm break-all">{value?.trim() ? value : "—"}</dd>
@@ -51,7 +51,7 @@ export function AuditPreviewDrawer({
         <dl className="grid gap-4 sm:grid-cols-2">
           <PreviewField label="Timestamp" value={formatDateTime(audit.createdAt)} />
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Action
             </dt>
             <dd>
@@ -59,7 +59,7 @@ export function AuditPreviewDrawer({
             </dd>
           </div>
           <div className="space-y-1">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               Status
             </dt>
             <dd>

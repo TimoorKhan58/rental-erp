@@ -56,7 +56,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -213,7 +213,7 @@ export function ExternalRentalDetailPage({
         <SectionCard title="Agreement" className="lg:col-span-2">
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Status
               </dt>
               <dd>
@@ -221,7 +221,7 @@ export function ExternalRentalDetailPage({
               </dd>
             </div>
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Payment
               </dt>
               <dd>
@@ -238,7 +238,7 @@ export function ExternalRentalDetailPage({
               ).replace(/^.*? — /, "")}
             />
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 For order
               </dt>
               <dd className="text-sm">

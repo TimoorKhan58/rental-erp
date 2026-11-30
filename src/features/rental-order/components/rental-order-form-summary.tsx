@@ -74,7 +74,7 @@ export function RentalOrderFormSummary({
       <Card className="hidden border-border lg:block">
         <CardContent className="space-y-4 p-4">
           <div>
-            <p className="text-[length:var(--text-caption)] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            <p className="text-[length:var(--text-caption)] font-semibold text-muted-foreground">
               Order summary
             </p>
             <p className="mt-1 text-sm font-medium text-foreground">
@@ -149,7 +149,7 @@ export function RentalOrderFormSummary({
             <AppButton
               type="submit"
               loading={isSubmitting}
-              className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
+              className="w-full"
             >
               {submitLabel}
             </AppButton>
@@ -178,7 +178,6 @@ export function RentalOrderFormSummary({
             type="submit"
             size="sm"
             loading={isSubmitting}
-            className="bg-brand text-brand-foreground hover:bg-brand/90"
           >
             {submitLabel}
           </AppButton>

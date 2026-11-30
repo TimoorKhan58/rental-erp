@@ -228,7 +228,7 @@ export function GlobalSearchInput({
             sections.map((section) => (
               <div key={section.label} className="border-b border-border last:border-b-0">
                 <div className="flex items-center justify-between px-3 pt-2 pb-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {section.label}
                   </p>
                   {section.seeAllHref ? (

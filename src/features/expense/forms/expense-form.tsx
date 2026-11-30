@@ -105,7 +105,7 @@ function ExpenseFormFields({
           <>
           <dl className="mb-4 grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Expense number
               </dt>
               <dd className="text-sm">{expenseNumber}</dd>

@@ -50,13 +50,13 @@ export function SupplierPaymentsSummarySection({
         <>
           <dl className="mb-4 grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Recent payments
               </dt>
               <dd className="text-sm font-medium">{totalCount}</dd>
             </div>
             <div className="space-y-1">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Amount shown
               </dt>
               <dd className="text-sm font-medium">{formatCurrency(totalAmount)}</dd>

@@ -82,7 +82,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -104,7 +104,7 @@ function MetricTile({
   return (
     <div className="rounded-md border border-border bg-muted/20 p-3.5">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {label}
         </p>
         {icon}
@@ -361,13 +361,13 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
             <div className="space-y-2">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Invoice
                   </p>
                   <RentalInvoiceStatusBadge status={invoice.status} />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Collection
                   </p>
                   <PaymentStatusBadge
@@ -384,7 +384,7 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Grand total
               </p>
               <p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">

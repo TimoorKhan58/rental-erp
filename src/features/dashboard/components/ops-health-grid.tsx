@@ -97,7 +97,7 @@ export const OpsHealthGrid = memo(function OpsHealthGrid({
   return (
     <section aria-label={title}>
       <div className="mb-2">
-        <h2 className="font-heading text-[length:var(--text-small)] font-semibold tracking-[0.06em] text-foreground uppercase">
+        <h2 className="font-heading text-[length:var(--text-small)] font-semibold text-foreground">
           {title}
         </h2>
         {description ? (

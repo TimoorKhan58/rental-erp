@@ -71,7 +71,7 @@ function DetailField({
 
   return (
     <div className="space-y-1">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs font-medium text-muted-foreground">
         {label}
       </dt>
       <dd className="text-sm">{display}</dd>
@@ -93,7 +93,7 @@ function MetricTile({
   return (
     <div className="rounded-md border border-border bg-muted/20 p-3.5">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-[length:var(--text-caption)] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-[length:var(--text-caption)] font-medium text-muted-foreground">
           {label}
         </p>
         {icon}
@@ -288,7 +288,7 @@ export function RentalOrderDetailPage({ orderId }: RentalOrderDetailPageProps) {
               </p>
             </div>
             <div className="sm:text-right">
-              <p className="text-[length:var(--text-caption)] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-[length:var(--text-caption)] font-medium text-muted-foreground">
                 Order value
               </p>
               <p className="font-heading text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">

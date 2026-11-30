@@ -65,7 +65,7 @@ export const CatalogSnapshot = memo(function CatalogSnapshot({
   return (
     <section aria-label="Master data snapshot">
       <div className="mb-2">
-        <h2 className="font-heading text-[length:var(--text-small)] font-semibold tracking-[0.06em] text-foreground uppercase">
+        <h2 className="font-heading text-[length:var(--text-small)] font-semibold text-foreground">
           Master data
         </h2>
         <p className="text-[length:var(--text-caption)] text-muted-foreground">
