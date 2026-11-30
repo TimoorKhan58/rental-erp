@@ -165,13 +165,13 @@ export function WarehouseListTable({ onCreateClick }: WarehouseListTableProps) {
             ) : null}
             <AppButton
               variant="outline"
-              size="sm"
-              leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+              size="icon-sm"
               onClick={handleRefresh}
               loading={isFetching && !isLoading}
               aria-label="Refresh warehouse list"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
           </>
         }

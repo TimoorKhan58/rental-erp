@@ -2,12 +2,11 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
-import { DataTableShell } from "@/components/shared";
+import { DataTableShell, DateRangeFilter } from "@/components/shared";
 import { AppButton } from "@/components/design-system/button";
 import { SectionCard } from "@/components/design-system/card";
 import { EmptyState } from "@/components/feedback";
 import { LoadingState } from "@/components/feedback";
-import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/query";
 import { formatCurrency } from "@/lib/utils";
 import { useTrialBalance, useTrialBalanceParams } from "../hooks";
@@ -49,36 +48,24 @@ export function TrialBalanceTable() {
         isLoading={isLoading}
         filters={
           <>
-            <Input
-              type="date"
-              value={dateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, dateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Date from"
-            />
-            <Input
-              type="date"
-              value={dateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(dateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Date to"
+            <DateRangeFilter
+              label="Date"
+              from={dateFrom}
+              to={dateTo}
+              onChange={setDateRange}
             />
           </>
         }
         actions={
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh trial balance"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         }
         emptyState={

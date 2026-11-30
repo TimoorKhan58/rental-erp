@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
-import { DataTableShell, DataPagination } from "@/components/shared";
+import { DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { MetricCard } from "@/components/design-system/card";
@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/query";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -158,36 +157,24 @@ export function GeneralLedgerTable() {
                 ))}
               </SelectContent>
             </Select>
-            <Input
-              type="date"
-              value={dateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, dateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Date from"
-            />
-            <Input
-              type="date"
-              value={dateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(dateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Date to"
+            <DateRangeFilter
+              label="Date"
+              from={dateFrom}
+              to={dateTo}
+              onChange={setDateRange}
             />
           </>
         }
         actions={
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh general ledger"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         }
         emptyState={

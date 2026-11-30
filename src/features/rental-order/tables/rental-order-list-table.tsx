@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
 import type { ActiveFilterChip } from "@/components/shared";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState, EmptyStateActionButton } from "@/components/feedback";
@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { formatDate } from "@/lib/utils";
@@ -75,7 +74,12 @@ export function RentalOrderListTable({
     customerNameById,
     warehouseNameById,
   } = useRentalOrderFilterOptions();
-  const { data, isLoading, isError, error, refetch, isFetching } = useRentalOrders(params);
+  // The "All" tab shows every order except cancelled ones; those have their own tab.
+  const queryParams = useMemo(
+    () => (params.stage || params.status ? params : { ...params, stage: "active" as const }),
+    [params],
+  );
+  const { data, isLoading, isError, error, refetch, isFetching } = useRentalOrders(queryParams);
   // Late depends on each business's today, so the server counts it.
   const lateQuery = useRentalOrders({ stage: "late", page: 1, pageSize: 1 });
   const tabCounts = useMemo(
@@ -255,7 +259,7 @@ export function RentalOrderListTable({
         toolbar={
           <div className="space-y-3">
             <RentalOrderStageTabs
-              value={params.stage ?? "all"}
+              value={!params.stage || params.stage === "active" ? "all" : params.stage}
               onChange={(value) => setStage(value === "all" ? undefined : value)}
               counts={tabCounts}
             />
@@ -328,36 +332,25 @@ export function RentalOrderListTable({
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={startDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, startDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Rental start date from"
-            />
-            <Input
-              type="date"
-              value={startDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(startDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Rental start date to"
+            <DateRangeFilter
+              label="Rental start date"
+              from={startDateFrom}
+              to={startDateTo}
+              onChange={setDateRange}
+              presets="both"
             />
           </>
         }
         actions={
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh rental order list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         }
         emptyState={

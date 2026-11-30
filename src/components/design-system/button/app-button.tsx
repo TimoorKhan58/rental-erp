@@ -51,7 +51,12 @@ export function AppButton({
       {isIconOnly ? (
         !loading && !leftIcon ? children : null
       ) : (
-        <span>{loading ? loadingLabel : children}</span>
+        // Icons are display:block by default, so an icon written inside the
+        // text (e.g. a sort arrow after a column name) used to drop onto its
+        // own line. Keep such icons inline, with a small gap from the text.
+        <span className="[&>svg]:inline-block [&>svg]:align-[-0.15em] [&>svg:not(:first-child)]:ml-1 [&>svg:not(:last-child)]:mr-1">
+          {loading ? loadingLabel : children}
+        </span>
       )}
       {!loading && rightIcon ? <span data-icon="inline-end">{rightIcon}</span> : null}
     </>

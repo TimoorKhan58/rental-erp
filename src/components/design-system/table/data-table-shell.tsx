@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { isValidElement, useState, type ReactNode } from "react";
+import { SlidersHorizontalIcon } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   Table,
   TableBody,
@@ -40,7 +42,28 @@ type DataTableShellProps<T> = {
   emptyDescription?: string;
   className?: string;
   stickyHeader?: boolean;
+  /**
+   * Phones show each row as a card (UI revamp step 3): the first column is
+   * the title, the rest are label/value pairs. "table" keeps a sideways-
+   * scrolling table instead.
+   */
+  mobileLayout?: "cards" | "table";
 };
+
+/** Column ids that are row controls rather than data. */
+const SELECT_COLUMN_IDS = new Set(["select"]);
+const ACTION_COLUMN_IDS = new Set(["actions", "action", "menu"]);
+
+/** A plain-text name for a column, for its label on phone cards. */
+function columnLabel(header: ReactNode): string | null {
+  if (typeof header === "string") return header;
+  if (isValidElement(header)) {
+    const props = header.props as { label?: unknown; children?: unknown };
+    if (typeof props.label === "string") return props.label;
+    if (typeof props.children === "string") return props.children;
+  }
+  return null;
+}
 
 const densityClasses: Record<TableDensity, { head: string; cell: string }> = {
   comfortable: { head: "h-10 px-3", cell: "px-3 py-3" },
@@ -77,8 +100,47 @@ export function DataTableShell<T>({
   emptyDescription,
   className,
   stickyHeader = true,
+  mobileLayout = "cards",
 }: DataTableShellProps<T>) {
   const densityStyle = densityClasses[density];
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Only one layout is drawn: cards on phones, the table from tablet up.
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  const cards = mobileLayout === "cards" && isPhone;
+
+  const selectColumn = columns.find((column) => SELECT_COLUMN_IDS.has(column.id));
+  const actionColumn = columns.find((column) => ACTION_COLUMN_IDS.has(column.id));
+  const dataColumns = columns.filter(
+    (column) => column !== selectColumn && column !== actionColumn,
+  );
+  const [titleColumn, ...detailColumns] = dataColumns;
+
+  const renderCards = () => (
+    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+      {data.map((row) => (
+        <li key={getRowId(row)} className="space-y-2.5 p-3">
+          <div className="flex items-start gap-3">
+            {selectColumn ? <div className="pt-0.5">{selectColumn.cell(row)}</div> : null}
+            <div className="min-w-0 flex-1 text-sm">{titleColumn?.cell(row)}</div>
+            {actionColumn ? <div className="-mt-1 -mr-1 shrink-0">{actionColumn.cell(row)}</div> : null}
+          </div>
+          {detailColumns.length > 0 ? (
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+              {detailColumns.map((column) => {
+                const label = columnLabel(column.header);
+                return (
+                  <div key={column.id} className={cn("min-w-0", !label && "col-span-2")}>
+                    {label ? <dt className="text-xs text-muted-foreground">{label}</dt> : null}
+                    <dd className="min-w-0 text-sm break-words">{column.cell(row)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
 
   const renderTableBody = () => {
     if (isLoading) {
@@ -98,6 +160,9 @@ export function DataTableShell<T>({
     }
 
     return (
+      <>
+      {cards ? renderCards() : null}
+      {cards ? null : (
       <div className="overflow-safe rounded-lg border border-border bg-card">
         <Table>
           <TableHeader
@@ -130,6 +195,8 @@ export function DataTableShell<T>({
           </TableBody>
         </Table>
       </div>
+      )}
+      </>
     );
   };
 
@@ -137,16 +204,43 @@ export function DataTableShell<T>({
     <div className={cn("w-full min-w-0 space-y-3", className)}>
       {toolbar}
       {(search || filters || actions) && (
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            {search}
-            {filters}
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+            {/* Phones: search, a Filters button and the actions share one row. */}
+            <div className="flex items-center gap-2 md:contents">
+              {search ? <div className="min-w-0 flex-1 md:w-80 md:flex-none">{search}</div> : null}
+              {filters ? (
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((open) => !open)}
+                  aria-expanded={filtersOpen}
+                  className={cn(
+                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 text-sm font-medium md:hidden",
+                    filtersOpen && "border-primary text-primary",
+                  )}
+                >
+                  <SlidersHorizontalIcon className="size-4" aria-hidden="true" />
+                  Filters
+                </button>
+              ) : null}
+              {actions && isPhone ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+            </div>
+            {filters ? (
+              <div
+                className={cn(
+                  "flex-col gap-2.5 md:flex md:flex-row md:flex-wrap md:items-center",
+                  filtersOpen ? "flex" : "hidden",
+                )}
+              >
+                {filters}
+              </div>
+            ) : null}
           </div>
-          {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+          {actions && !isPhone ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </div>
       )}
       {renderTableBody()}
-      {pagination ? <div className="flex justify-end pt-1">{pagination}</div> : null}
+      {pagination ? <div className="pt-1">{pagination}</div> : null}
     </div>
   );
 }

@@ -178,16 +178,16 @@ export function AssetListTable({ statusCounts }: AssetListTableProps = {}) {
         actions={
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={() => {
               void queryClient.invalidateQueries({ queryKey: queryKeys.assets.lists() });
               void refetch();
             }}
             loading={isFetching && !isLoading}
             aria-label="Refresh asset list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         }
         emptyState={

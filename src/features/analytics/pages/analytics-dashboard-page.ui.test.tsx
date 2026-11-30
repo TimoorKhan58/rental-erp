@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -204,31 +204,9 @@ describe("AnalyticsDashboardPage", () => {
     expect(
       screen.getByText(ANALYTICS_SCOPE_HINTS.completedRentals),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Date from/)).toHaveValue(
-      defaultRange.dateFrom,
-    );
-    expect(screen.getByLabelText(/^Date to/)).toHaveValue(defaultRange.dateTo);
-  });
-
-  it("prevents inverted date ranges from being applied", () => {
-    vi.mocked(useAnalyticsOverview).mockReturnValue({
-      data: sampleOverview,
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: mockRefetch,
-      isFetching: false,
-    } as never);
-
-    renderWithProviders(<AnalyticsDashboardPage />);
-
-    fireEvent.change(screen.getByLabelText(/^Date from/), {
-      target: { value: "2026-08-01" },
-    });
-
-    expect(mockSetDateRange).not.toHaveBeenCalled();
+    // One date-range button now; it names the chosen dates.
     expect(
-      screen.getByText("Date from must be on or before date to."),
+      screen.getByRole("button", { name: /^Dates: .+\. Change dates$/ }),
     ).toBeInTheDocument();
   });
 

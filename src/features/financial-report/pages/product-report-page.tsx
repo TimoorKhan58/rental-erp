@@ -3,11 +3,10 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { MetricCard } from "@/components/design-system/card";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { LoadingState, EmptyState } from "@/components/feedback";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -171,23 +170,11 @@ function ProductReportContent() {
           <>
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <Input
-                  type="date"
-                  value={params.dateFrom ?? ""}
-                  onChange={(event) =>
-                    setDateRange(event.target.value || undefined, params.dateTo)
-                  }
-                  className="w-full sm:w-40"
-                  aria-label="Date from (booking date)"
-                />
-                <Input
-                  type="date"
-                  value={params.dateTo ?? ""}
-                  onChange={(event) =>
-                    setDateRange(params.dateFrom, event.target.value || undefined)
-                  }
-                  className="w-full sm:w-40"
-                  aria-label="Date to (booking date)"
+                <DateRangeFilter
+                  label="Booking date"
+                  from={params.dateFrom}
+                  to={params.dateTo}
+                  onChange={setDateRange}
                 />
               </div>
               <p className="text-xs text-muted-foreground">Filters on rental booking date</p>

@@ -21,6 +21,11 @@ describe("order list stage filter (usability revamp R3)", () => {
     });
   });
 
+  it("active means every status except cancelled", () => {
+    expect(RENTAL_ORDER_STAGE_STATUSES.active).not.toContain("CANCELLED");
+    expect(RENTAL_ORDER_STAGE_STATUSES.active).toHaveLength(8);
+  });
+
   it("an exact status wins over the stage", () => {
     expect(mapRentalOrderFilter({ status: "DRAFT", statusIn: ["CANCELLED"] })).toMatchObject({ status: "DRAFT" });
   });

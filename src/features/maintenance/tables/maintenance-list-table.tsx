@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState, EmptyStateActionButton } from "@/components/feedback";
@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { SERVICE_TYPE_LABELS, STATUS_LABELS } from "../mappers";
@@ -310,34 +309,22 @@ export function MaintenanceListTable({
               aria-label="Filter by technician"
             />
 
-            <Input
-              type="date"
-              value={scheduledDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, scheduledDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Scheduled date from"
-            />
-            <Input
-              type="date"
-              value={scheduledDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(scheduledDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Scheduled date to"
+            <DateRangeFilter
+              label="Scheduled date"
+              from={scheduledDateFrom}
+              to={scheduledDateTo}
+              onChange={setDateRange}
             />
           </div>
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh maintenance list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </div>
 

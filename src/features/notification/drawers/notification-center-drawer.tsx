@@ -66,13 +66,13 @@ export function NotificationCenterDrawer({
           <div className="flex gap-2">
             <AppButton
               variant="ghost"
-              size="sm"
-              leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+              size="icon-sm"
               onClick={() => void refetch()}
               loading={isFetching && !isLoading}
               aria-label="Refresh unread notifications"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
             {canUpdate ? (
               <AppButton

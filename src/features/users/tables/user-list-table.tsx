@@ -20,7 +20,6 @@ import type { UserRole } from "@/constants/roles";
 import { USER_ROLE_LIST, USER_ROLE_LABELS } from "@/constants/roles";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
-import { UserSummaryCards } from "../components/user-summary-cards";
 import { ToggleUserStatusDialog } from "../dialogs/toggle-user-status-dialog";
 import { ResetUserPasswordDialog } from "../dialogs/reset-user-password-dialog";
 import {
@@ -137,11 +136,6 @@ export function UserListTable({ onCreateClick }: UserListTableProps) {
 
   return (
     <>
-      <UserSummaryCards
-        total={data?.meta.total ?? 0}
-        isLoading={isLoading}
-      />
-
       <Card className="border-border/60 shadow-token-sm">
         <CardContent className="space-y-3 p-4 sm:p-6">
           <ActiveFilters filters={activeFilters} onClearAll={clearAllFilters} />
@@ -217,13 +211,13 @@ export function UserListTable({ onCreateClick }: UserListTableProps) {
             actions={
               <AppButton
                 variant="outline"
-                size="sm"
-                leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+                size="icon-sm"
                 onClick={handleRefresh}
                 loading={isFetching && !isLoading}
                 aria-label="Refresh user list"
+                title="Refresh"
               >
-                Refresh
+                <RefreshCwIcon aria-hidden="true" />
               </AppButton>
             }
             emptyState={
