@@ -11,8 +11,7 @@ import { RentalOrderListTable } from "../tables";
 
 export function RentalOrderListPage() {
   const { canCreate } = useRentalOrderPermissions();
-  const { stats, orderStatusCounts, reservationStatusCounts, isLoading } =
-    useRentalOrderSummaryStats();
+  const { stats, orderStatusCounts, isLoading } = useRentalOrderSummaryStats();
 
   return (
     <PageContainer className="space-y-5">
@@ -33,10 +32,7 @@ export function RentalOrderListPage() {
 
       <RentalOrderSummaryCards stats={stats} isLoading={isLoading} />
 
-      <RentalOrderListTable
-        orderStatusCounts={orderStatusCounts}
-        reservationStatusCounts={reservationStatusCounts}
-      />
+      <RentalOrderListTable orderStatusCounts={orderStatusCounts} />
     </PageContainer>
   );
 }

@@ -43,6 +43,8 @@ export type ListInventoryParams = {
   productId?: string;
   warehouseId?: string;
   isActive?: boolean;
+  /** Filtered by the server, so every page of stock is searched. */
+  stockStatus?: StockStatusFilter;
 };
 
 export type CreateInventoryPayload = {

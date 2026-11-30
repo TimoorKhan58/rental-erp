@@ -135,6 +135,8 @@ export type ListRentalOrdersParams = {
   search?: string;
   status?: RentalOrderStatus;
   stage?: RentalOrderStage;
+  /** Filtered by the server, so every page of orders is searched. */
+  reservationStatus?: RentalReservationFilter;
   customerId?: string;
   warehouseId?: string;
   /** ISO date — include orders overlapping this range start. */

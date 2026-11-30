@@ -12,6 +12,7 @@ export const ListInventorySchema = PaginationSchema.extend({
   productId: UUIDSchema.optional(),
   warehouseId: UUIDSchema.optional(),
   sortBy: z.enum(INVENTORY_SORT_FIELDS).optional(),
+  stockStatus: z.enum(["in-stock", "low-stock", "out-of-stock", "overstock"]).optional(),
 }).superRefine((value, ctx) => {
   if (value.search !== undefined && value.search.length > 200) {
     ctx.addIssue({

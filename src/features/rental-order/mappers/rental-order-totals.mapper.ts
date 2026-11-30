@@ -111,14 +111,3 @@ export function deriveReservationStatus(order: {
 
   return "partial";
 }
-
-export function matchesReservationFilter(
-  order: { items: RentalOrderItemResponse[] },
-  filter: string | undefined,
-): boolean {
-  if (!filter || filter === "all") {
-    return true;
-  }
-
-  return deriveReservationStatus(order) === filter;
-}

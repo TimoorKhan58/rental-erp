@@ -1,6 +1,5 @@
 export {
   deriveStockStatus,
-  matchesStockStatusFilter,
   resolveInventoryRowAccentClass,
   type StockStatus,
 } from "./inventory-stock.mapper";

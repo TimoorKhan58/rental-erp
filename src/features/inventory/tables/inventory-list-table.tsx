@@ -17,7 +17,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { queryKeys } from "@/lib/query";
-import { matchesStockStatusFilter } from "../mappers";
 import {
   InventoryActiveFilters,
   InventoryMobileList,
@@ -95,10 +94,7 @@ export function InventoryListTable({
     return () => window.clearTimeout(timer);
   }, [localSearch, params.search, setSearch]);
 
-  const rows = useMemo(() => {
-    const items = data?.items ?? [];
-    return items.filter((item) => matchesStockStatusFilter(item, stockStatus));
-  }, [data?.items, stockStatus]);
+  const rows = data?.items ?? [];
 
   const toEnglishProductName = (name: string) => {
     const separator = name.indexOf(" / ");

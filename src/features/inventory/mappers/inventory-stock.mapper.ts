@@ -42,14 +42,3 @@ export function deriveStockStatus(item: InventoryResponse): StockStatus {
 
   return "in-stock";
 }
-
-export function matchesStockStatusFilter(
-  item: InventoryResponse,
-  filter: string | undefined,
-): boolean {
-  if (!filter || filter === "all") {
-    return true;
-  }
-
-  return deriveStockStatus(item) === filter;
-}

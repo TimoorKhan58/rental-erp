@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { RENTAL_ORDER_STAGE_STATUSES } from "@/modules/rental-order/domain/rental-order-stage";
 
-import { mapRentalOrderFilter } from "./rental-order-query.filters";
+import { buildReservationWhere, mapRentalOrderFilter } from "./rental-order-query.filters";
 
 describe("order list stage filter (usability revamp R3)", () => {
   it("turns a stage into a status list", () => {
@@ -47,5 +47,21 @@ describe("order list stage filter (usability revamp R3)", () => {
 
   it("an exact status wins over the stage", () => {
     expect(mapRentalOrderFilter({ status: "DRAFT", statusIn: ["CANCELLED"] })).toMatchObject({ status: "DRAFT" });
+  });
+});
+
+describe("order list reservation filter", () => {
+  const quantity = { name: "quantity" } as never;
+
+  it("turns each status into line conditions, like deriveReservationStatus", () => {
+    const anyHeld = { reservedQuantity: { gt: 0 } };
+    const notFullyHeld = { reservedQuantity: { lt: quantity } };
+    expect(buildReservationWhere("not-started", quantity)).toEqual({ items: { none: anyHeld } });
+    expect(buildReservationWhere("complete", quantity)).toEqual({
+      AND: [{ items: { some: anyHeld } }, { items: { none: notFullyHeld } }],
+    });
+    expect(buildReservationWhere("partial", quantity)).toEqual({
+      AND: [{ items: { some: anyHeld } }, { items: { some: notFullyHeld } }],
+    });
   });
 });

@@ -13,6 +13,8 @@ import { RentalOrderStatusFilterSchema } from "./rental-order.schemas";
 export const ListRentalOrdersSchema = PaginationSchema.extend({
   status: RentalOrderStatusFilterSchema.optional(),
   stage: z.enum(RENTAL_ORDER_STAGES).optional(),
+  /** How much of the order's stock is held; see deriveReservationStatus. */
+  reservationStatus: z.enum(["not-started", "partial", "complete"]).optional(),
   customerId: UUIDSchema.optional(),
   warehouseId: UUIDSchema.optional(),
   sortBy: z.enum(RENTAL_ORDER_SORT_FIELDS).optional(),
