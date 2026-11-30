@@ -155,24 +155,21 @@ export function RentalInvoiceLineItemsTable({
         role="region"
         aria-label="Items"
         tabIndex={0}
-        className="hidden overflow-x-auto rounded-xl border border-border/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:block"
+        className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:block"
       >
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[520px] text-sm">
           <thead>
-            <tr className="border-b bg-muted/30 text-left">
-              <th className="px-4 py-3 font-medium" scope="col">
+            <tr className="border-b bg-muted/40 text-left text-[length:var(--text-small)] text-muted-foreground">
+              <th className="px-3 py-2.5 font-medium" scope="col">
                 Charge
               </th>
-              <th className="px-4 py-3 font-medium" scope="col">
-                Details
-              </th>
-              <th className="px-4 py-3 font-medium text-right" scope="col">
+              <th className="px-3 py-2.5 text-right font-medium" scope="col">
                 Qty
               </th>
-              <th className="px-4 py-3 font-medium text-right" scope="col">
-                Unit price
+              <th className="px-3 py-2.5 text-right font-medium" scope="col">
+                Price
               </th>
-              <th className="px-4 py-3 font-medium text-right" scope="col">
+              <th className="px-3 py-2.5 text-right font-medium" scope="col">
                 Amount
               </th>
             </tr>
@@ -194,22 +191,20 @@ export function RentalInvoiceLineItemsTable({
                     isConditionCharge && "bg-muted/10",
                   )}
                 >
-                  <td className="px-4 py-3 align-top">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {lineTypeLabel(item)}
-                    </p>
+                  <td className="px-3 py-2.5 align-top">
                     <p className="font-medium">{item.description}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {lineTypeLabel(item)}
+                      {item.notes?.trim() ? ` · ${item.notes.trim()}` : ""}
+                    </p>
                   </td>
-                  <td className="px-4 py-3 align-top text-muted-foreground">
-                    {item.notes?.trim() ? item.notes : "—"}
-                  </td>
-                  <td className="px-4 py-3 align-top text-right tabular-nums">
+                  <td className="px-3 py-2.5 text-right align-top whitespace-nowrap tabular-nums">
                     {quantityLabel(item)}
                   </td>
-                  <td className="px-4 py-3 align-top text-right tabular-nums">
+                  <td className="px-3 py-2.5 text-right align-top whitespace-nowrap tabular-nums">
                     {unitPriceLabel(item)}
                   </td>
-                  <td className="px-4 py-3 align-top text-right tabular-nums font-medium">
+                  <td className="px-3 py-2.5 text-right align-top font-medium whitespace-nowrap tabular-nums">
                     {isMissing ? "—" : formatCurrency(item.lineTotal)}
                   </td>
                 </tr>
@@ -218,34 +213,34 @@ export function RentalInvoiceLineItemsTable({
           </tbody>
           <tfoot>
             <tr className="border-t bg-muted/20">
-              <td colSpan={4} className="px-4 py-2 text-right text-muted-foreground">
+              <td colSpan={3} className="px-3 py-2 text-right text-muted-foreground">
                 Subtotal
               </td>
-              <td className="px-4 py-2 text-right tabular-nums">{formatCurrency(subtotal)}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(subtotal)}</td>
             </tr>
             {discount > 0 ? (
               <tr className="bg-muted/20">
-                <td colSpan={4} className="px-4 py-2 text-right text-muted-foreground">
+                <td colSpan={3} className="px-3 py-2 text-right text-muted-foreground">
                   Discount
                 </td>
-                <td className="px-4 py-2 text-right tabular-nums text-success">
+                <td className="px-3 py-2 text-right tabular-nums text-success">
                   −{formatCurrency(discount)}
                 </td>
               </tr>
             ) : null}
             {tax > 0 ? (
               <tr className="bg-muted/20">
-                <td colSpan={4} className="px-4 py-2 text-right text-muted-foreground">
+                <td colSpan={3} className="px-3 py-2 text-right text-muted-foreground">
                   Tax
                 </td>
-                <td className="px-4 py-2 text-right tabular-nums">{formatCurrency(tax)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(tax)}</td>
               </tr>
             ) : null}
             <tr className="bg-muted/30">
-              <td colSpan={4} className="px-4 py-3 text-right font-medium">
+              <td colSpan={3} className="px-3 py-3 text-right font-medium">
                 Grand total
               </td>
-              <td className="px-4 py-3 text-right font-heading text-base font-semibold tabular-nums">
+              <td className="px-3 py-3 text-right font-heading text-base font-semibold tabular-nums">
                 {formatCurrency(grandTotal)}
               </td>
             </tr>

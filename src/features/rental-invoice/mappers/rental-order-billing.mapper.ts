@@ -84,8 +84,8 @@ export function deriveRentalOrderBillingPresentation(
       state: "no_invoice_ready",
       statusLabel: "Ready to generate",
       statusDescription:
-        "No active invoice on this rental yet. Generate a draft bill with rental charges and any damage, loss, or missing lines from completed returns.",
-      nextStep: "Use Generate invoice to create a draft customer invoice.",
+        "Nothing billed yet. The draft bill will include the rental charges and any damaged, lost or missing items from the returns.",
+      nextStep: "Use Generate invoice to create the draft bill.",
       showGenerateAction: true,
     };
   }
@@ -108,9 +108,9 @@ export function deriveRentalOrderBillingPresentation(
     return {
       state: "no_invoice_pending_completion",
       statusLabel: "No invoice yet",
-      statusDescription: `Invoice generation is available when the rental order is Completed (currently ${orderLabel}). Finish returns and operational steps so the order can reach Completed — the server enforces this on generate.`,
+      statusDescription: `You can bill this order once every item is back and checked, which marks it Completed. Right now it is: ${orderLabel}.`,
       nextStep:
-        "Complete dispatches and returns as needed. When the order status is Completed, Generate invoice will appear here.",
+        "Receive the items back and finish the return check. Generate invoice appears here once the order is Completed.",
       showGenerateAction: false,
     };
   }

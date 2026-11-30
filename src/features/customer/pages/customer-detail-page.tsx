@@ -32,10 +32,21 @@ function DetailField({
   value: string | null | undefined;
   icon?: ReactNode;
 }) {
+  // A plain row, not a box per fact (UI revamp step 5). Empty fields say so
+  // in words instead of showing a lone dash.
+  const filled = Boolean(value?.trim());
   return (
-    <div className="space-y-1 rounded-md border border-border bg-muted/15 px-3 py-2.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-medium">{value?.trim() ? value : "—"}</dd>
+    <div className="flex items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0">
+      <dt className="shrink-0 text-[length:var(--text-small)] text-muted-foreground">{label}</dt>
+      <dd
+        className={
+          filled
+            ? "min-w-0 text-right text-sm font-medium break-words"
+            : "text-right text-[length:var(--text-small)] text-muted-foreground"
+        }
+      >
+        {filled ? value : "Not added"}
+      </dd>
     </div>
   );
 }
@@ -109,7 +120,7 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps) {
 
         <div className="min-w-0 space-y-5 sm:col-span-6 lg:col-span-4">
           <SectionCard title="Details">
-            <dl className="space-y-3">
+            <dl className="divide-y divide-border">
               <DetailField label="Customer code" value={customer.customerCode} />
               <DetailField label="CNIC" value={customer.cnic} />
               <DetailField label="Address" value={customer.address} />

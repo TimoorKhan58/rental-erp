@@ -24,6 +24,19 @@ describe("order page next step (usability revamp R3)", () => {
     expect(getRentalOrderNextStep(order("CANCELLED"), today).action).toBeUndefined();
   });
 
+  it("a finished order follows its invoice, so a paid order is not asked to bill again", () => {
+    const today = "2026-11-18";
+    const finished = (invoiceStatus: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | null) => ({
+      ...order("COMPLETED"),
+      invoiceStatus,
+    });
+    expect(getRentalOrderNextStep(finished(null), today).title).toBe("Bill the customer");
+    expect(getRentalOrderNextStep(finished("DRAFT"), today).title).toBe("Bill the customer");
+    expect(getRentalOrderNextStep(finished("ISSUED"), today).title).toBe("Collect the payment");
+    expect(getRentalOrderNextStep(finished("PARTIALLY_PAID"), today).title).toBe("Collect the payment");
+    expect(getRentalOrderNextStep(finished("PAID"), today)).toMatchObject({ title: "All done", tone: "done" });
+  });
+
   it("says how late an order is once its return date has passed", () => {
     const step = getRentalOrderNextStep(order("ON_RENT", "2026-11-15T00:00:00.000Z"), "2026-11-18");
     expect(step).toMatchObject({ title: "Late by 3 days", tone: "urgent" });

@@ -76,7 +76,6 @@ export function RentalOrderBillingSection({
     <section id="customer-invoice" aria-label="Customer invoice and billing">
       <SectionCard
         title="Customer invoice"
-        description="Billing for this rental order — linked invoice and collection status."
         actions={
           showGenerate ? (
             <AppButton
@@ -109,10 +108,7 @@ export function RentalOrderBillingSection({
               aria-label="Billing status for this rental"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1.5 min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Billing state
-                  </p>
+                <div className="min-w-0">
                   <SemanticBadge semantic={billingSemantic[presentation.state]}>
                     {presentation.statusLabel}
                   </SemanticBadge>

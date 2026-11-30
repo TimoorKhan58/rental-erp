@@ -6,6 +6,7 @@ import { pluralWord } from "@/lib/utils";
 import { localDateInputValue } from "@/lib/utils/local-date";
 
 import type { RentalOrderStatus } from "../types";
+import type { OrderInvoiceStatus } from "./rental-order-progress";
 
 export type NextStep = SharedNextStep<"confirm" | "reserve">;
 
@@ -17,10 +18,16 @@ function daysLate(endDate: string, today: string): number {
 
 /**
  * The one thing to do next on an order, in plain words (usability revamp R3).
- * `today` is the "YYYY-MM-DD" calendar day.
+ * `today` is the "YYYY-MM-DD" calendar day. A finished order also looks at
+ * its invoice, so a paid order no longer says "Bill the customer".
  */
 export function getRentalOrderNextStep(
-  order: { id: string; status: RentalOrderStatus; endDate: string },
+  order: {
+    id: string;
+    status: RentalOrderStatus;
+    endDate: string;
+    invoiceStatus?: OrderInvoiceStatus | null;
+  },
   today: string = localDateInputValue(),
 ): NextStep {
   const forOrder = `?rentalOrderId=${order.id}`;
@@ -75,10 +82,29 @@ export function getRentalOrderNextStep(
         action: { kind: "link", label: "Open returns", href: `${ROUTES.returns}${forOrder}` },
       };
     case "COMPLETED":
+      if (order.invoiceStatus === "PAID") {
+        return {
+          title: "All done",
+          text: "The items are back and the invoice is paid in full.",
+          tone: "done",
+          action: { kind: "link", label: "View invoice", href: "#customer-invoice" },
+        };
+      }
+      if (order.invoiceStatus === "ISSUED" || order.invoiceStatus === "PARTIALLY_PAID") {
+        return {
+          title: "Collect the payment",
+          text:
+            order.invoiceStatus === "PARTIALLY_PAID"
+              ? "Part of the invoice is paid. Record the rest when the customer pays."
+              : "The invoice is sent. Record the payment when the customer pays.",
+          tone: "normal",
+          action: { kind: "link", label: "Go to invoice", href: "#customer-invoice" },
+        };
+      }
       return {
         title: "Bill the customer",
-        text: "The rental is finished. Create the invoice or check its payment below.",
-        tone: "done",
+        text: "The rental is finished. Create the invoice below.",
+        tone: "normal",
         action: { kind: "link", label: "Go to invoice", href: "#customer-invoice" },
       };
     case "CANCELLED":
