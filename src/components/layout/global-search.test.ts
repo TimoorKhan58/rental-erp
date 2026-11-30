@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchPages } from "./global-search-input";
+import { matchPages } from "./global-search";
 
 const groups = [
   { items: [{ label: "Payments", href: "/payments" }, { label: "Rental Orders", href: "/rental-orders" }] },
