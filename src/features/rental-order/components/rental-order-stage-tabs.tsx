@@ -3,10 +3,21 @@
 import { cn } from "@/lib/utils";
 import type { RentalOrderStage, RentalOrderStatus } from "../types";
 
-export type StageTabValue = RentalOrderStage | "all";
+/** "all" is the default tab: every order except cancelled ones (stage "active"). */
+export type StageTabValue = Exclude<RentalOrderStage, "active"> | "all";
 
 /** Statuses behind each simple stage (mirrors the server's rental-order-stage). */
 export const STAGE_STATUSES: Record<RentalOrderStage, readonly RentalOrderStatus[]> = {
+  active: [
+    "DRAFT",
+    "CONFIRMED",
+    "RESERVED",
+    "DISPATCHED",
+    "ON_RENT",
+    "PARTIALLY_RETURNED",
+    "RETURNED",
+    "COMPLETED",
+  ],
   drafts: ["DRAFT"],
   upcoming: ["CONFIRMED", "RESERVED"],
   out: ["DISPATCHED", "ON_RENT", "PARTIALLY_RETURNED"],
@@ -31,10 +42,13 @@ export function stageCounts(
   lateCount: number | undefined,
 ): Partial<Record<StageTabValue, number>> {
   if (!statusCounts) return {};
-  const result: Partial<Record<StageTabValue, number>> = { all: statusCounts.all };
+  const sum = (statuses: readonly RentalOrderStatus[]) =>
+    statuses.reduce((total, status) => total + (statusCounts[status] ?? 0), 0);
+  // "All" leaves out cancelled orders, matching the summary above the list.
+  const result: Partial<Record<StageTabValue, number>> = { all: sum(STAGE_STATUSES.active) };
   for (const [stage, statuses] of Object.entries(STAGE_STATUSES) as Array<[RentalOrderStage, readonly RentalOrderStatus[]]>) {
-    if (stage === "late") continue;
-    result[stage] = statuses.reduce((sum, status) => sum + (statusCounts[status] ?? 0), 0);
+    if (stage === "late" || stage === "active") continue;
+    result[stage] = sum(statuses);
   }
   if (lateCount !== undefined) result.late = lateCount;
   return result;

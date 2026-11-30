@@ -3,13 +3,12 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { MetricCard } from "@/components/design-system/card";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import type { ActiveFilterChip } from "@/components/shared";
 import type { DataTableColumn } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { LoadingState, EmptyState } from "@/components/feedback";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -268,19 +267,11 @@ function DateRangeFilters({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="date"
-          value={dateFrom ?? ""}
-          onChange={(event) => onChange(event.target.value || undefined, dateTo)}
-          className="w-full sm:w-40"
-          aria-label={`Date from (${fieldHint})`}
-        />
-        <Input
-          type="date"
-          value={dateTo ?? ""}
-          onChange={(event) => onChange(dateFrom, event.target.value || undefined)}
-          className="w-full sm:w-40"
-          aria-label={`Date to (${fieldHint})`}
+        <DateRangeFilter
+          label="Dates"
+          from={dateFrom}
+          to={dateTo}
+          onChange={onChange}
         />
       </div>
       <p className="text-xs text-muted-foreground">{fieldHint}</p>

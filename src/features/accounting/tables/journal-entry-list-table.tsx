@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, RefreshCwIcon } from "lucide-react";
-import { DataTableShell, DataPagination } from "@/components/shared";
+import { DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState } from "@/components/feedback";
@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/query";
 import {
   JOURNAL_STATUS_LABELS,
@@ -167,23 +166,11 @@ export function JournalEntryListTable() {
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={params.journalDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, params.journalDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Journal date from"
-            />
-            <Input
-              type="date"
-              value={params.journalDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(params.journalDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Journal date to"
+            <DateRangeFilter
+              label="Journal date"
+              from={params.journalDateFrom}
+              to={params.journalDateTo}
+              onChange={setDateRange}
             />
           </>
         }
@@ -200,13 +187,13 @@ export function JournalEntryListTable() {
             ) : null}
             <AppButton
               variant="outline"
-              size="sm"
-              leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+              size="icon-sm"
               onClick={handleRefresh}
               loading={isFetching && !isLoading}
               aria-label="Refresh journal entries"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
           </>
         }

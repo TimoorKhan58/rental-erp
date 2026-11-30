@@ -159,7 +159,7 @@ export function AccountListTable() {
         <>
           {canCreateAccounts ? (
             <AppButton
-              size="sm"
+              size="icon-sm"
               leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
               onClick={() => setCreateOpen(true)}
             >
@@ -168,13 +168,13 @@ export function AccountListTable() {
           ) : null}
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh chart of accounts"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </>
       }

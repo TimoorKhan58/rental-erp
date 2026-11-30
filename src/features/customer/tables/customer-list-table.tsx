@@ -227,13 +227,13 @@ export function CustomerListTable({ onCreateClick }: CustomerListTableProps) {
             ) : null}
             <AppButton
               variant="outline"
-              size="sm"
-              leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+              size="icon-sm"
               onClick={handleRefresh}
               loading={isFetching && !isLoading}
               aria-label="Refresh customer list"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
           </div>
         </div>

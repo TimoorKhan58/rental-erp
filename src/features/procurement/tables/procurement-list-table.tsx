@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState, EmptyStateActionButton } from "@/components/feedback";
@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { PURCHASE_ORDER_STATUSES } from "../types";
@@ -263,34 +262,22 @@ export function ProcurementListTable() {
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={params.orderDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, params.orderDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Order date from"
-            />
-            <Input
-              type="date"
-              value={params.orderDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(params.orderDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Order date to"
+            <DateRangeFilter
+              label="Order date"
+              from={params.orderDateFrom}
+              to={params.orderDateTo}
+              onChange={setDateRange}
             />
           </div>
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh purchase order list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </div>
 

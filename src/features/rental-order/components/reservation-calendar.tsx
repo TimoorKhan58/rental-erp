@@ -261,13 +261,13 @@ export function ReservationCalendar() {
         </div>
         <AppButton
           variant="outline"
-          size="sm"
-          leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+          size="icon-sm"
           onClick={handleRefresh}
           loading={listQuery.isFetching && !listQuery.isLoading}
           aria-label="Refresh calendar"
+          title="Refresh"
         >
-          Refresh
+          <RefreshCwIcon aria-hidden="true" />
         </AppButton>
       </div>
 

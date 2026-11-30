@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState, EmptyStateActionButton } from "@/components/feedback";
@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { STATUS_LABELS } from "../mappers";
@@ -269,34 +268,22 @@ export function DispatchListTable({ statusCounts }: DispatchListTableProps = {})
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={dispatchDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, dispatchDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Dispatch date from"
-            />
-            <Input
-              type="date"
-              value={dispatchDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(dispatchDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Dispatch date to"
+            <DateRangeFilter
+              label="Dispatch date"
+              from={dispatchDateFrom}
+              to={dispatchDateTo}
+              onChange={setDateRange}
             />
           </div>
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh dispatch list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </div>
 

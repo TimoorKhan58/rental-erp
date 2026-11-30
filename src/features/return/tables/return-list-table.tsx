@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState, EmptyStateActionButton } from "@/components/feedback";
@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { STATUS_LABELS } from "../mappers";
@@ -254,34 +253,22 @@ export function ReturnListTable({ statusCounts }: ReturnListTableProps = {}) {
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={returnDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, returnDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Return date from"
-            />
-            <Input
-              type="date"
-              value={returnDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(returnDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Return date to"
+            <DateRangeFilter
+              label="Return date"
+              from={returnDateFrom}
+              to={returnDateTo}
+              onChange={setDateRange}
             />
           </div>
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh return list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </div>
 

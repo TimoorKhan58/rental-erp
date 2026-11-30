@@ -269,12 +269,12 @@ export function CatalogEntityPanel({ tab }: CatalogEntityPanelProps) {
         actions={
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={() => void refetch()}
             loading={isFetching && !isLoading}
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         }
         emptyState={

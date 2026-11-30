@@ -72,11 +72,12 @@ export function ExternalRentalListPage() {
         />
         <AppButton
           variant="outline"
-          leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
           onClick={() => void refetch()}
           disabled={isFetching}
+          size="icon-sm"
+          title="Refresh"
         >
-          Refresh
+          <RefreshCwIcon aria-hidden="true" />
         </AppButton>
       </div>
 

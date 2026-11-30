@@ -169,13 +169,13 @@ export function SupplierListTable({ onCreateClick }: SupplierListTableProps) {
             ) : null}
             <AppButton
               variant="outline"
-              size="sm"
-              leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+              size="icon-sm"
               onClick={handleRefresh}
               loading={isFetching && !isLoading}
               aria-label="Refresh supplier list"
+              title="Refresh"
             >
-              Refresh
+              <RefreshCwIcon aria-hidden="true" />
             </AppButton>
           </>
         }

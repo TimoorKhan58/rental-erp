@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
-import { ActiveFilters, DataTableShell, DataPagination } from "@/components/shared";
+import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { EmptyState } from "@/components/feedback";
@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/query";
 import { STATUS_LABELS, PAYMENT_STATUS_LABELS } from "../mappers";
 import {
@@ -255,34 +254,22 @@ export function RentalInvoiceListTable({
               </SelectContent>
             </Select>
 
-            <Input
-              type="date"
-              value={invoiceDateFrom ?? ""}
-              onChange={(event) =>
-                setDateRange(event.target.value || undefined, invoiceDateTo)
-              }
-              className="w-full sm:w-40"
-              aria-label="Invoice date from"
-            />
-            <Input
-              type="date"
-              value={invoiceDateTo ?? ""}
-              onChange={(event) =>
-                setDateRange(invoiceDateFrom, event.target.value || undefined)
-              }
-              className="w-full sm:w-40"
-              aria-label="Invoice date to"
+            <DateRangeFilter
+              label="Invoice date"
+              from={invoiceDateFrom}
+              to={invoiceDateTo}
+              onChange={setDateRange}
             />
           </div>
           <AppButton
             variant="outline"
-            size="sm"
-            leftIcon={<RefreshCwIcon className="size-4" aria-hidden="true" />}
+            size="icon-sm"
             onClick={handleRefresh}
             loading={isFetching && !isLoading}
             aria-label="Refresh invoice list"
+            title="Refresh"
           >
-            Refresh
+            <RefreshCwIcon aria-hidden="true" />
           </AppButton>
         </div>
 

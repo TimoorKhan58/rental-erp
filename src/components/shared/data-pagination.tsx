@@ -9,7 +9,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { getPageRange, getPaginationLabel } from "@/lib/utils";
+import { cn, getPageRange, getPaginationLabel } from "@/lib/utils";
 import type { PaginationMeta } from "@/types/api";
 
 type DataPaginationProps = {
@@ -27,16 +27,20 @@ export function DataPagination({
 
   if (meta.totalPages <= 1) {
     return (
-      <p className="text-sm text-muted-foreground">{getPaginationLabel(meta)}</p>
+      <p className={cn("text-sm text-muted-foreground", className)}>{getPaginationLabel(meta)}</p>
     );
   }
 
   return (
-    <div className={className}>
-      <div className="mb-2 text-sm text-muted-foreground">
-        {getPaginationLabel(meta)}
-      </div>
-      <Pagination>
+    // Count on the left, page buttons on the right (stacked on phones).
+    <div
+      className={cn(
+        "flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+        className,
+      )}
+    >
+      <p className="text-sm text-muted-foreground">{getPaginationLabel(meta)}</p>
+      <Pagination className="mx-0 w-auto justify-start sm:justify-end">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious
