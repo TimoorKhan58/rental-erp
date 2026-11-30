@@ -82,15 +82,22 @@ export function RentalOrderProgress({ status, invoiceStatus, className }: Rental
     <ol aria-label="Order progress" className={cn("grid grid-cols-5 gap-2", className)}>
       {steps.map((step) => (
         <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className="min-w-0 space-y-2">
+          {/*
+            Done steps are a full green bar with a tick. The current step is
+            only half filled: it is being worked on, not finished (the old
+            solid bar made "Back" look done while items were still out).
+          */}
           <span
             aria-hidden="true"
             className={cn(
-              "block h-1.5 rounded-full",
-              step.state === "done" && "bg-success",
-              step.state === "current" && "bg-primary",
-              step.state === "upcoming" && "bg-border",
+              "relative block h-1.5 overflow-hidden rounded-full",
+              step.state === "done" ? "bg-success" : "bg-border",
             )}
-          />
+          >
+            {step.state === "current" ? (
+              <span className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-primary" />
+            ) : null}
+          </span>
           <span
             className={cn(
               "flex items-center gap-1 truncate text-xs sm:text-sm",
@@ -102,8 +109,12 @@ export function RentalOrderProgress({ status, invoiceStatus, className }: Rental
             {step.state === "done" ? (
               <CheckIcon className="size-3.5 shrink-0 text-success" aria-hidden="true" />
             ) : null}
+            {step.state === "current" ? (
+              <span className="size-2 shrink-0 rounded-full border-2 border-primary" aria-hidden="true" />
+            ) : null}
             {step.label}
             {step.state === "done" ? <span className="sr-only"> (done)</span> : null}
+            {step.state === "current" ? <span className="sr-only"> (in progress)</span> : null}
           </span>
         </li>
       ))}

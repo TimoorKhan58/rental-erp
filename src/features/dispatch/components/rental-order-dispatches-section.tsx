@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AppButton } from "@/components/design-system/button";
-import { MetricCard, SectionCard } from "@/components/design-system/card";
+import { SectionCard } from "@/components/design-system/card";
 import { LoadingState } from "@/components/feedback";
 import { ROUTES } from "@/config/routes";
 import { formatDate } from "@/lib/utils";
@@ -42,9 +42,6 @@ export function RentalOrderDispatchesSection({
       dispatch.status === "READY" ||
       dispatch.status === "DISPATCHED",
   ).length;
-  const completedDispatches = dispatches.filter(
-    (dispatch) => dispatch.status === "COMPLETED",
-  ).length;
   const totalUnits = dispatches.reduce(
     (sum, dispatch) => sum + getDispatchTotalQuantity(dispatch),
     0,
@@ -54,7 +51,6 @@ export function RentalOrderDispatchesSection({
   return (
     <SectionCard
       title="Dispatches"
-      description="Dispatch records linked to this rental order."
       actions={
         <div className="flex flex-wrap gap-2">
           {canCreateDispatch ? (
@@ -75,7 +71,7 @@ export function RentalOrderDispatchesSection({
                 <Link href={`${ROUTES.dispatches}?rentalOrderId=${rentalOrderId}`} />
               }
             >
-              View all dispatches
+              View all
             </AppButton>
           ) : null}
         </div>
@@ -91,22 +87,18 @@ export function RentalOrderDispatchesSection({
         </p>
       ) : (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <MetricCard label="Dispatches" value={totalCount} />
-            <MetricCard label="Open dispatches" value={openDispatches} />
-            <MetricCard
-              label="Units on these records"
-              value={totalUnits.toLocaleString()}
-              hint={
-                totalCount > dispatches.length ? "Based on the most recent 100 dispatches" : undefined
-              }
-            />
-          </div>
+          {/* One line instead of three number boxes (UI revamp step 5). */}
+          <p className="mb-3 text-sm text-muted-foreground">
+            {totalCount} {totalCount === 1 ? "dispatch" : "dispatches"} ·{" "}
+            {totalUnits.toLocaleString()} units sent
+            {openDispatches > 0 ? ` · ${openDispatches} still open` : ""}
+            {totalCount > dispatches.length ? " (latest 100 counted)" : ""}
+          </p>
 
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left">
+                <tr className="border-b bg-muted/40 text-left text-[length:var(--text-small)] text-muted-foreground">
                   <th className="px-3 py-2 font-medium" scope="col">
                     Dispatch
                   </th>
@@ -145,12 +137,6 @@ export function RentalOrderDispatchesSection({
             </table>
           </div>
 
-          {completedDispatches > 0 ? (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {completedDispatches} completed dispatch
-              {completedDispatches === 1 ? "" : "es"} on this order.
-            </p>
-          ) : null}
         </>
       )}
     </SectionCard>

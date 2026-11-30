@@ -27,7 +27,7 @@ describe("RentalOrderProgress (UI redesign)", () => {
     expect(steps.map((s) => s.textContent)).toEqual([
       "Booked (done)",
       "Sent out (done)",
-      "Back",
+      "Back (in progress)",
       "Invoiced",
       "Paid",
     ]);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AppButton } from "@/components/design-system/button";
-import { MetricCard, SectionCard } from "@/components/design-system/card";
+import { SectionCard } from "@/components/design-system/card";
 import { LoadingState } from "@/components/feedback";
 import { ROUTES } from "@/config/routes";
 import { formatDate } from "@/lib/utils";
@@ -40,7 +40,6 @@ export function RentalOrderReturnsSection({
       record.status === "RECEIVED" ||
       record.status === "INSPECTED",
   ).length;
-  const completedReturns = returns.filter((record) => record.status === "COMPLETED").length;
   const totalUnits = returns.reduce(
     (sum, record) => sum + getReturnTotalQuantity(record),
     0,
@@ -50,7 +49,6 @@ export function RentalOrderReturnsSection({
   return (
     <SectionCard
       title="Returns"
-      description="Returns attach to a completed dispatch. Completing a return can move this order to Partially returned, Returned, or Completed."
       actions={
         <div className="flex flex-wrap gap-2">
           {canCreateReturn ? (
@@ -67,7 +65,7 @@ export function RentalOrderReturnsSection({
               size="sm"
               render={<Link href={`${ROUTES.returns}?rentalOrderId=${rentalOrderId}`} />}
             >
-              View all returns
+              View all
             </AppButton>
           ) : null}
         </div>
@@ -78,25 +76,23 @@ export function RentalOrderReturnsSection({
       ) : totalCount === 0 ? (
         <p className="text-sm text-muted-foreground">
           {canCreateReturn
-            ? "No returns recorded for this order yet. Create one when assets are received back."
-            : "No returns recorded for this order yet."}
+            ? "Nothing has come back yet. Record a return when the items arrive."
+            : "Nothing has come back yet."}
         </p>
       ) : (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <MetricCard label="Returns" value={totalCount} />
-            <MetricCard label="Open returns" value={openReturns} />
-            <MetricCard
-              label="Units returned"
-              value={totalUnits.toLocaleString()}
-              hint={totalCount > returns.length ? "Based on most recent 100 returns" : undefined}
-            />
-          </div>
+          {/* One line instead of three number boxes (UI revamp step 5). */}
+          <p className="mb-3 text-sm text-muted-foreground">
+            {totalCount} {totalCount === 1 ? "return" : "returns"} ·{" "}
+            {totalUnits.toLocaleString()} units back
+            {openReturns > 0 ? ` · ${openReturns} still to check` : ""}
+            {totalCount > returns.length ? " (latest 100 counted)" : ""}
+          </p>
 
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left">
+                <tr className="border-b bg-muted/40 text-left text-[length:var(--text-small)] text-muted-foreground">
                   <th className="px-3 py-2 font-medium" scope="col">
                     Return
                   </th>
@@ -135,11 +131,6 @@ export function RentalOrderReturnsSection({
             </table>
           </div>
 
-          {completedReturns > 0 ? (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {completedReturns} completed return{completedReturns === 1 ? "" : "s"} on this order.
-            </p>
-          ) : null}
         </>
       )}
     </SectionCard>

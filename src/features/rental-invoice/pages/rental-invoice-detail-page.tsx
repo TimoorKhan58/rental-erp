@@ -9,16 +9,12 @@ import { getRentalInvoiceNextStep } from "../mappers/rental-invoice-next-step";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeftIcon,
   ArrowUpRightIcon,
-  CalendarIcon,
   ClipboardListIcon,
   MessageCircleIcon,
   PencilIcon,
+  PhoneIcon,
   PrinterIcon,
-  ReceiptIcon,
-  UsersIcon,
-  WalletIcon,
   XIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -29,11 +25,9 @@ import { LoadingState } from "@/components/feedback";
 import { ROUTES } from "@/config/routes";
 import {
   buildWorkflowDetailBreadcrumbs,
-  rentalOrderBackHref,
-  rentalOrderBackLabel,
   resolveRentalWorkflowParent,
 } from "@/features/rental-order/navigation/rental-workflow-breadcrumbs";
-import { cn, formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { useCustomer } from "@/features/customer/hooks";
 import { useCompanySettings, useOrganizationName } from "@/features/settings/hooks";
 import { useApplyAdvances, useOrderAdvances } from "@/features/advance/hooks";
@@ -51,7 +45,6 @@ import {
   useRentalInvoiceFilterOptions,
   useRentalInvoicePermissions,
 } from "../hooks";
-import { PaymentStatusBadge } from "../components/payment-status-badge";
 import { RentalInvoiceLineItemsTable } from "../components/rental-invoice-line-items-table";
 import { RentalInvoiceJournalSection } from "../components/rental-invoice-journal-section";
 import { RentalInvoicePaymentsSection } from "../components/rental-invoice-payments-section";
@@ -67,101 +60,6 @@ import { RentalInvoicePrintPreviewDialog } from "../dialogs/rental-invoice-print
 type RentalInvoiceDetailPageProps = {
   invoiceId: string;
 };
-
-function DetailField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number | null | undefined;
-}) {
-  const display =
-    value === null || value === undefined || (typeof value === "string" && !value.trim())
-      ? "—"
-      : String(value);
-
-  return (
-    <div className="space-y-1">
-      <dt className="text-xs font-medium text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="text-sm">{display}</dd>
-    </div>
-  );
-}
-
-function MetricTile({
-  label,
-  value,
-  hint,
-  icon,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  icon?: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-md border border-border bg-muted/20 p-3.5">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">
-          {label}
-        </p>
-        {icon}
-      </div>
-      <p className="font-heading text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
-
-function RelatedEntityCard({
-  title,
-  icon,
-  iconClass,
-  fields,
-  href,
-  linkLabel,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  iconClass: string;
-  fields: Array<{ label: string; value: string | null | undefined }>;
-  href?: string;
-  linkLabel?: string;
-}) {
-  return (
-    <SectionCard title={title}>
-      <div className="space-y-4">
-        <div className="flex items-start gap-3">
-          <div
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-xl",
-              iconClass,
-            )}
-          >
-            {icon}
-          </div>
-          <dl className="grid flex-1 gap-3 sm:grid-cols-2">
-            {fields.map((field) => (
-              <DetailField key={field.label} label={field.label} value={field.value} />
-            ))}
-          </dl>
-        </div>
-        {href && linkLabel ? (
-          <AppButton
-            variant="outline"
-            size="sm"
-            rightIcon={<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />}
-            render={<Link href={href} />}
-          >
-            {linkLabel}
-          </AppButton>
-        ) : null}
-      </div>
-    </SectionCard>
-  );
-}
 
 export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPageProps) {
   const router = useRouter();
@@ -231,7 +129,6 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
     rentalOrderId: invoice.rentalOrderId,
     rentalOrderNumber: rentalOrderLabel,
   });
-  const rentalBackHref = rentalOrderBackHref(rentalParent);
   // Opens the owner's own WhatsApp with the bill message typed in; nothing is
   // sent for them. Not offered for drafts or cancelled invoices.
   const whatsAppLink =
@@ -269,21 +166,6 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
         })}
         actions={
           <>
-            {rentalBackHref && rentalParent ? (
-              <AppButton
-                leftIcon={<ArrowLeftIcon className="size-4" aria-hidden="true" />}
-                render={<Link href={rentalBackHref} />}
-              >
-                {rentalOrderBackLabel(rentalParent)}
-              </AppButton>
-            ) : null}
-            <AppButton
-              variant="outline"
-              leftIcon={<ArrowLeftIcon className="size-4" aria-hidden="true" />}
-              render={<Link href={ROUTES.rentalInvoices} />}
-            >
-              All invoices
-            </AppButton>
             {heldAdvance > 0 ? (
               <AppButton
                 variant="outline"
@@ -357,82 +239,64 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
         className="space-y-5 rounded-md border border-border bg-card p-4 sm:p-5 print:hidden"
         aria-label="Invoice financial overview"
       >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Invoice
-                  </p>
-                  <RentalInvoiceStatusBadge status={invoice.status} />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Collection
-                  </p>
-                  <PaymentStatusBadge
-                    status={invoice.status}
-                    balance={invoice.balance}
-                    paidAmount={invoice.paidAmount}
-                  />
-                </div>
-              </div>
+          {/*
+            One overview (UI revamp step 5): status, total and the money facts,
+            each said once. The status badge and the due date used to show twice.
+          */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1.5">
+              <RentalInvoiceStatusBadge status={invoice.status} />
               <p className="text-sm text-muted-foreground">
-                Invoiced {formatDate(invoice.invoiceDate)}
-                {invoice.dueDate ? ` · Due ${formatDate(invoice.dueDate)}` : ""} · Last updated{" "}
-                {formatDateTime(invoice.updatedAt)}
+                Invoiced {formatDate(invoice.invoiceDate)} · for{" "}
+                <Link
+                  href={ROUTES.rentalOrderDetail(invoice.rentalOrderId)}
+                  className="text-foreground hover:text-primary hover:underline"
+                >
+                  {rentalOrderLabel ? `order ${rentalOrderLabel}` : "its order"}
+                </Link>
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-xs font-medium text-muted-foreground">
-                Grand total
-              </p>
-              <p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
+            <div className="sm:text-right">
+              <p className="text-[length:var(--text-small)] text-muted-foreground">Grand total</p>
+              <p className="font-heading text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
                 {formatCurrency(invoice.grandTotal)}
               </p>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <MetricTile
-              label="Paid"
-              value={formatCurrency(invoice.paidAmount)}
-              hint={`${metrics.paymentProgress}% collected`}
-              icon={<WalletIcon className="size-4 text-muted-foreground" aria-hidden="true" />}
-            />
-            <MetricTile
-              label="Outstanding"
-              value={formatCurrency(invoice.balance)}
-              hint="Remaining balance"
-              icon={<ReceiptIcon className="size-4 text-muted-foreground" aria-hidden="true" />}
-            />
-            <MetricTile
-              label="Due date"
-              value={invoice.dueDate ? formatDate(invoice.dueDate) : "Not set"}
-              hint="Payment due date"
-              icon={<CalendarIcon className="size-4 text-muted-foreground" aria-hidden="true" />}
-            />
-          </div>
-
-          {invoice.status !== "VOID" ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">Payment collection</span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {metrics.paymentProgress}%
-                  </span>
-                </div>
-                <RentalInvoicePaymentProgressBar invoice={invoice} size="md" />
-              </div>
-          ) : null}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 lg:grid-cols-4">
+            <div className="min-w-0 space-y-0.5">
+              <dt className="text-[length:var(--text-small)] text-muted-foreground">Paid</dt>
+              <dd className="text-sm font-medium tabular-nums">
+                {formatCurrency(invoice.paidAmount)}
+                <span className="font-normal text-muted-foreground"> · {metrics.paymentProgress}%</span>
+              </dd>
+              {invoice.status !== "VOID" ? (
+                <dd className="max-w-40 pt-1">
+                  <RentalInvoicePaymentProgressBar invoice={invoice} />
+                </dd>
+              ) : null}
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <dt className="text-[length:var(--text-small)] text-muted-foreground">Still to collect</dt>
+              <dd className="text-sm font-medium tabular-nums">{formatCurrency(invoice.balance)}</dd>
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <dt className="text-[length:var(--text-small)] text-muted-foreground">Due</dt>
+              <dd className="text-sm font-medium">
+                {invoice.dueDate ? formatDate(invoice.dueDate) : "No due date"}
+              </dd>
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <dt className="text-[length:var(--text-small)] text-muted-foreground">Last updated</dt>
+              <dd className="text-sm">{formatDateTime(invoice.updatedAt)}</dd>
+            </div>
+          </dl>
       </section>
 
       <div className="app-grid print:hidden">
         <div className="min-w-0 space-y-5 sm:col-span-6 lg:col-span-8">
-          <SectionCard
-            title="Charges"
-            description="Everything this invoice charges for."
-          >
+          <SectionCard title="Charges">
             <RentalInvoiceLineItemsTable
               items={invoice.items}
               subtotal={invoice.subtotal}
@@ -454,50 +318,64 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
             </SectionCard>
           ) : null}
 
-          <RelatedEntityCard
-            title="Customer"
-            icon={<UsersIcon className="size-5" aria-hidden="true" />}
-            iconClass="bg-primary/12 text-primary"
-            fields={[
-              { label: "Name", value: customer?.name },
-              { label: "Customer code", value: customer?.customerCode },
-              { label: "Phone", value: customer?.phone },
-            ]}
-            href={customer ? ROUTES.customerDetail(customer.id) : undefined}
-            linkLabel="View customer"
-          />
-
-          <RelatedEntityCard
-            title="Rental order"
-            icon={<ClipboardListIcon className="size-5" aria-hidden="true" />}
-            iconClass="bg-info/12 text-info"
-            fields={[{ label: "Order number", value: rentalOrderLabel }]}
-            href={ROUTES.rentalOrderDetail(invoice.rentalOrderId)}
-            linkLabel="View rental order"
-          />
-
           <RentalInvoicePaymentsSection invoice={invoice} />
         </div>
 
         <div className="min-w-0 space-y-6 sm:col-span-6 lg:col-span-4">
           <SectionCard
-            title="Where it is now"
-            actions={<RentalInvoiceStatusBadge status={invoice.status} />}
+            title="Customer"
+            actions={
+              customer ? (
+                <AppButton
+                  variant="ghost"
+                  size="sm"
+                  rightIcon={<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />}
+                  render={<Link href={ROUTES.customerDetail(customer.id)} />}
+                >
+                  Open
+                </AppButton>
+              ) : null
+            }
           >
-            <RentalInvoiceStatusTimeline status={invoice.status} />
+            <div className="space-y-2 text-sm">
+              <p className="font-medium">{customer?.name ?? invoice.customerId}</p>
+              {customer?.phone ? (
+                <a
+                  href={`tel:${customer.phone}`}
+                  className="flex items-center gap-2 hover:text-primary hover:underline"
+                >
+                  <PhoneIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                  {customer.phone}
+                </a>
+              ) : null}
+              {customer?.customerCode ? (
+                <p className="text-[length:var(--text-small)] text-muted-foreground">
+                  Customer code {customer.customerCode}
+                </p>
+              ) : null}
+            </div>
           </SectionCard>
 
-          <SectionCard title="History">
-            <dl className="space-y-4">
-              <DetailField label="Created" value={formatDateTime(invoice.createdAt)} />
-              <DetailField
-                label="Issued at"
-                value={invoice.issuedAt ? formatDateTime(invoice.issuedAt) : null}
-              />
-              <DetailField
-                label="Voided at"
-                value={invoice.voidedAt ? formatDateTime(invoice.voidedAt) : null}
-              />
+          {/* Where the invoice is, with the dates it got there. */}
+          <SectionCard title="Status">
+            <RentalInvoiceStatusTimeline status={invoice.status} />
+            <dl className="mt-4 space-y-2 border-t border-border pt-3 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Created</dt>
+                <dd>{formatDateTime(invoice.createdAt)}</dd>
+              </div>
+              {invoice.issuedAt ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Issued</dt>
+                  <dd>{formatDateTime(invoice.issuedAt)}</dd>
+                </div>
+              ) : null}
+              {invoice.voidedAt ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Voided</dt>
+                  <dd>{formatDateTime(invoice.voidedAt)}</dd>
+                </div>
+              ) : null}
             </dl>
           </SectionCard>
 
