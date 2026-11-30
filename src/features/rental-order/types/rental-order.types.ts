@@ -180,6 +180,8 @@ export type RentalOrderLineItemPayload = {
 };
 
 export type CreateRentalOrderPayload = {
+  /** Same id on every try of one save, so a retry cannot make a second order. */
+  id?: string;
   orderNumber?: string;
   customerId: string;
   warehouseId: string;

@@ -28,6 +28,8 @@ export interface CreateRentalOrderItemData {
 }
 
 export interface CreateRentalOrderData {
+  /** Chosen by the form so a retried save can be recognised. */
+  id?: RentalOrderId;
   orderNumber: string;
   customerId: CustomerId;
   warehouseId: WarehouseId;

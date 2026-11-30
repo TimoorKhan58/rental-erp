@@ -130,6 +130,7 @@ export function toRentalOrderCreateInput(
   const envelope = computeOrderDateEnvelope(normalized.items);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     orderNumber: normalized.orderNumber,
     customer: { connect: { id: normalized.customerId } },
     warehouse: { connect: { id: normalized.warehouseId } },
