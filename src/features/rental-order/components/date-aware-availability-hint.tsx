@@ -53,9 +53,14 @@ export function DateAwareAvailabilityHint({
   }
 
   if (query.isError) {
+    // "Not found" means this warehouse keeps none of the item: say that,
+    // rather than a vague load error (UI revamp step 6).
+    const notStocked = (query.error as { status?: number } | null)?.status === 404;
     return (
       <p className={cn("text-[length:var(--text-caption)] text-destructive", className)} role="alert">
-        Could not load date-aware availability.
+        {notStocked
+          ? "This warehouse has none of this item. Pick another warehouse or item."
+          : "Could not check how many are free. Try again in a moment."}
       </p>
     );
   }
