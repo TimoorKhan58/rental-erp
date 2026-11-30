@@ -68,6 +68,30 @@ describe("New order: create, then confirm", () => {
     expect(mocks.warning).not.toHaveBeenCalled();
   });
 
+  it("sends the same id again when a save is retried", async () => {
+    mocks.bookInAdvance = false;
+    mocks.create.mockRejectedValueOnce(new Error("connection lost"));
+    save();
+    await waitFor(() => expect(mocks.formError).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/rental-orders/order-1"));
+
+    const ids = mocks.create.mock.calls.map(([payload]) => (payload as { id: string }).id);
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ids[1]).toBe(ids[0]);
+  });
+
+  it("opens the order an earlier try saved when the form changed since", async () => {
+    mocks.create.mockRejectedValue(
+      Object.assign(new Error("already saved"), { details: { savedOrderId: "order-9" } }),
+    );
+    save();
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/rental-orders/order-9"));
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.formError).not.toHaveBeenCalled();
+  });
+
   it("stays on the form when the order itself could not be saved", async () => {
     mocks.create.mockRejectedValue(new Error("offline"));
     save();

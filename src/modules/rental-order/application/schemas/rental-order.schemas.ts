@@ -50,6 +50,11 @@ export const RentalOrderIdParamSchema = z.object({
 
 export const CreateRentalOrderSchema = z
   .object({
+    /**
+     * The new order's id, chosen by the form. Sending the same id again (a
+     * retry after a lost reply) returns the saved order, not a second one.
+     */
+    id: UUIDSchema.optional(),
     orderNumber: TrimmedStringSchema.max(50).optional(),
     customerId: UUIDSchema,
     warehouseId: UUIDSchema,

@@ -131,6 +131,74 @@ describe("CreateRentalOrderService", () => {
     expect(rentalOrderRepository.count()).toBe(1);
   });
 
+  describe("retrying a save with the same id", () => {
+    const ORDER_ID = "5b0f3a52-6a3d-4c1e-9a77-0d6c2f1b8e11";
+
+    function setup() {
+      const rentalOrderRepository = new InMemoryRentalOrderRepository();
+      const auditLogger = new MockAuditLogger();
+      const as = (userId: string) =>
+        new CreateRentalOrderService(
+          createWriteScope(
+            rentalOrderRepository,
+            new InMemoryInventoryRepository(),
+            new InMemoryStockMovementRepository(),
+            auditLogger,
+            userId,
+          ),
+          createMockNumberSequenceRepository(),
+        );
+      return { rentalOrderRepository, as };
+    }
+    const input = { ...VALID_CREATE_SERVICE_INPUT, id: ORDER_ID };
+
+    it("returns the saved order instead of making a second one", async () => {
+      const { rentalOrderRepository, as } = setup();
+      const first = await as(USER_ID).execute(input);
+      const again = await as(USER_ID).execute(input);
+
+      expect(first.id).toBe(ORDER_ID);
+      expect(again).toEqual(first);
+      expect(rentalOrderRepository.count()).toBe(1);
+    });
+
+    it("refuses, naming the saved order, when the content changed since", async () => {
+      const { rentalOrderRepository, as } = setup();
+      const first = await as(USER_ID).execute(input);
+
+      await expect(
+        as(USER_ID).execute({ ...input, remarks: "changed after the first try" }),
+      ).rejects.toMatchObject({
+        httpStatus: 409,
+        details: { savedOrderId: ORDER_ID, orderNumber: first.orderNumber },
+      });
+      expect(rentalOrderRepository.count()).toBe(1);
+    });
+
+    it("returns the order when the same save finished while this one was running", async () => {
+      const { rentalOrderRepository, as } = setup();
+      const realCreate = rentalOrderRepository.create.bind(rentalOrderRepository);
+      vi.spyOn(rentalOrderRepository, "create").mockImplementationOnce(async (data) => {
+        await realCreate(data);
+        throw new Error("unique violation");
+      });
+
+      const result = await as(USER_ID).execute(input);
+      expect(result.id).toBe(ORDER_ID);
+      expect(rentalOrderRepository.count()).toBe(1);
+    });
+
+    it("does not hand another person's order back", async () => {
+      const { rentalOrderRepository, as } = setup();
+      await as(USER_ID).execute(input);
+      vi.spyOn(rentalOrderRepository, "create").mockRejectedValueOnce(new Error("unique violation"));
+
+      await expect(
+        as("7c1d1d52-2a3d-4c1e-9a77-0d6c2f1b8e22").execute(input),
+      ).rejects.not.toHaveProperty("details.savedOrderId");
+    });
+  });
+
   it("rejects duplicate order number", async () => {
     const rentalOrderRepository = new InMemoryRentalOrderRepository();
     rentalOrderRepository.seed([buildRentalOrderEntity()]);

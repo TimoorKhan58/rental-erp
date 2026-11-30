@@ -238,7 +238,7 @@ export class InMemoryRentalOrderRepository implements IRentalOrderRepository {
   async create(data: CreateRentalOrderData): Promise<RentalOrder> {
     const normalized = RentalOrder.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as RentalOrderId;
+    const id = data.id ?? (crypto.randomUUID() as RentalOrderId);
 
     const order = RentalOrder.reconstitute({
       id,

@@ -63,6 +63,7 @@ export function toCreateRentalOrderData(
   createdById: UserId,
 ): CreateRentalOrderData {
   return {
+    ...(input.id !== undefined ? { id: toRentalOrderId(input.id) } : {}),
     orderNumber: input.orderNumber,
     customerId: input.customerId as CustomerId,
     warehouseId: input.warehouseId as WarehouseId,
