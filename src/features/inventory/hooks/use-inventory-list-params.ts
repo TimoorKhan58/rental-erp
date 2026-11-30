@@ -15,6 +15,9 @@ export function useInventoryListParams() {
   const params = useMemo<ListInventoryParams>(() => {
     const isActiveParam = searchParams.get("isActive");
 
+    const raw = searchParams.get("stockStatus");
+    const chosenStockStatus = raw === null || raw === "all" ? undefined : (raw as StockStatusFilter);
+
     return {
       page: Number(searchParams.get("page") ?? DEFAULT_PAGE),
       pageSize: Number(searchParams.get("pageSize") ?? DEFAULT_PAGE_SIZE),
@@ -28,6 +31,7 @@ export function useInventoryListParams() {
         isActiveParam === null
           ? undefined
           : isActiveParam === "true",
+      stockStatus: chosenStockStatus,
     };
   }, [searchParams]);
 

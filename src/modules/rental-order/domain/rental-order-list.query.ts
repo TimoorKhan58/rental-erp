@@ -11,6 +11,7 @@ export interface RentalOrderListQuery {
   stage?: RentalOrderStage;
   /** For the late stage: keep orders due back before this business day. */
   returnBefore?: Date;
+  reservationStatus?: "not-started" | "partial" | "complete";
   customerId?: string;
   warehouseId?: string;
   /** Inclusive — keep orders with eventEndDate >= eventFrom. */

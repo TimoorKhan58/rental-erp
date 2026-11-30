@@ -125,9 +125,10 @@ export function useRentalOrderFilterOptions() {
 
 export function useRentalOrders(
   params: ListRentalOrdersParams,
-  options?: { keepPreviousData?: boolean },
+  options?: { keepPreviousData?: boolean; enabled?: boolean },
 ) {
   return useQuery({
+    enabled: options?.enabled,
     queryKey: queryKeys.rentalOrders.list(params),
     queryFn: () => getRentalOrders(params),
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,

@@ -26,5 +26,4 @@ export {
   calculateRentalDays,
   deriveReservationStatus,
   getRemainingReserveQuantity,
-  matchesReservationFilter,
 } from "./rental-order-totals.mapper";

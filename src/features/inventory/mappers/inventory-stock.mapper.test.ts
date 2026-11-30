@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   deriveStockStatus,
-  matchesStockStatusFilter,
   resolveInventoryRowAccentClass,
 } from "./inventory-stock.mapper";
 import type { InventoryResponse } from "../types";
@@ -56,22 +55,6 @@ describe("deriveStockStatus", () => {
   });
 });
 
-describe("matchesStockStatusFilter", () => {
-  it("passes every row through when filter is undefined or 'all'", () => {
-    const row = inventory({ availableQuantity: 0 });
-    expect(matchesStockStatusFilter(row, undefined)).toBe(true);
-    expect(matchesStockStatusFilter(row, "all")).toBe(true);
-  });
-
-  it("matches only rows whose derived status equals the filter", () => {
-    expect(
-      matchesStockStatusFilter(inventory({ availableQuantity: 0 }), "out-of-stock"),
-    ).toBe(true);
-    expect(
-      matchesStockStatusFilter(inventory({ availableQuantity: 0 }), "in-stock"),
-    ).toBe(false);
-  });
-});
 
 /**
  * Regression: desktop table and mobile list must render the same left-accent

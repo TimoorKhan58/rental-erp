@@ -21,6 +21,9 @@ export function useRentalOrderListParams() {
   const params = useMemo<ListRentalOrdersParams>(() => {
     const statusParam = searchParams.get("status");
 
+    const raw = searchParams.get("reservationStatus");
+    const chosenReservationStatus = raw === null || raw === "all" ? undefined : (raw as RentalReservationFilter);
+
     return {
       page: Number(searchParams.get("page") ?? DEFAULT_PAGE),
       pageSize: Number(searchParams.get("pageSize") ?? DEFAULT_PAGE_SIZE),
@@ -30,6 +33,7 @@ export function useRentalOrderListParams() {
       search: searchParams.get("search") ?? undefined,
       status: (statusParam as RentalOrderStatus | null) ?? undefined,
       stage: (searchParams.get("stage") as RentalOrderStage | null) ?? undefined,
+      reservationStatus: chosenReservationStatus,
       customerId: searchParams.get("customerId") ?? undefined,
       warehouseId: searchParams.get("warehouseId") ?? undefined,
       // Filtered by the server, so every page of orders is searched.

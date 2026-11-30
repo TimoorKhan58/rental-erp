@@ -1,3 +1,4 @@
+import { deriveReservationStatus } from "@/modules/rental-order/domain/rental-order-summary.rules";
 import { RentalOrder } from "@/modules/rental-order/domain/rental-order.entity";
 import type { RentalOrderListQuery } from "@/modules/rental-order/domain/rental-order-list.query";
 import type { RentalOrderSummaryQuery } from "@/modules/rental-order/domain/rental-order-summary.query";
@@ -151,6 +152,10 @@ export class InMemoryRentalOrderRepository implements IRentalOrderRepository {
 
     if (query.status !== undefined) {
       items = items.filter((item) => item.status === query.status);
+    }
+
+    if (query.reservationStatus !== undefined) {
+      items = items.filter((item) => deriveReservationStatus(item) === query.reservationStatus);
     }
 
     if (query.customerId !== undefined) {

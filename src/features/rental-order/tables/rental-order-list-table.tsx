@@ -20,7 +20,7 @@ import {
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { formatDate } from "@/lib/utils";
-import { matchesReservationFilter, RESERVATION_LABELS, STATUS_LABELS } from "../mappers";
+import { RESERVATION_LABELS, STATUS_LABELS } from "../mappers";
 import { RentalOrderReservationFilterChips, RentalOrderStageTabs, stageCounts } from "../components";
 import {
   useRentalOrderFilterOptions,
@@ -36,14 +36,10 @@ import type { RentalOrderResponse, RentalOrderStatus } from "../types";
 
 type RentalOrderListTableProps = {
   orderStatusCounts?: Partial<Record<"all" | RentalOrderStatus, number>>;
-  reservationStatusCounts?: Partial<
-    Record<"all" | "not-started" | "partial" | "complete", number>
-  >;
 };
 
 export function RentalOrderListTable({
   orderStatusCounts,
-  reservationStatusCounts,
 }: RentalOrderListTableProps = {}) {
   const queryClient = useQueryClient();
   const {
@@ -87,6 +83,20 @@ export function RentalOrderListTable({
     [orderStatusCounts, lateQuery.data?.meta?.total],
   );
 
+  // The chips show on Upcoming only, so they count upcoming orders. The summary's
+  // counts cover every order and disagreed with the list under the chips.
+  const onUpcoming = params.stage === "upcoming";
+  const countQuery = { stage: "upcoming", page: 1, pageSize: 1 } as const;
+  const notHeld = useRentalOrders({ ...countQuery, reservationStatus: "not-started" }, { enabled: onUpcoming });
+  const partlyHeld = useRentalOrders({ ...countQuery, reservationStatus: "partial" }, { enabled: onUpcoming });
+  const fullyHeld = useRentalOrders({ ...countQuery, reservationStatus: "complete" }, { enabled: onUpcoming });
+  const reservationCounts = {
+    all: tabCounts.upcoming,
+    "not-started": notHeld.data?.meta?.total,
+    partial: partlyHeld.data?.meta?.total,
+    complete: fullyHeld.data?.meta?.total,
+  };
+
   const [confirmTarget, setConfirmTarget] = useState<RentalOrderResponse | null>(null);
   const [reserveTarget, setReserveTarget] = useState<RentalOrderResponse | null>(null);
   const [cancelTarget, setCancelTarget] = useState<RentalOrderResponse | null>(null);
@@ -101,10 +111,7 @@ export function RentalOrderListTable({
     return () => window.clearTimeout(timer);
   }, [localSearch, params.search, setSearch]);
 
-  const rows = useMemo(() => {
-    const items = data?.items ?? [];
-    return items.filter((item) => matchesReservationFilter(item, reservationStatus));
-  }, [data?.items, reservationStatus]);
+  const rows = data?.items ?? [];
 
   const columns = getRentalOrderTableColumns({
     params,
@@ -263,7 +270,7 @@ export function RentalOrderListTable({
               <RentalOrderReservationFilterChips
                 value={reservationStatus}
                 onChange={setReservationFilter}
-                counts={reservationStatusCounts}
+                counts={reservationCounts}
               />
             ) : null}
             <ActiveFilters filters={activeFilters} onClearAll={clearAllFilters} />

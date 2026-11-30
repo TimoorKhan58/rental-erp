@@ -13,6 +13,7 @@ export function toRentalOrderListQuery(
     sortOrder: input.sortOrder,
     status: input.status,
     stage: input.stage,
+    reservationStatus: input.reservationStatus,
     customerId: input.customerId,
     warehouseId: input.warehouseId,
     eventFrom: input.eventFrom,

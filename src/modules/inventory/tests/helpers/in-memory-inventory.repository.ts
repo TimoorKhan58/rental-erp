@@ -1,3 +1,4 @@
+import { deriveInventoryStockStatus } from "@/modules/inventory/domain/inventory-summary.rules";
 import { Inventory } from "@/modules/inventory/domain/inventory.entity";
 import type { InventoryListQuery } from "@/modules/inventory/domain/inventory-list.query";
 import type { InventorySummaryQuery } from "@/modules/inventory/domain/inventory-summary.query";
@@ -88,6 +89,10 @@ export class InMemoryInventoryRepository implements IInventoryRepository {
 
     if (query.isActive !== undefined) {
       items = items.filter((item) => item.isActive === query.isActive);
+    }
+
+    if (query.stockStatus !== undefined) {
+      items = items.filter((item) => deriveInventoryStockStatus(item) === query.stockStatus);
     }
 
     if (query.search) {

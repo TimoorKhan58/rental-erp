@@ -3,7 +3,9 @@ import type { InventoryListQuery } from "@/modules/inventory/domain/inventory-li
 import type { InventorySummaryQuery } from "@/modules/inventory/domain/inventory-summary.query";
 import {
   computeInventorySummaryResult,
+  deriveInventoryStockStatus,
 } from "@/modules/inventory/domain/inventory-summary.rules";
+import type { InventoryStockStatus } from "@/modules/inventory/domain/inventory-summary.types";
 import { buildInventorySummaryWhere } from "@/modules/inventory/infrastructure/repositories/inventory-query.filters";
 import type { InventoryId, ProductId, WarehouseId } from "@/shared/domain/ids";
 import type { PaginatedResult } from "@/shared/domain/pagination";
@@ -24,6 +26,7 @@ import type {
   UpdateInventoryData,
 } from "@/modules/inventory/domain/inventory.types";
 import { buildInventorySearchClause } from "@/modules/inventory/domain/inventory-search";
+import { mergePrismaWhere } from "@/shared/infrastructure/database/repository/query/merge-prisma-where";
 
 import {
   toInventoryCreateInput,
@@ -123,7 +126,15 @@ export class PrismaInventoryRepository implements IInventoryRepository {
   ): Promise<PaginatedResult<Inventory>> {
     const filter = buildInventoryFilter(query);
     const hasFilter = Object.keys(filter).length > 0;
-    const searchWhere = buildInventorySearchClause(query.search);
+    const searchWhere = buildInventorySearchClause(query.search) as
+      | Prisma.InventoryWhereInput
+      | undefined;
+    const baseWhere =
+      query.stockStatus === undefined
+        ? searchWhere
+        : mergePrismaWhere(searchWhere, {
+            id: { in: await this.findIdsWithStockStatus(query, query.stockStatus) },
+          });
 
     const result = await runRepositoryPagedQuery(
       this.runner,
@@ -135,7 +146,7 @@ export class PrismaInventoryRepository implements IInventoryRepository {
           sortOrder: query.sortOrder,
           filter: hasFilter ? filter : undefined,
         }),
-        baseWhere: searchWhere as Prisma.InventoryWhereInput | undefined,
+        baseWhere,
         mapFilter: mapInventoryFilter,
         mapSort: mapInventorySort,
         handlers: {
@@ -159,6 +170,36 @@ export class PrismaInventoryRepository implements IInventoryRepository {
       items: result.items.map(toInventoryDomain),
       meta: result.meta,
     };
+  }
+
+  /**
+   * Stock status compares a calculated number (on hand minus held) with the
+   * limits, which a Prisma filter cannot express, so the one domain rule picks
+   * the rows. Reads every matching row, like the summary above the list does.
+   */
+  private findIdsWithStockStatus(
+    query: InventoryListQuery,
+    status: InventoryStockStatus,
+  ): Promise<string[]> {
+    return this.runner.run(
+      async (db) => {
+        const records = await db.inventory.findMany({
+          where: buildInventorySummaryWhere(query),
+          select: {
+            id: true,
+            quantityOnHand: true,
+            reservedQuantity: true,
+            minimumStock: true,
+            maximumStock: true,
+          },
+        });
+
+        return records
+          .filter((record) => deriveInventoryStockStatus(record) === status)
+          .map((record) => record.id);
+      },
+      { model: MODEL, operation: "findIdsWithStockStatus" },
+    );
   }
 
   findSummaryStats(query: InventorySummaryQuery) {

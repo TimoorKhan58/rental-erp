@@ -54,6 +54,27 @@ export function mapRentalOrderFilter(
   return Object.keys(where).length > 0 ? where : undefined;
 }
 
+/**
+ * The database form of deriveReservationStatus: nothing held, every line fully
+ * held, or something in between. `quantity` is the line's quantity column.
+ */
+export function buildReservationWhere(
+  status: "not-started" | "partial" | "complete",
+  quantity: Prisma.RentalOrderItemFieldRefs["quantity"],
+): Prisma.RentalOrderWhereInput {
+  const anyHeld: Prisma.RentalOrderItemWhereInput = { reservedQuantity: { gt: 0 } };
+  const notFullyHeld: Prisma.RentalOrderItemWhereInput = { reservedQuantity: { lt: quantity } };
+
+  switch (status) {
+    case "not-started":
+      return { items: { none: anyHeld } };
+    case "complete":
+      return { AND: [{ items: { some: anyHeld } }, { items: { none: notFullyHeld } }] };
+    case "partial":
+      return { AND: [{ items: { some: anyHeld } }, { items: { some: notFullyHeld } }] };
+  }
+}
+
 export function toRentalOrderFilterRecord(
   query: RentalOrderSummaryQuery,
 ): Record<string, unknown> | undefined {

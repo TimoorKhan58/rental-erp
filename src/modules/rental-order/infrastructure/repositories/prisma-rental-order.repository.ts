@@ -12,6 +12,7 @@ import type {
 } from "@/shared/domain/ids";
 import type { PaginatedResult } from "@/shared/domain/pagination";
 import type { RepositoryRunner } from "@/shared/infrastructure/database";
+import { mergePrismaWhere } from "@/shared/infrastructure/database/repository/query/merge-prisma-where";
 import {
   createRepositoryQuerySpec,
   repositoryCreate,
@@ -44,6 +45,7 @@ import {
 } from "../mappers/rental-order.persistence.mapper";
 import {
   buildRentalOrderSummaryWhere,
+  buildReservationWhere,
   mapRentalOrderFilter,
 } from "./rental-order-query.filters";
 
@@ -238,7 +240,12 @@ export class PrismaRentalOrderRepository implements IRentalOrderRepository {
         handlers: {
           findMany: (db, args) =>
             db.rentalOrder.findMany({
-              where: args.where,
+              where: mergePrismaWhere(
+                args.where,
+                query.reservationStatus === undefined
+                  ? undefined
+                  : buildReservationWhere(query.reservationStatus, db.rentalOrderItem.fields.quantity),
+              ),
               orderBy: args.orderBy,
               skip: args.skip,
               take: args.take,
@@ -246,7 +253,12 @@ export class PrismaRentalOrderRepository implements IRentalOrderRepository {
             }),
           count: (db, args) =>
             db.rentalOrder.count({
-              where: args.where,
+              where: mergePrismaWhere(
+                args.where,
+                query.reservationStatus === undefined
+                  ? undefined
+                  : buildReservationWhere(query.reservationStatus, db.rentalOrderItem.fields.quantity),
+              ),
             }),
         },
         meta: { model: MODEL, operation: "findPaged" },
