@@ -168,6 +168,16 @@ describe("ListRentalOrdersSchema", () => {
     expect(result.eventTo).toBeInstanceOf(Date);
   });
 
+  it("accepts start dates as calendar days and rejects a backwards range", () => {
+    const base = { page: "1", pageSize: "10", sortOrder: "desc" };
+    const result = ListRentalOrdersSchema.parse({ ...base, startFrom: "2026-11-30", startTo: "2026-11-30" });
+    expect(result.startFrom?.toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(result.startTo?.toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(() =>
+      ListRentalOrdersSchema.parse({ ...base, startFrom: "2026-12-01", startTo: "2026-11-30" }),
+    ).toThrow();
+  });
+
   it("rejects eventTo before eventFrom", () => {
     expect(() =>
       ListRentalOrdersSchema.parse({

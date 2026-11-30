@@ -38,12 +38,16 @@ export function mapRentalOrderFilter(
     };
   }
 
-  if (filter.eventTo !== undefined) {
+  // eventTo and startTo both cap the start day; the earlier one decides.
+  const startCaps = [filter.eventTo, filter.startTo].filter(
+    (value): value is Date => value instanceof Date,
+  );
+  if (filter.startFrom !== undefined || startCaps.length > 0) {
     where.eventStartDate = {
-      ...(typeof where.eventStartDate === "object" && where.eventStartDate !== null
-        ? where.eventStartDate
+      ...(filter.startFrom !== undefined ? { gte: filter.startFrom as Date } : {}),
+      ...(startCaps.length > 0
+        ? { lte: new Date(Math.min(...startCaps.map((date) => date.getTime()))) }
         : {}),
-      lte: filter.eventTo as Date,
     };
   }
 

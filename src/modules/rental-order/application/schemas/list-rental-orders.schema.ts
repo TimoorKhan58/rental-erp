@@ -20,6 +20,10 @@ export const ListRentalOrdersSchema = PaginationSchema.extend({
   eventFrom: OptionalDateSchema,
   /** Inclusive range end — orders whose event window overlaps [eventFrom, eventTo]. */
   eventTo: OptionalDateSchema,
+  /** Inclusive: orders whose rental starts on or after this day. */
+  startFrom: OptionalDateSchema,
+  /** Inclusive: orders whose rental starts on or before this day. */
+  startTo: OptionalDateSchema,
 }).superRefine((value, ctx) => {
   if (value.search !== undefined && value.search.length > 200) {
     ctx.addIssue({
@@ -38,6 +42,18 @@ export const ListRentalOrdersSchema = PaginationSchema.extend({
       code: "custom",
       message: "eventTo cannot be before eventFrom",
       path: ["eventTo"],
+    });
+  }
+
+  if (
+    value.startFrom !== undefined &&
+    value.startTo !== undefined &&
+    value.startTo.getTime() < value.startFrom.getTime()
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "startTo cannot be before startFrom",
+      path: ["startTo"],
     });
   }
 });

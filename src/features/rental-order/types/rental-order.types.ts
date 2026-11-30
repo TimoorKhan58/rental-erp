@@ -141,6 +141,10 @@ export type ListRentalOrdersParams = {
   eventFrom?: string;
   /** ISO date — include orders overlapping this range end. */
   eventTo?: string;
+  /** "YYYY-MM-DD" — orders whose rental starts on or after this day. */
+  startFrom?: string;
+  /** "YYYY-MM-DD" — orders whose rental starts on or before this day. */
+  startTo?: string;
 };
 
 export type GetRentalOrderSummaryParams = Omit<

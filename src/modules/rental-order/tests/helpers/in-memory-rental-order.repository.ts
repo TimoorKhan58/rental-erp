@@ -171,6 +171,16 @@ export class InMemoryRentalOrderRepository implements IRentalOrderRepository {
       items = items.filter((item) => item.startDate.getTime() <= eventTo.getTime());
     }
 
+    if (query.startFrom !== undefined) {
+      const startFrom = query.startFrom;
+      items = items.filter((item) => item.startDate.getTime() >= startFrom.getTime());
+    }
+
+    if (query.startTo !== undefined) {
+      const startTo = query.startTo;
+      items = items.filter((item) => item.startDate.getTime() <= startTo.getTime());
+    }
+
     if (query.search) {
       const term = query.search.toLowerCase();
       items = items.filter(

@@ -122,30 +122,3 @@ export function matchesReservationFilter(
 
   return deriveReservationStatus(order) === filter;
 }
-
-export function matchesStartDateRange(
-  startDate: string,
-  from?: string,
-  to?: string,
-): boolean {
-  if (!from && !to) {
-    return true;
-  }
-
-  const timestamp = new Date(startDate).getTime();
-
-  if (from && timestamp < new Date(from).getTime()) {
-    return false;
-  }
-
-  if (to) {
-    const end = new Date(to);
-    end.setHours(23, 59, 59, 999);
-
-    if (timestamp > end.getTime()) {
-      return false;
-    }
-  }
-
-  return true;
-}

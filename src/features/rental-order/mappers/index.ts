@@ -27,5 +27,4 @@ export {
   deriveReservationStatus,
   getRemainingReserveQuantity,
   matchesReservationFilter,
-  matchesStartDateRange,
 } from "./rental-order-totals.mapper";

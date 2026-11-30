@@ -212,6 +212,14 @@ export class PrismaRentalOrderRepository implements IRentalOrderRepository {
       filter.eventTo = query.eventTo;
     }
 
+    if (query.startFrom !== undefined) {
+      filter.startFrom = query.startFrom;
+    }
+
+    if (query.startTo !== undefined) {
+      filter.startTo = query.startTo;
+    }
+
     return runRepositoryPagedQuery(
       this.runner,
       {
