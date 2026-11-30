@@ -114,7 +114,7 @@ export function Topbar() {
                   <AppButton
                     variant="default"
                     size="sm"
-                    className="inline-flex size-8 shrink-0 bg-brand p-0 text-brand-foreground hover:bg-brand/90 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-2.5"
+                    className="inline-flex size-8 shrink-0 p-0 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-2.5"
                     leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
                     aria-label="Quick actions"
                   />

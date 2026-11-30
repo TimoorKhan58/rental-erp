@@ -82,7 +82,10 @@ export function getRentalOrderTableColumns({
         // Who it is for comes first: that is what people look for.
         <Link
           href={ROUTES.rentalOrderDetail(row.id)}
-          className={cn("group block min-w-[8rem]", row.status === "CANCELLED" && "opacity-60")}
+          className={cn(
+            "group block min-w-[8rem]",
+            row.status === "CANCELLED" && "[&>span:first-child]:text-muted-foreground",
+          )}
         >
           <span className="block font-medium text-foreground group-hover:text-primary group-hover:underline">
             {resolveCustomerName(row.customerId)}

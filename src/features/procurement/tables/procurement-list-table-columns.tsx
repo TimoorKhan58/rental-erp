@@ -61,7 +61,10 @@ export function getProcurementTableColumns({
       cell: (row) => (
         <Link
           href={ROUTES.procurementDetail(row.id)}
-          className={cn("group block min-w-[8rem]", row.status === "CANCELLED" && "opacity-60")}
+          className={cn(
+            "group block min-w-[8rem]",
+            row.status === "CANCELLED" && "[&>span:first-child]:text-muted-foreground",
+          )}
         >
           <span className="block font-medium text-foreground group-hover:text-primary group-hover:underline">
             {nameOnly(supplierLabelById.get(row.supplierId) ?? row.supplierId)}

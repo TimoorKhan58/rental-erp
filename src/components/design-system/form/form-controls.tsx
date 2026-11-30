@@ -23,12 +23,29 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { FormField } from "@/components/forms";
+import { FormField, type FormControlProps } from "@/components/forms";
 import { AppButton } from "@/components/design-system/button";
 import { SearchBox } from "@/components/shared/search-box";
 import { parseCurrencyInput, formatCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { calendarDayToIso, isoToCalendarDay } from "@/lib/utils/local-date";
+
+/** Props for a plain input: its id plus the hint and error it should announce. */
+function inputA11y(props: FormControlProps) {
+  return {
+    id: props.id,
+    "aria-describedby": props["aria-describedby"],
+    "aria-invalid": props["aria-invalid"],
+  };
+}
+
+/**
+ * Props for a button that opens a picker. Buttons are named by their text, so
+ * they also point at the label: a screen reader says "Customer, Ali Traders".
+ */
+function triggerA11y({ id, labelId, ...rest }: FormControlProps) {
+  return { id, "aria-labelledby": labelId ? `${labelId} ${id}` : undefined, ...rest };
+}
 
 type BaseFieldProps<T extends FieldValues> = {
   control: Control<T>;
@@ -54,13 +71,14 @@ export function TextField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <Input
           {...field}
-          id={name}
+          {...inputA11y(a11y)}
           type={type}
           placeholder={placeholder}
           disabled={disabled}
@@ -87,13 +105,14 @@ export function NumberField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <Input
           {...field}
-          id={name}
+          {...inputA11y(a11y)}
           type="number"
           disabled={disabled}
           min={min}
@@ -138,10 +157,11 @@ export function StepperField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => {
+      render={(field, a11y) => {
         const current = typeof field.value === "number" ? field.value : 0;
         const set = (value: number) => field.onChange(clampStep(value, min, max));
         return (
@@ -160,7 +180,7 @@ export function StepperField<T extends FieldValues>({
               −
             </button>
             <input
-              id={name}
+              {...inputA11y(a11y)}
               name={field.name}
               ref={field.ref}
               onBlur={field.onBlur}
@@ -205,12 +225,13 @@ export function CurrencyField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <Input
-          id={name}
+          {...inputA11y(a11y)}
           inputMode="decimal"
           disabled={disabled}
           placeholder="0.00"
@@ -237,13 +258,14 @@ export function TextAreaField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <Textarea
           {...field}
-          id={name}
+          {...inputA11y(a11y)}
           rows={rows}
           placeholder={placeholder}
           disabled={disabled}
@@ -272,16 +294,17 @@ export function SelectField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <Select
           value={field.value ?? ""}
           onValueChange={field.onChange}
           disabled={disabled}
         >
-          <SelectTrigger id={name}>
+          <SelectTrigger {...triggerA11y(a11y)}>
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>
@@ -327,10 +350,11 @@ export function ComboboxField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => {
+      render={(field, a11y) => {
         const selectedOption =
           options.find((option) => option.value === field.value) ?? null;
 
@@ -358,7 +382,7 @@ export function ComboboxField<T extends FieldValues>({
             <PopoverTrigger
               render={
                 <AppButton
-                  id={name}
+                  {...triggerA11y(a11y)}
                   type="button"
                   variant="outline"
                   role="combobox"
@@ -462,10 +486,11 @@ export function MultiSelectField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => {
+      render={(field, a11y) => {
         const selected: string[] = Array.isArray(field.value) ? field.value : [];
 
         return (
@@ -473,6 +498,7 @@ export function MultiSelectField<T extends FieldValues>({
             <PopoverTrigger
               render={
                 <AppButton
+                  {...triggerA11y(a11y)}
                   variant="outline"
                   className="w-full justify-start font-normal"
                   disabled={disabled}
@@ -524,6 +550,7 @@ export function CheckboxField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       description={description}
       className={className}
       render={(field) => (
@@ -553,13 +580,14 @@ export function SwitchField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <div className="flex items-center justify-between gap-3">
           {label ? <Label htmlFor={name}>{label}</Label> : null}
           <Switch
-            id={name}
+            {...inputA11y(a11y)}
             checked={Boolean(field.value)}
             onCheckedChange={field.onChange}
             disabled={disabled}
@@ -586,11 +614,14 @@ export function RadioGroupField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <RadioGroup
+          aria-labelledby={a11y.labelId}
+          aria-describedby={a11y["aria-describedby"]}
           value={field.value ?? ""}
           onValueChange={field.onChange}
           disabled={disabled}
@@ -623,14 +654,15 @@ export function PasswordField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => (
+      render={(field, a11y) => (
         <div className="relative">
           <Input
             {...field}
-            id={name}
+            {...inputA11y(a11y)}
             type={visible ? "text" : "password"}
             disabled={disabled}
             value={field.value ?? ""}
@@ -697,10 +729,11 @@ export function DatePickerField<T extends FieldValues>({
     <FormField
       control={control}
       name={name}
+      controlId={name}
       label={label}
       description={description}
       className={className}
-      render={(field) => {
+      render={(field, a11y) => {
         const dateValue = field.value ? isoToCalendarDay(String(field.value)) : undefined;
 
         return (
@@ -708,6 +741,7 @@ export function DatePickerField<T extends FieldValues>({
             <PopoverTrigger
               render={
                 <AppButton
+                  {...triggerA11y(a11y)}
                   variant="outline"
                   className={cn("w-full justify-start font-normal", !dateValue && "text-muted-foreground")}
                   disabled={disabled}

@@ -151,7 +151,12 @@ export function RentalInvoiceLineItemsTable({
         />
       </div>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-border/60 md:block">
+      <div
+        role="region"
+        aria-label="Items"
+        tabIndex={0}
+        className="hidden overflow-x-auto rounded-xl border border-border/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:block"
+      >
         <table className="w-full min-w-[820px] text-sm">
           <thead>
             <tr className="border-b bg-muted/30 text-left">

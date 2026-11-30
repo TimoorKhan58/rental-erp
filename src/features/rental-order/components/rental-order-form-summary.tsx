@@ -121,13 +121,13 @@ export function RentalOrderFormSummary({
               <dt className="text-muted-foreground">Period</dt>
               <dd className="text-right font-medium tabular-nums">
                 {rentalDays > 0 ? `${rentalDays} day${rentalDays === 1 ? "" : "s"}` : "—"}
+                {values.startDate && values.endDate ? (
+                  <span className="block text-[length:var(--text-caption)] font-normal text-muted-foreground">
+                    {formatDate(values.startDate)} – {formatDate(values.endDate)}
+                  </span>
+                ) : null}
               </dd>
             </div>
-            {values.startDate && values.endDate ? (
-              <p className="text-right text-[length:var(--text-caption)] text-muted-foreground">
-                {formatDate(values.startDate)} – {formatDate(values.endDate)}
-              </p>
-            ) : null}
             <div className="flex justify-between gap-2">
               <dt className="text-muted-foreground">Lines</dt>
               <dd className="font-medium tabular-nums">
@@ -140,10 +140,10 @@ export function RentalOrderFormSummary({
                 {formatCurrency(orderTotal)}
               </dd>
             </div>
-            <p className="text-[length:var(--text-caption)] text-muted-foreground">
-              Quantity × daily rate × days, before tax and discounts.
-            </p>
           </dl>
+          <p className="text-[length:var(--text-caption)] text-muted-foreground">
+            Quantity × daily rate × days, before tax and discounts.
+          </p>
 
           <div className="flex flex-col gap-2 border-t border-border pt-3">
             <AppButton
