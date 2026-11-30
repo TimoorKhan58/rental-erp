@@ -207,8 +207,7 @@ export function GlobalSearchInput({
           placeholder="Search name, phone, order or invoice no..."
           className={inputClassName}
           aria-label="Search customers, orders, invoices, products and pages"
-          aria-expanded={showPanel}
-          aria-controls={resultsId}
+          aria-controls={showPanel ? resultsId : undefined}
           autoFocus={autoFocus}
         />
       </div>

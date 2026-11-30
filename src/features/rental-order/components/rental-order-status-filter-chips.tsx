@@ -54,8 +54,8 @@ export function RentalOrderStatusFilterChips({
             {count !== undefined ? (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-                  isActive ? "bg-primary-foreground/20" : "bg-muted",
+                  "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+                  isActive ? "bg-primary-foreground text-primary" : "bg-muted text-foreground",
                 )}
               >
                 {count.toLocaleString()}

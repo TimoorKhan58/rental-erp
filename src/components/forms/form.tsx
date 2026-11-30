@@ -67,7 +67,24 @@ type FormFieldProps<
   label?: ReactNode;
   description?: ReactNode;
   className?: string;
-  render: (field: ControllerRenderProps<TFieldValues, TName>) => ReactNode;
+  /**
+   * The id the input itself uses. The label points at this id so screen
+   * readers and clicks on the label reach the field. Defaults to a generated id.
+   */
+  controlId?: string;
+  render: (
+    field: ControllerRenderProps<TFieldValues, TName>,
+    control: FormControlProps,
+  ) => ReactNode;
+};
+
+/** What a field's input needs so its label, hint and error are announced. */
+export type FormControlProps = {
+  id: string;
+  /** Id of the visible label, for buttons that need aria-labelledby. */
+  labelId?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
 };
 
 export function FormField<
@@ -79,11 +96,14 @@ export function FormField<
   label,
   description,
   className,
+  controlId,
   render,
 }: FormFieldProps<TFieldValues, TName>) {
-  const id = useId();
-  const descriptionId = description ? `${id}-description` : undefined;
-  const messageId = `${id}-message`;
+  const generatedId = useId();
+  const id = controlId ?? generatedId;
+  const labelId = label ? `${generatedId}-label` : undefined;
+  const descriptionId = description ? `${generatedId}-description` : undefined;
+  const messageId = `${generatedId}-message`;
 
   return (
     <Controller
@@ -91,6 +111,14 @@ export function FormField<
       name={name}
       render={(controllerProps) => {
         const error = controllerProps.fieldState.error?.message;
+        const describedBy =
+          [descriptionId, error ? messageId : undefined].filter(Boolean).join(" ") || undefined;
+        const controlProps: FormControlProps = {
+          id,
+          labelId,
+          "aria-describedby": describedBy,
+          "aria-invalid": error ? true : undefined,
+        };
 
         return (
           <FormFieldContext.Provider
@@ -98,11 +126,11 @@ export function FormField<
           >
             <div className={cn("space-y-2", className)}>
               {label ? (
-                <Label htmlFor={id} className={error ? "text-destructive" : undefined}>
+                <Label id={labelId} htmlFor={id} className={error ? "text-destructive" : undefined}>
                   {label}
                 </Label>
               ) : null}
-              {render(controllerProps.field)}
+              {render(controllerProps.field, controlProps)}
               {description ? (
                 <p id={descriptionId} className="text-xs text-muted-foreground">
                   {description}
