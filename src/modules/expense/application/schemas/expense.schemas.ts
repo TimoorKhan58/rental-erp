@@ -21,6 +21,11 @@ export const ExpenseIdParamSchema = z.object({
 
 export const CreateExpenseSchema = z
   .object({
+    /**
+     * The new expense's id, chosen by the form. Sending the same id again (a
+     * double click, or a retry after a lost reply) returns the saved expense.
+     */
+    id: UUIDSchema.optional(),
     expenseNumber: NonEmptyStringSchema.max(50),
     expenseDate: DateSchema,
     categoryId: UUIDSchema,

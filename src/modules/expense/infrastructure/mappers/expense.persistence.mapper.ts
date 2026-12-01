@@ -84,6 +84,7 @@ export function toExpenseCreateInput(
   const normalized = Expense.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     expenseNumber: normalized.expenseNumber,
     expenseDate: normalized.expenseDate,
     category: { connect: { id: normalized.categoryId } },

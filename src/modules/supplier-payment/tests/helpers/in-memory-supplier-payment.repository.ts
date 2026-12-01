@@ -111,11 +111,11 @@ export class InMemorySupplierPaymentRepository
   async create(data: CreateSupplierPaymentData): Promise<SupplierPayment> {
     const normalized = SupplierPayment.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as SupplierPaymentId;
+    const id = data.id ?? (crypto.randomUUID() as SupplierPaymentId);
 
     const payment = SupplierPayment.reconstitute({
-      id,
       ...normalized,
+      id,
       createdAt: now,
       updatedAt: now,
     });

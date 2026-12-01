@@ -56,6 +56,7 @@ export function toCreateExpenseData(
   recordedById: UserId,
 ): CreateExpenseData {
   return {
+    ...(input.id !== undefined ? { id: toExpenseId(input.id) } : {}),
     expenseNumber: input.expenseNumber,
     expenseDate: input.expenseDate,
     categoryId: input.categoryId as ExpenseCategoryId,

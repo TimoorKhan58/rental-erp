@@ -43,6 +43,7 @@ export function toCreateSupplierPaymentData(
   createdById: UserId,
 ): CreateSupplierPaymentData {
   return {
+    ...(input.id !== undefined ? { id: toSupplierPaymentId(input.id) } : {}),
     paymentNumber: input.paymentNumber,
     purchaseOrderId: input.purchaseOrderId as PurchaseOrderId,
     supplierId: input.supplierId as SupplierId,

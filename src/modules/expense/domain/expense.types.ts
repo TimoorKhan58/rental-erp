@@ -41,6 +41,8 @@ export interface ExpenseProps {
 }
 
 export interface CreateExpenseData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  readonly id?: ExpenseId;
   readonly expenseNumber: string;
   readonly expenseDate: Date;
   readonly categoryId: ExpenseCategoryId;

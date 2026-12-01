@@ -8,6 +8,8 @@ import type {
 import type { PaymentMethod, PaymentStatus } from "./supplier-payment.constants";
 
 export interface CreateSupplierPaymentData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  id?: SupplierPaymentId;
   paymentNumber: string;
   purchaseOrderId: PurchaseOrderId;
   supplierId: SupplierId;
