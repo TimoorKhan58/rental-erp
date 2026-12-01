@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createMockNumberSequenceRepository } from "@/modules/settings/tests/helpers/mock-number-sequence.repository";
 
 import { CreatePaymentService } from "@/modules/payment/application/services/create-payment.service";
@@ -113,6 +113,69 @@ describe("CreatePaymentService", () => {
     expect(result.status).toBe("PENDING");
     expect(result.amount).toBe(100);
     expect(paymentRepository.count()).toBe(1);
+  });
+
+  describe("repeating a save with the same id", () => {
+    const NEW_ID = "5b0f3a52-6a3d-4c1e-9a77-0d6c2f1b8e11";
+    const input = { ...VALID_CREATE_SERVICE_INPUT, id: NEW_ID };
+
+    function setup() {
+      const scope = createDefaultTestScope();
+      const as = (userId: string) =>
+        new CreatePaymentService(
+          createWriteScope(
+            scope.paymentRepository,
+            scope.rentalInvoiceRepository,
+            scope.auditLogger,
+            userId,
+          ),
+          createMockNumberSequenceRepository(),
+        );
+      return { ...scope, as };
+    }
+
+    it("returns the saved payment instead of making a second one", async () => {
+      const { paymentRepository, as } = setup();
+      const first = await as(USER_ID).execute(input);
+      const again = await as(USER_ID).execute(input);
+
+      expect(first.id).toBe(NEW_ID);
+      expect(again).toEqual(first);
+      expect(paymentRepository.count()).toBe(1);
+    });
+
+    it("refuses, naming the saved payment, when the amount changed since", async () => {
+      const { paymentRepository, as } = setup();
+      await as(USER_ID).execute(input);
+
+      await expect(as(USER_ID).execute({ ...input, amount: 40 })).rejects.toMatchObject({
+        httpStatus: 409,
+        details: { savedId: NEW_ID, paymentNumber: "PAY-2026-001" },
+      });
+      expect(paymentRepository.count()).toBe(1);
+    });
+
+    it("returns the payment when the same save finished while this one was running", async () => {
+      const { paymentRepository, as } = setup();
+      const realCreate = paymentRepository.create.bind(paymentRepository);
+      vi.spyOn(paymentRepository, "create").mockImplementationOnce(async (data) => {
+        await realCreate(data);
+        throw new Error("unique violation");
+      });
+
+      expect((await as(USER_ID).execute(input)).id).toBe(NEW_ID);
+      expect(paymentRepository.count()).toBe(1);
+    });
+
+    it("does not hand another person's payment back", async () => {
+      const { paymentRepository, as } = setup();
+      await as(USER_ID).execute(input);
+      vi.spyOn(paymentRepository, "create").mockRejectedValueOnce(new Error("unique violation"));
+
+      await expect(
+        as("7c1d1d52-2a3d-4c1e-9a77-0d6c2f1b8e22").execute(input),
+      ).rejects.not.toHaveProperty("details.savedId");
+    });
   });
 
   it("rejects duplicate payment number", async () => {

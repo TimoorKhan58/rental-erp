@@ -43,6 +43,8 @@ export function useCreateAdvance(rentalOrderId: string) {
     showSuccessToast: true,
     successMessage: "Advance saved.",
     onSuccess: () => refresh(rentalOrderId),
+    // It may be saved even so (the reply can get lost): show what is there.
+    onError: () => void refresh(rentalOrderId),
   });
 }
 

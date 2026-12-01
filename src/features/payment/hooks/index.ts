@@ -8,6 +8,7 @@ export {
   usePaymentPermissions,
   usePaymentSummaryStats,
   usePayments,
+  usePendingInvoiceAmount,
   usePostPayment,
   useUpdatePayment,
   useVoidPayment,

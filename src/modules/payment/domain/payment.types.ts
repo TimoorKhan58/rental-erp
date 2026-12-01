@@ -8,6 +8,8 @@ import type {
 import type { PaymentMethod, PaymentStatus } from "./payment.constants";
 
 export interface CreatePaymentData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  id?: PaymentId;
   paymentNumber: string;
   rentalInvoiceId: RentalInvoiceId;
   customerId: CustomerId;

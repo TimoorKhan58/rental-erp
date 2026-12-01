@@ -23,7 +23,7 @@ import {
   type UpdatePaymentFormValues,
 } from "../schemas";
 import { METHOD_LABELS } from "../mappers";
-import { usePayableInvoices, usePaymentFilterOptions } from "../hooks";
+import { usePayableInvoices, usePaymentFilterOptions, usePendingInvoiceAmount } from "../hooks";
 import { calendarDayToIso } from "@/lib/utils/local-date";
 
 type PaymentFormBaseProps = {
@@ -89,6 +89,14 @@ function CreatePaymentForm({
   const previousCustomerId = useRef<string | undefined>(undefined);
 
   const selectedInvoice = payableInvoices.find((invoice) => invoice.id === rentalInvoiceId);
+  // Still loading: undefined. Not allowed to see payments: counts as none.
+  const pendingQuery = usePendingInvoiceAmount(selectedInvoice ? rentalInvoiceId : "");
+  const pending = pendingQuery.data ?? (pendingQuery.isError ? 0 : undefined);
+  const payable =
+    selectedInvoice && pending !== undefined
+      ? Math.max(0, Math.round((selectedInvoice.balance - pending) * 100) / 100)
+      : undefined;
+  const triedToSave = form.formState.isSubmitted;
 
   useEffect(() => {
     if (
@@ -110,16 +118,17 @@ function CreatePaymentForm({
     }
   }, [customerId, rentalInvoiceId, payableInvoices, form]);
   useEffect(() => {
-    if (!selectedInvoice) {
+    // Never after a save was tried: a retry must send the same amount.
+    if (payable === undefined || triedToSave) {
       return;
     }
     const current = Number(form.getValues("amount"));
     const untouched = !current || current === autoAmount.current;
     if (untouched) {
-      autoAmount.current = selectedInvoice.balance;
-      form.setValue("amount", selectedInvoice.balance, { shouldValidate: false });
+      autoAmount.current = payable;
+      form.setValue("amount", payable, { shouldValidate: false });
     }
-  }, [selectedInvoice, form]);
+  }, [payable, triedToSave, form]);
 
   const invoiceOptions = payableInvoices.map((invoice) => ({
     value: invoice.id,
@@ -154,7 +163,9 @@ function CreatePaymentForm({
             disabled={!customerId || invoiceOptions.length === 0}
             description={
               selectedInvoice
-                ? `Outstanding balance: ${formatCurrency(selectedInvoice.balance)}`
+                ? `Outstanding balance: ${formatCurrency(selectedInvoice.balance)}${
+                    pending ? ` · ${formatCurrency(pending)} recorded, not posted yet` : ""
+                  }`
                 : customerId && invoiceOptions.length === 0
                   ? "No payable invoices for this customer."
                   : undefined
@@ -179,7 +190,9 @@ function CreatePaymentForm({
             step={0.01}
             description={
               selectedInvoice
-                ? `Up to ${formatCurrency(selectedInvoice.balance)} still owed on this invoice.`
+                ? payable === 0
+                  ? "Payments not posted yet already cover this invoice."
+                  : `Up to ${formatCurrency(payable ?? selectedInvoice.balance)} can be recorded on this invoice.`
                 : "The amount can't be more than what is still owed on the invoice."
             }
           />

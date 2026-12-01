@@ -118,6 +118,21 @@ export function usePayableInvoices(customerId: string) {
   });
 }
 
+/**
+ * Payments recorded on an invoice but not posted yet. The server counts them
+ * against what can still be paid, so the form must too.
+ */
+export function usePendingInvoiceAmount(rentalInvoiceId: string) {
+  return useQuery({
+    queryKey: queryKeys.payments.list({ rentalInvoiceId, status: "PENDING", all: true }),
+    queryFn: () => fetchAllPages(getPayments, { rentalInvoiceId, status: "PENDING" }),
+    enabled: Boolean(rentalInvoiceId),
+    select: (data) =>
+      Math.round(data.items.reduce((sum, payment) => sum + payment.amount, 0) * 100) / 100,
+    staleTime: 0,
+  });
+}
+
 export function usePayments(params: ListPaymentsParams) {
   return useQuery({
     queryKey: queryKeys.payments.list(params),

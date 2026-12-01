@@ -205,11 +205,11 @@ export class InMemoryPaymentRepository implements IPaymentRepository {
   async create(data: CreatePaymentData): Promise<Payment> {
     const normalized = Payment.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as PaymentId;
+    const id = data.id ?? (crypto.randomUUID() as PaymentId);
 
     const payment = Payment.reconstitute({
-      id,
       ...normalized,
+      id,
       createdAt: now,
       updatedAt: now,
     });

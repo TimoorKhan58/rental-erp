@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
+import { getSavedId } from "@/lib/api/saved-id";
+import { newUuid } from "@/lib/utils/new-uuid";
 import { useCreatePayment } from "../hooks";
 import { PaymentForm } from "../forms";
 import { toCreatePaymentPayload } from "../mappers";
@@ -24,9 +26,32 @@ export function PaymentCreatePage() {
     };
   }, [searchParams]);
 
+  // One id for every try of this save, so the server recognises a repeat.
+  const paymentId = useRef<string | null>(null);
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
+
   const handleSubmit = async (values: CreatePaymentFormValues) => {
-    const payment = await createMutation.mutateAsync(toCreatePaymentPayload(values));
-    router.push(ROUTES.paymentDetail(payment.id));
+    if (saving.current) return;
+    saving.current = true;
+    paymentId.current ??= newUuid();
+
+    try {
+      const payment = await createMutation.mutateAsync({
+        ...toCreatePaymentPayload(values),
+        id: paymentId.current,
+      });
+      router.push(ROUTES.paymentDetail(payment.id));
+    } catch (error) {
+      // Saved by an earlier try, and changed since: its message is already
+      // shown, so open that payment.
+      const savedId = getSavedId(error);
+      if (savedId === null) {
+        saving.current = false;
+        throw error;
+      }
+      router.push(ROUTES.paymentDetail(savedId));
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -18,6 +18,8 @@ import {
 import { AppModal } from "@/components/design-system/modal";
 import { AppForm } from "@/components/forms";
 import { LoadingState } from "@/components/feedback";
+import { getSavedId } from "@/lib/api/saved-id";
+import { newUuid } from "@/lib/utils/new-uuid";
 import { usePaymentPermissions } from "@/features/payment/hooks";
 import { METHOD_LABELS } from "@/features/payment/mappers";
 import { PAYMENT_METHODS } from "@/features/payment/types";
@@ -154,14 +156,35 @@ function TakeAdvanceDialog({
     },
   });
 
+  // One id for every try of this save, so the server recognises a repeat. Kept
+  // when the window is closed after a failed save; a saved advance ends it.
+  const advanceId = useRef<string | null>(null);
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
+
   const submit = async (values: AdvanceFormValues) => {
-    await createAdvance.mutateAsync({
-      amount: values.amount,
-      advanceDate: values.advanceDate,
-      paymentMethod: values.paymentMethod,
-      referenceNumber: values.referenceNumber?.trim() || null,
-      notes: values.notes?.trim() || null,
-    });
+    if (saving.current) return;
+    saving.current = true;
+    advanceId.current ??= newUuid();
+
+    try {
+      await createAdvance.mutateAsync({
+        id: advanceId.current,
+        amount: values.amount,
+        advanceDate: values.advanceDate,
+        paymentMethod: values.paymentMethod,
+        referenceNumber: values.referenceNumber?.trim() || null,
+        notes: values.notes?.trim() || null,
+      });
+    } catch (error) {
+      // Saved by an earlier try, and changed since: its message is already
+      // shown and the list behind shows that advance.
+      if (getSavedId(error) === null) throw error;
+    } finally {
+      saving.current = false;
+    }
+
+    advanceId.current = null;
     form.reset();
     onOpenChange(false);
   };

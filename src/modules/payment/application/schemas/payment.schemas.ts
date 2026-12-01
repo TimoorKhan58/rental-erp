@@ -18,6 +18,11 @@ export const PaymentIdParamSchema = z.object({
 });
 
 export const CreatePaymentSchema = z.object({
+  /**
+   * The new payment's id, chosen by the form. Sending the same id again (a
+   * double click, or a retry after a lost reply) returns the saved payment.
+   */
+  id: UUIDSchema.optional(),
   paymentNumber: TrimmedStringSchema.max(50).optional(),
   rentalInvoiceId: UUIDSchema,
   customerId: UUIDSchema,

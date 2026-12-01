@@ -12,10 +12,13 @@ import {
   UnprocessableError,
 } from "@/shared/infrastructure/errors";
 
+import type { CreatePaymentData } from "@/modules/payment/domain/payment.types";
+
 import type { PaymentDto } from "../dtos/payment.dto";
 import {
   toCreatePaymentData,
   toPaymentDto,
+  toPaymentId,
   toRentalInvoiceId,
   toUserId,
 } from "../mappers/payment.mapper";
@@ -31,6 +34,19 @@ import {
 } from "./payment-service.constants";
 import type { IPaymentTransactionRunner } from "./payment-transaction.runner";
 
+/** Everything the form can set, in one comparable form. */
+function paymentContent(payment: Omit<CreatePaymentData, "id" | "paymentNumber" | "createdById">) {
+  return JSON.stringify([
+    payment.rentalInvoiceId,
+    payment.customerId,
+    payment.paymentDate.toISOString().slice(0, 10),
+    payment.paymentMethod,
+    payment.amount.toFixed(2),
+    payment.referenceNumber ?? "",
+    payment.notes ?? "",
+  ]);
+}
+
 export class CreatePaymentService {
   constructor(
     private readonly transactionRunner: IPaymentTransactionRunner,
@@ -39,6 +55,58 @@ export class CreatePaymentService {
 
   async execute(input: CreatePaymentInput): Promise<PaymentDto> {
     const data = parseRequest(CreatePaymentSchema, input);
+
+    const saved = await this.findEarlierSave(data);
+    if (saved !== null) {
+      return saved;
+    }
+
+    try {
+      return await this.create(data);
+    } catch (error) {
+      // The same save may have finished while this one was running: the id is
+      // the primary key, so only one of them can be stored.
+      const savedMeanwhile = await this.findEarlierSave(data);
+      if (savedMeanwhile !== null) {
+        return savedMeanwhile;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * The payment an earlier try of this save already stored, or null. If it was
+   * voided since, or differs from what is sent now, it is refused rather than
+   * answered as if the new details were saved.
+   */
+  private async findEarlierSave(data: CreatePaymentInput): Promise<PaymentDto | null> {
+    const { id } = data;
+    if (id === undefined) {
+      return null;
+    }
+
+    return this.transactionRunner.run(async ({ paymentRepository, userId }) => {
+      const payment = await paymentRepository.findById(toPaymentId(id));
+      // Only the person who saved it is retrying; anyone else gets a plain conflict.
+      if (payment === null || userId === undefined || payment.createdById !== userId) {
+        return null;
+      }
+
+      const sent = Payment.create(
+        toCreatePaymentData({ ...data, paymentNumber: payment.paymentNumber }, toUserId(userId)),
+      );
+      if (payment.status === "VOID" || paymentContent(payment) !== paymentContent(sent)) {
+        throw new ConflictError({
+          message: `This payment was already saved as ${payment.paymentNumber}. Your latest changes are not in it.`,
+          details: { savedId: payment.id, paymentNumber: payment.paymentNumber },
+        });
+      }
+
+      return toPaymentDto(payment);
+    });
+  }
+
+  private async create(data: CreatePaymentInput): Promise<PaymentDto> {
     const paymentNumber = await resolveDocumentCode(
       this.numberSequences,
       "PAYMENT",
