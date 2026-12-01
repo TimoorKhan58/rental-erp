@@ -1,10 +1,23 @@
 "use client";
 
-import { BrandLogo } from "@/components/shared/brand-logo";
+import { BrandLogo, type BrandLogoTone } from "@/components/shared/brand-logo";
+import { LOGO_COLORS } from "@/components/shared/brand-logo-paths";
 import { assetUrl } from "@/lib/branding/branding.constants";
+import { contrastRatio, isHexColor } from "@/lib/branding/colors";
 import { cn } from "@/lib/utils";
 
 import { useBranding } from "../use-branding";
+
+/** The logo's colours stay readable on any sidebar this far from its navy. */
+const MIN_NAVY_CONTRAST = 10;
+
+/** A business's own sidebar colour stays the same in light and dark mode. */
+export function sidebarLogoTone(sidebarColor: string | null): BrandLogoTone {
+  if (!isHexColor(sidebarColor)) {
+    return "auto";
+  }
+  return contrastRatio(sidebarColor, LOGO_COLORS.navy) >= MIN_NAVY_CONTRAST ? "onLight" : "mono";
+}
 
 /**
  * The logo at the top of the sidebar: the business's own logo when it set
@@ -15,11 +28,14 @@ export function SidebarBrand({ collapsed = false }: { collapsed?: boolean }) {
   const light = assetUrl(branding.assets.logoLight);
   const dark = assetUrl(branding.assets.logoDark);
   const icon = assetUrl(branding.assets.icon);
-  const customSidebar = branding.look.sidebarColor !== null;
-  const textClass = customSidebar ? "[&_p]:!text-sidebar-foreground" : undefined;
 
   if (!light && !icon) {
-    return <BrandLogo size={collapsed ? "icon" : "sm"} showTagline={!collapsed} className={textClass} />;
+    return (
+      <BrandLogo
+        size={collapsed ? "icon" : "md"}
+        tone={sidebarLogoTone(branding.look.sidebarColor)}
+      />
+    );
   }
 
   if (collapsed) {
