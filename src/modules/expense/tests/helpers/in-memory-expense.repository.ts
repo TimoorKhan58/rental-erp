@@ -108,10 +108,10 @@ export class InMemoryExpenseRepository implements IExpenseRepository {
   async create(data: CreateExpenseData): Promise<Expense> {
     const normalized = Expense.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as ExpenseId;
+    const id = data.id ?? (crypto.randomUUID() as ExpenseId);
     const expense = Expense.reconstitute({
-      id,
       ...normalized,
+      id,
       createdAt: now,
       updatedAt: now,
     });

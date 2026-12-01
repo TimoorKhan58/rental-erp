@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PERMISSIONS } from "@/shared/application/authorization/permissions";
 import { queryKeys } from "@/lib/query";
 import { useAppMutation } from "@/lib/query";
+import { fetchAllPages } from "@/lib/api/fetch-all-pages";
 import { getCurrentUserPermissions } from "@/features/customer/services";
 import type {
   CreateSupplierPaymentPayload,
@@ -57,6 +58,25 @@ export function usePurchaseOrderSupplierPayments(
   });
 }
 
+/**
+ * Payments recorded on a purchase but not posted yet. The server counts them
+ * against what can still be paid, so the form must too.
+ */
+export function usePendingSupplierAmount(purchaseOrderId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.supplierPayments.list({ purchaseOrderId, status: "PENDING", all: true }),
+    queryFn: () =>
+      fetchAllPages(
+        (params: Omit<ListSupplierPaymentsParams, "purchaseOrderId">) =>
+          getPurchaseOrderSupplierPayments(purchaseOrderId, params),
+        { status: "PENDING" },
+      ),
+    enabled: enabled && Boolean(purchaseOrderId),
+    select: (data) =>
+      Math.round(data.items.reduce((sum, payment) => sum + payment.amount, 0) * 100) / 100,
+  });
+}
+
 export function useSupplierPayments(params: ListSupplierPaymentsParams = {}) {
   return useQuery({
     queryKey: queryKeys.supplierPayments.list(params),
@@ -73,6 +93,9 @@ export function useCreatePurchaseOrderSupplierPayment(purchaseOrderId: string) {
     ) => createPurchaseOrderSupplierPayment(purchaseOrderId, payload),
     showSuccessToast: true,
     successMessage: "Supplier payment recorded.",
+    // It may be saved even so (the reply can get lost): show what is there.
+    onError: () =>
+      void queryClient.invalidateQueries({ queryKey: queryKeys.supplierPayments.lists() }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({

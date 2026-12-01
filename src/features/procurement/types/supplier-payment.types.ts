@@ -38,6 +38,8 @@ export type ListSupplierPaymentsParams = {
 };
 
 export type CreateSupplierPaymentPayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   paymentNumber?: string;
   purchaseOrderId: string;
   supplierId: string;

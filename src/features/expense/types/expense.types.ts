@@ -96,6 +96,8 @@ export type ExpenseSummaryResponse = {
 };
 
 export type CreateExpensePayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   expenseNumber: string;
   expenseDate: string;
   categoryId: string;

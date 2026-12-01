@@ -62,6 +62,7 @@ export function toSupplierPaymentCreateInput(
   const normalized = SupplierPayment.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     paymentNumber: normalized.paymentNumber,
     purchaseOrder: { connect: { id: normalized.purchaseOrderId } },
     supplier: { connect: { id: normalized.supplierId } },

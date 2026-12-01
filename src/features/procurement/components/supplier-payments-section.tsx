@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AppButton } from "@/components/design-system/button";
 import { AppModal } from "@/components/design-system/modal";
 import { ConfirmModal } from "@/components/design-system/modal";
@@ -17,12 +17,15 @@ import type { SupplierPaymentResponse } from "../types/supplier-payment.types";
 import {
   isPurchaseOrderPayable,
   useCreatePurchaseOrderSupplierPayment,
+  usePendingSupplierAmount,
   usePostSupplierPayment,
   usePurchaseOrderSupplierPayments,
   useSupplierPaymentPermissions,
   useVoidSupplierPayment,
 } from "../hooks/use-supplier-payment";
 import { localDateInputValue } from "@/lib/utils/local-date";
+import { getSavedId } from "@/lib/api/saved-id";
+import { newUuid } from "@/lib/utils/new-uuid";
 
 type SupplierPaymentsSectionProps = {
   procurement: ProcurementResponse;
@@ -54,6 +57,15 @@ export function SupplierPaymentsSection({
   const balance = procurement.balance ?? orderTotal - paidAmount;
   const payable = isPurchaseOrderPayable(procurement.status);
   const payments = data?.items ?? [];
+  const pendingQuery = usePendingSupplierAmount(procurement.id, canRead);
+  const pending = pendingQuery.data ?? 0;
+  const recordable = Math.max(0, Math.round((balance - pending) * 100) / 100);
+
+  // One id for every try of this save, so the server recognises a repeat. Kept
+  // when the window is closed after a failed save; a saved payment ends it.
+  const paymentId = useRef<string | null>(null);
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
 
   if (!canRead) {
     return null;
@@ -64,7 +76,11 @@ export function SupplierPaymentsSection({
       title="Supplier payments"
       actions={
         payable && canCreate && balance > 0 ? (
-          <AppButton size="sm" onClick={() => setRecordOpen(true)}>
+          <AppButton
+            size="sm"
+            onClick={() => setRecordOpen(true)}
+            disabled={pendingQuery.isLoading}
+          >
             Record payment
           </AppButton>
         ) : null
@@ -168,14 +184,29 @@ export function SupplierPaymentsSection({
       )}
 
       <RecordSupplierPaymentDialog
-        key={recordOpen ? `open-${balance}` : "closed"}
+        // Starts fresh each time it opens, and keeps what was typed while open.
+        key={recordOpen ? "open" : "closed"}
         open={recordOpen}
         onOpenChange={setRecordOpen}
         supplierId={procurement.supplierId}
         balance={balance}
+        pending={pending}
+        recordable={recordable}
         isSubmitting={createMutation.isPending}
         onSubmit={async (values) => {
-          await createMutation.mutateAsync(values);
+          if (saving.current) return;
+          saving.current = true;
+          paymentId.current ??= newUuid();
+          try {
+            await createMutation.mutateAsync({ ...values, id: paymentId.current });
+          } catch (error) {
+            // The message is already shown. If an earlier try saved it, close:
+            // the list behind shows that payment. Otherwise stay for a retry.
+            if (getSavedId(error) === null) return;
+          } finally {
+            saving.current = false;
+          }
+          paymentId.current = null;
           setRecordOpen(false);
         }}
       />
@@ -234,6 +265,10 @@ type RecordSupplierPaymentDialogProps = {
   onOpenChange: (open: boolean) => void;
   supplierId: string;
   balance: number;
+  /** Recorded but not posted yet. */
+  pending: number;
+  /** What can still be recorded: balance less pending. */
+  recordable: number;
   isSubmitting: boolean;
   onSubmit: (values: {
     supplierId: string;
@@ -250,6 +285,8 @@ function RecordSupplierPaymentDialog({
   onOpenChange,
   supplierId,
   balance,
+  pending,
+  recordable,
   isSubmitting,
   onSubmit,
 }: RecordSupplierPaymentDialogProps) {
@@ -258,7 +295,7 @@ function RecordSupplierPaymentDialog({
   );
   const [paymentMethod, setPaymentMethod] =
     useState<(typeof PAYMENT_METHODS)[number]>("BANK_TRANSFER");
-  const [amount, setAmount] = useState(String(balance));
+  const [amount, setAmount] = useState(String(recordable));
   const [referenceNumber, setReferenceNumber] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -343,6 +380,9 @@ function RecordSupplierPaymentDialog({
           />
           <span className="text-xs text-muted-foreground">
             Remaining balance: {formatCurrency(balance)}
+            {pending > 0
+              ? ` · ${formatCurrency(pending)} recorded, not posted yet, so up to ${formatCurrency(recordable)} can be recorded`
+              : ""}
           </span>
         </label>
 
