@@ -13,6 +13,7 @@ import type { UserId } from "@/shared/domain/ids";
 import type { SharedDeps } from "@/shared/infrastructure/di/shared-deps";
 import { runWithRepositoryUnitOfWork } from "@/shared/infrastructure/database";
 import {
+  ConflictError,
   NotFoundError,
   UnauthorizedError,
   UnprocessableError,
@@ -105,6 +106,64 @@ export class AdvanceService {
 
   async create(input: CreateAdvanceInput): Promise<AdvanceDto> {
     const data = parseRequest(CreateAdvanceSchema, input);
+
+    const saved = await this.findEarlierSave(data);
+    if (saved !== null) {
+      return saved;
+    }
+
+    try {
+      return await this.createNew(data);
+    } catch (error) {
+      // The same save may have finished while this one was running: the id is
+      // the primary key, so only one of them can be stored.
+      const savedMeanwhile = await this.findEarlierSave(data);
+      if (savedMeanwhile !== null) {
+        return savedMeanwhile;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * The advance an earlier try of this save already stored, or null. If it was
+   * cancelled since, or differs from what is sent now, it is refused rather
+   * than answered as if the new details were saved.
+   */
+  private async findEarlierSave(data: CreateAdvanceInput): Promise<AdvanceDto | null> {
+    const { id } = data;
+    if (id === undefined) {
+      return null;
+    }
+    const userId = this.requireUser();
+
+    return runWithRepositoryUnitOfWork(this.deps, async ({ tx }) => {
+      const row = await tx.advance.findUnique({ where: { id }, include: ADVANCE_INCLUDE });
+      // Only the person who saved it is retrying; anyone else gets a plain conflict.
+      if (row === null || row.createdById !== userId) {
+        return null;
+      }
+
+      const unchanged =
+        row.status === "ACTIVE" &&
+        row.rentalOrderId === data.rentalOrderId &&
+        row.paymentMethod === data.paymentMethod &&
+        Number(row.amount).toFixed(2) === data.amount.toFixed(2) &&
+        row.advanceDate.toISOString().slice(0, 10) === data.advanceDate.toISOString().slice(0, 10) &&
+        (row.referenceNumber ?? "") === (data.referenceNumber ?? "") &&
+        (row.notes ?? "") === (data.notes ?? "");
+      if (!unchanged) {
+        throw new ConflictError({
+          message: `This advance was already saved as ${row.advanceNumber}. Your latest changes are not in it.`,
+          details: { savedId: row.id, advanceNumber: row.advanceNumber },
+        });
+      }
+
+      return toDto(row);
+    });
+  }
+
+  private async createNew(data: CreateAdvanceInput): Promise<AdvanceDto> {
     const userId = this.requireUser();
 
     return runWithRepositoryUnitOfWork(this.deps, async (context) => {
@@ -125,6 +184,7 @@ export class AdvanceService {
       const advanceNumber = await this.nextAdvanceNumber(tx);
       const created = await tx.advance.create({
         data: {
+          ...(data.id !== undefined ? { id: data.id } : {}),
           advanceNumber,
           rentalOrderId: order.id,
           customerId: order.customerId,

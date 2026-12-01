@@ -22,6 +22,8 @@ export type OrderAdvancesResponse = {
 };
 
 export type CreateAdvancePayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   advanceDate: string;
   paymentMethod: string;
   amount: number;

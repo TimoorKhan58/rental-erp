@@ -8,6 +8,8 @@ import {
 } from "@/shared/application/validation";
 
 export const CreateAdvanceSchema = z.object({
+  /** Chosen by the form: sending it again returns the saved advance. */
+  id: UUIDSchema.optional(),
   rentalOrderId: UUIDSchema,
   advanceDate: DateSchema,
   paymentMethod: z.enum(PAYMENT_METHODS),

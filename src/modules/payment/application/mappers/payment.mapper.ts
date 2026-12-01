@@ -45,6 +45,7 @@ export function toCreatePaymentData(
   createdById: UserId,
 ): CreatePaymentData {
   return {
+    ...(input.id !== undefined ? { id: toPaymentId(input.id) } : {}),
     paymentNumber: input.paymentNumber,
     rentalInvoiceId: input.rentalInvoiceId as RentalInvoiceId,
     customerId: input.customerId as CustomerId,

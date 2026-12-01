@@ -63,6 +63,7 @@ export function toPaymentCreateInput(
   const normalized = Payment.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     paymentNumber: normalized.paymentNumber,
     rentalInvoice: { connect: { id: normalized.rentalInvoiceId } },
     customer: { connect: { id: normalized.customerId } },
