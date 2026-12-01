@@ -122,7 +122,7 @@ export class InMemoryPurchaseOrderRepository implements IPurchaseOrderRepository
   async create(data: CreatePurchaseOrderData): Promise<PurchaseOrder> {
     const normalized = PurchaseOrder.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as PurchaseOrderId;
+    const id = data.id ?? (crypto.randomUUID() as PurchaseOrderId);
 
     const order = PurchaseOrder.reconstitute({
       id,
@@ -310,6 +310,8 @@ export class InMemoryPurchaseOrderRepository implements IPurchaseOrderRepository
 
     await acquireSupplierPaymentCommitmentLock(id);
   }
+
+  async lockForChange(): Promise<void> {}
 
   count(): number {
     return this.store.size;

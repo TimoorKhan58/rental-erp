@@ -126,7 +126,8 @@ function CreateReturnForm({
   }, [rentalOrder?.items, productLabelById]);
 
   useEffect(() => {
-    if (!rentalOrderId) {
+    // Until the order's deliveries are loaded, none of them would look valid.
+    if (!rentalOrderId || !orderDispatches.isSuccess) {
       return;
     }
 
@@ -136,7 +137,7 @@ function CreateReturnForm({
     if (!stillValid) {
       form.setValue("dispatchId", "");
     }
-  }, [rentalOrderId, dispatchOptionsForOrder, form]);
+  }, [rentalOrderId, orderDispatches.isSuccess, dispatchOptionsForOrder, form]);
 
   useEffect(() => {
     if (!dispatch || !priorReturns) {

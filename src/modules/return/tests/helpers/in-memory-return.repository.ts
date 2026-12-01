@@ -171,7 +171,7 @@ export class InMemoryReturnRepository implements IReturnRepository {
   async create(data: CreateReturnData): Promise<Return> {
     const normalized = Return.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as ReturnInspectionId;
+    const id = data.id ?? (crypto.randomUUID() as ReturnInspectionId);
 
     const returnRecord = Return.reconstitute({
       id,

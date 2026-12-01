@@ -238,7 +238,7 @@ export class InMemoryDispatchRepository implements IDispatchRepository {
   async create(data: CreateDispatchData): Promise<Dispatch> {
     const normalized = Dispatch.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as DispatchId;
+    const id = data.id ?? (crypto.randomUUID() as DispatchId);
 
     const dispatch = Dispatch.reconstitute({
       id,

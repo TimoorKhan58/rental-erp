@@ -48,6 +48,7 @@ export function toCreatePurchaseOrderData(
   input: Omit<CreatePurchaseOrderInput, "poNumber"> & { poNumber: string },
 ): CreatePurchaseOrderData {
   return {
+    ...(input.id !== undefined ? { id: toPurchaseOrderId(input.id) } : {}),
     poNumber: input.poNumber,
     supplierId: input.supplierId as SupplierId,
     warehouseId: input.warehouseId as WarehouseId,

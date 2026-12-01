@@ -67,6 +67,8 @@ export type ProcurementLineItemPayload = {
 };
 
 export type CreateProcurementPayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   poNumber?: string;
   supplierId: string;
   warehouseId: string;
@@ -86,6 +88,8 @@ export type UpdateProcurementPayload = {
 };
 
 export type ReceiveProcurementPayload = {
+  /** Same id on every try of one receive, so the goods are added only once. */
+  receiptId?: string;
   items: Array<{
     productId: string;
     quantity: number;

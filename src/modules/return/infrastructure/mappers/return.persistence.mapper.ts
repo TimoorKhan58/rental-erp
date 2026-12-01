@@ -102,6 +102,7 @@ export function toReturnCreateInput(
   const normalized = Return.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     returnNumber: normalized.returnNumber,
     rentalOrder: { connect: { id: normalized.rentalOrderId } },
     dispatch: { connect: { id: normalized.dispatchId } },

@@ -96,6 +96,8 @@ export type DispatchLineItemPayload = {
 };
 
 export type CreateDispatchPayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   dispatchNumber?: string;
   rentalOrderId: string;
   dispatchDate: string;

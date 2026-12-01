@@ -43,8 +43,10 @@ export function toCreateStockMovementData(
     newQuantity: number;
   },
   createdById: UserId,
+  id?: StockMovementId,
 ): CreateStockMovementData {
   return {
+    ...(id !== undefined ? { id } : {}),
     inventoryId: inventory.id,
     productId: inventory.productId,
     warehouseId: inventory.warehouseId,

@@ -1,6 +1,7 @@
 import { Inventory } from "@/modules/inventory/domain/inventory.entity";
 import { InventoryInvariantError } from "@/modules/inventory/domain/inventory.errors";
 import { StockMovementInsufficientQuantityError } from "@/modules/stock-movement/domain/stock-movement.errors";
+import type { StockMovementId } from "@/shared/domain/ids";
 import type { StockMovement } from "@/modules/stock-movement/domain/stock-movement.entity";
 import {
   NotFoundError,
@@ -34,9 +35,12 @@ function toInsufficientUnprocessable(
   });
 }
 
+/** `id` is only for callers inside the app; the public form cannot set it. */
+type StockMovementInScopeInput = CreateStockMovementInput & { id?: StockMovementId };
+
 export async function executeCreateStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
 ): Promise<StockMovement> {
   const { inventoryRepository, userId } = scope;
 
@@ -98,7 +102,7 @@ export async function executeCreateStockMovementInScope(
 
 async function executeReserveStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
 ): Promise<StockMovement> {
   const { inventoryRepository } = scope;
@@ -148,7 +152,7 @@ async function executeReserveStockMovementInScope(
 
 async function executeReleaseStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
 ): Promise<StockMovement> {
   const { inventoryRepository } = scope;
@@ -198,7 +202,7 @@ async function executeReleaseStockMovementInScope(
 
 async function executeOutStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
 ): Promise<StockMovement> {
   const { inventoryRepository } = scope;
@@ -248,7 +252,7 @@ async function executeOutStockMovementInScope(
 
 async function executeInStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
 ): Promise<StockMovement> {
   const { inventoryRepository } = scope;
@@ -277,7 +281,7 @@ async function executeInStockMovementInScope(
 
 async function executeAdjustmentStockMovementInScope(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
 ): Promise<StockMovement> {
   const { inventoryRepository } = scope;
@@ -322,7 +326,7 @@ async function executeAdjustmentStockMovementInScope(
 
 async function createStockMovementAndAudit(
   scope: StockMovementWriteScope,
-  input: CreateStockMovementInput,
+  input: StockMovementInScopeInput,
   inventory: Inventory,
   quantities: { previousQuantity: number; newQuantity: number },
 ): Promise<StockMovement> {
@@ -344,6 +348,7 @@ async function createStockMovementAndAudit(
       },
       quantities,
       toUserId(userId),
+      input.id,
     ),
   );
 

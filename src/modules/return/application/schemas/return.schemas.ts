@@ -21,6 +21,11 @@ export const ReturnIdParamSchema = z.object({
 });
 
 export const CreateReturnSchema = z.object({
+  /**
+   * The new return's id, chosen by the form. Sending the same id again (a double
+   * click, or a retry after a lost reply) returns the saved return.
+   */
+  id: UUIDSchema.optional(),
   returnNumber: TrimmedStringSchema.max(50).optional(),
   rentalOrderId: UUIDSchema,
   dispatchId: UUIDSchema,

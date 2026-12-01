@@ -37,6 +37,7 @@ export function toCreateDispatchData(
   createdById: UserId,
 ): CreateDispatchData {
   return {
+    ...(input.id !== undefined ? { id: toDispatchId(input.id) } : {}),
     dispatchNumber: input.dispatchNumber,
     rentalOrderId: toRentalOrderId(input.rentalOrderId),
     dispatchDate: input.dispatchDate,

@@ -430,3 +430,41 @@ describe("Phase 45 N-44-01: return capacity concurrency", () => {
     expect(auditLogger.entries).toHaveLength(0);
   });
 });
+
+describe("CreateReturnService: repeating a save with the same id", () => {
+  const NEW_ID = "5b0f3a52-6a3d-4c1e-9a77-0d6c2f1b8e11";
+  const input: CreateReturnInput = { ...createReturnInput(2, "RET-REPEAT"), id: NEW_ID };
+
+  function setup() {
+    const returnRepository = new InMemoryReturnRepository();
+    const dispatchRepository = new InMemoryDispatchRepository();
+    dispatchRepository.seed([buildDispatchWithQuantity(10)]);
+    const rentalOrderRepository = new InMemoryRentalOrderRepository();
+    rentalOrderRepository.seed([buildReservedRentalOrderEntity()]);
+    return {
+      returnRepository,
+      service: buildCreateReturnService({
+        returnRepository,
+        dispatchRepository,
+        rentalOrderRepository,
+      }),
+    };
+  }
+
+  it("returns the saved return instead of making a second one", async () => {
+    const { returnRepository, service } = setup();
+    const first = await service.execute(input);
+    expect(first.id).toBe(NEW_ID);
+    expect(await service.execute(input)).toEqual(first);
+    expect(await sumReturnedForDispatch(returnRepository, DISPATCH_ID)).toBe(2);
+  });
+
+  it("refuses, naming the saved return, when the quantity changed since", async () => {
+    const { returnRepository, service } = setup();
+    await service.execute(input);
+    await expect(
+      service.execute({ ...input, items: [{ ...input.items[0]!, quantity: 3 }] }),
+    ).rejects.toMatchObject({ details: { savedId: NEW_ID } });
+    expect(await sumReturnedForDispatch(returnRepository, DISPATCH_ID)).toBe(2);
+  });
+});

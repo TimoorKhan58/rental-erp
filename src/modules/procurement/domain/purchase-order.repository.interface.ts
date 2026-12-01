@@ -46,4 +46,10 @@ export interface IPurchaseOrderRepository {
    * same UoW.
    */
   lockForSupplierPaymentCommitment(id: PurchaseOrderId): Promise<void>;
+  /**
+   * Holds the purchase order until the transaction ends, so receiving,
+   * approving, cancelling and editing it happen one after another. Call it
+   * before reading the order. Does nothing when the order does not exist.
+   */
+  lockForChange(id: PurchaseOrderId): Promise<void>;
 }

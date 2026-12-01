@@ -75,6 +75,7 @@ export function toPurchaseOrderCreateInput(
   const normalized = PurchaseOrder.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     poNumber: normalized.poNumber,
     supplier: { connect: { id: normalized.supplierId } },
     warehouse: { connect: { id: normalized.warehouseId } },

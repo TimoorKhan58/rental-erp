@@ -49,6 +49,8 @@ export interface CreateDispatchItemData {
 }
 
 export interface CreateDispatchData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  id?: DispatchId;
   dispatchNumber: string;
   rentalOrderId: RentalOrderId;
   dispatchDate: Date;

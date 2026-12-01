@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
+import { useSaveOnce } from "@/hooks/use-save-once";
 import { useCreateDispatch } from "../hooks";
 import { DispatchForm } from "../forms";
 import { toCreateDispatchPayload } from "../mappers";
@@ -12,11 +13,11 @@ export function DispatchCreatePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const createMutation = useCreateDispatch();
+  const saveOnce = useSaveOnce((id) => router.push(ROUTES.dispatchDetail(id)));
   const rentalOrderId = searchParams.get("rentalOrderId") ?? undefined;
 
   const handleSubmit = async (values: CreateDispatchFormValues) => {
-    const dispatch = await createMutation.mutateAsync(toCreateDispatchPayload(values));
-    router.push(ROUTES.dispatchDetail(dispatch.id));
+    await saveOnce((id) => createMutation.mutateAsync({ ...toCreateDispatchPayload(values), id }));
   };
 
   return (

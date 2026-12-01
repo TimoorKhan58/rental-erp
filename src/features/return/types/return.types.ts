@@ -100,6 +100,8 @@ export type ReturnLineItemPayload = {
 };
 
 export type CreateReturnPayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   returnNumber?: string;
   rentalOrderId: string;
   dispatchId: string;
