@@ -22,6 +22,8 @@ export interface CreatePurchaseOrderItemData {
 }
 
 export interface CreatePurchaseOrderData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  id?: PurchaseOrderId;
   poNumber: string;
   supplierId: SupplierId;
   warehouseId: WarehouseId;

@@ -1429,3 +1429,54 @@ describe("CreateDispatchService domain validation", () => {
     expect(result.status).toBe("DRAFT");
   });
 });
+
+describe("CreateDispatchService: repeating a save with the same id", () => {
+  const NEW_ID = "5b0f3a52-6a3d-4c1e-9a77-0d6c2f1b8e11";
+  const input: CreateDispatchInput = { ...VALID_CREATE_SERVICE_INPUT, id: NEW_ID };
+
+  function setup() {
+    const dispatchRepository = new InMemoryDispatchRepository();
+    const rentalOrderRepository = new InMemoryRentalOrderRepository();
+    rentalOrderRepository.seed([buildReservedRentalOrderEntity()]);
+    const as = (userId: string) =>
+      new CreateDispatchService(
+        createWriteScope(
+          dispatchRepository,
+          rentalOrderRepository,
+          new InMemoryInventoryRepository(),
+          new InMemoryStockMovementRepository(),
+          new MockAuditLogger(),
+          userId,
+        ),
+        createMockNumberSequenceRepository(),
+      );
+    return { dispatchRepository, as };
+  }
+
+  it("returns the saved delivery instead of making a second one", async () => {
+    const { dispatchRepository, as } = setup();
+    const first = await as(USER_ID).execute(input);
+    expect(first.id).toBe(NEW_ID);
+    expect(await as(USER_ID).execute(input)).toEqual(first);
+    expect(dispatchRepository.count()).toBe(1);
+  });
+
+  it("refuses, naming the saved delivery, when it changed since", async () => {
+    const { dispatchRepository, as } = setup();
+    await as(USER_ID).execute(input);
+    await expect(
+      as(USER_ID).execute({ ...input, items: [{ ...input.items[0]!, quantity: 2 }] }),
+    ).rejects.toMatchObject({ details: { savedId: NEW_ID } });
+    expect(dispatchRepository.count()).toBe(1);
+  });
+
+  it("does not hand the saved delivery to somebody else", async () => {
+    const { as } = setup();
+    await as(USER_ID).execute(input);
+    const error = await as("99999999-1111-4111-8111-111111111111")
+      .execute(input)
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toMatchObject({ details: { savedId: NEW_ID } });
+  });
+});

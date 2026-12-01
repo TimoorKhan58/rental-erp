@@ -25,6 +25,11 @@ export const DispatchIdParamSchema = z.object({
 });
 
 export const CreateDispatchSchema = z.object({
+  /**
+   * The new delivery's id, chosen by the form. Sending the same id again (a double
+   * click, or a retry after a lost reply) returns the saved delivery.
+   */
+  id: UUIDSchema.optional(),
   dispatchNumber: TrimmedStringSchema.max(50).optional(),
   rentalOrderId: UUIDSchema,
   dispatchDate: DateSchema,

@@ -44,6 +44,7 @@ export function toCreateReturnData(
   createdById: UserId,
 ): CreateReturnData {
   return {
+    ...(input.id !== undefined ? { id: toReturnId(input.id) } : {}),
     returnNumber: input.returnNumber,
     rentalOrderId: toRentalOrderId(input.rentalOrderId),
     dispatchId: toDispatchId(input.dispatchId),

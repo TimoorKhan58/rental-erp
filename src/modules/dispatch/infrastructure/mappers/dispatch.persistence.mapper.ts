@@ -97,6 +97,7 @@ export function toDispatchCreateInput(
   const normalized = Dispatch.create(data);
 
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     dispatchNumber: normalized.dispatchNumber,
     rentalOrder: { connect: { id: normalized.rentalOrderId } },
     dispatchDate: normalized.dispatchDate,

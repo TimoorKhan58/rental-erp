@@ -23,6 +23,11 @@ export const PurchaseOrderIdParamSchema = z.object({
 });
 
 export const CreatePurchaseOrderSchema = z.object({
+  /**
+   * The new purchase's id, chosen by the form. Sending the same id again (a double
+   * click, or a retry after a lost reply) returns the saved purchase.
+   */
+  id: UUIDSchema.optional(),
   poNumber: TrimmedStringSchema.max(50).optional(),
   supplierId: UUIDSchema,
   warehouseId: UUIDSchema,
@@ -53,6 +58,11 @@ export const UpdatePurchaseOrderSchema = z
   );
 
 export const ReceivePurchaseOrderSchema = z.object({
+  /**
+   * One id per delivery received, chosen by the form. Sending the same id
+   * again adds nothing a second time.
+   */
+  receiptId: UUIDSchema.optional(),
   items: z
     .array(
       z.object({

@@ -34,6 +34,7 @@ export function toStockMovementCreateInput(
   data: CreateStockMovementData,
 ): Prisma.InventoryTransactionCreateInput {
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     inventory: {
       connect: { id: data.inventoryId },
     },

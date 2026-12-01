@@ -1,12 +1,15 @@
 "use client";
 
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AppModal } from "@/components/design-system/modal";
 import { AppForm } from "@/components/forms";
 import { NumberField } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
+import { getSavedId } from "@/lib/api/saved-id";
 import { formatCurrency } from "@/lib/utils";
+import { newUuid } from "@/lib/utils/new-uuid";
 import { getRemainingQuantity } from "../mappers";
 import { receiveProcurementFormSchema, type ReceiveProcurementFormValues } from "../schemas";
 import { useProcurementFilterOptions, useReceiveProcurement } from "../hooks";
@@ -25,6 +28,11 @@ export function ReceiveProcurementDialog({
 }: ReceiveProcurementDialogProps) {
   const receiveMutation = useReceiveProcurement();
   const { productLabelById } = useProcurementFilterOptions();
+  // One id for every try of this receive, so the server adds the goods once.
+  // Kept when the window is closed after a failed try; a saved one ends it.
+  const receipt = useRef<{ procurementId: string; id: string } | null>(null);
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
 
   const defaultValues: ReceiveProcurementFormValues | undefined = procurement
     ? {
@@ -59,7 +67,28 @@ export function ReceiveProcurementDialog({
       return;
     }
 
-    await receiveMutation.mutateAsync({ id: procurement.id, payload: { items } });
+    if (saving.current) {
+      return;
+    }
+    saving.current = true;
+    if (receipt.current?.procurementId !== procurement.id) {
+      receipt.current = { procurementId: procurement.id, id: newUuid() };
+    }
+
+    try {
+      await receiveMutation.mutateAsync({
+        id: procurement.id,
+        payload: { receiptId: receipt.current.id, items },
+      });
+    } catch (error) {
+      // Already received by an earlier try: its message is shown, so close.
+      if (getSavedId(error) === null) {
+        throw error;
+      }
+    } finally {
+      saving.current = false;
+    }
+    receipt.current = null;
     onOpenChange(false);
   };
 

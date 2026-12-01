@@ -308,4 +308,15 @@ export class PrismaPurchaseOrderRepository implements IPurchaseOrderRepository {
       { model: MODEL, operation: "lockForSupplierPaymentCommitment" },
     );
   }
+
+  lockForChange(id: PurchaseOrderId): Promise<void> {
+    return this.runner.run(
+      async (db) => {
+        await db.$queryRaw`
+          SELECT id FROM "purchase_orders" WHERE id = ${id}::uuid FOR UPDATE
+        `;
+      },
+      { model: MODEL, operation: "lockForChange" },
+    );
+  }
 }

@@ -56,6 +56,8 @@ export interface CreateReturnItemData {
 }
 
 export interface CreateReturnData {
+  /** Chosen by the form so a repeated save can be recognised. */
+  id?: ReturnInspectionId;
   returnNumber: string;
   rentalOrderId: RentalOrderId;
   dispatchId: DispatchId;

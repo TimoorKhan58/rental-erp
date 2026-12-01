@@ -113,7 +113,7 @@ export class InMemoryStockMovementRepository implements IStockMovementRepository
   async create(data: CreateStockMovementData): Promise<StockMovement> {
     const normalized = StockMovement.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as StockMovementId;
+    const id = data.id ?? (crypto.randomUUID() as StockMovementId);
 
     const movement = StockMovement.reconstitute({
       id,

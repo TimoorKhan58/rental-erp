@@ -217,6 +217,10 @@ export function useReceiveProcurement() {
     }) => receiveProcurement(id, payload),
     showSuccessToast: true,
     successMessage: "Goods received successfully.",
+    // After a lost reply the goods may be in: show what is really to come.
+    onError: (_error, { id }) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.procurement.detail(id) });
+    },
     onSuccess: async (data) => {
       await Promise.all([
         invalidateProcurementSideEffects(queryClient),

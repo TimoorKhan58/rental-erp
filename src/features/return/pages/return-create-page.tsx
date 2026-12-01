@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
+import { useSaveOnce } from "@/hooks/use-save-once";
 import { useCreateReturn } from "../hooks";
 import { ReturnForm } from "../forms";
 import { toCreateReturnPayload } from "../mappers";
@@ -12,12 +13,12 @@ export function ReturnCreatePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const createMutation = useCreateReturn();
+  const saveOnce = useSaveOnce((id) => router.push(ROUTES.returnDetail(id)));
   const rentalOrderId = searchParams.get("rentalOrderId") ?? undefined;
   const dispatchId = searchParams.get("dispatchId") ?? undefined;
 
   const handleSubmit = async (values: CreateReturnFormValues) => {
-    const returnRecord = await createMutation.mutateAsync(toCreateReturnPayload(values));
-    router.push(ROUTES.returnDetail(returnRecord.id));
+    await saveOnce((id) => createMutation.mutateAsync({ ...toCreateReturnPayload(values), id }));
   };
 
   return (

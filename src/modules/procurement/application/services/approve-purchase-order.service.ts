@@ -32,6 +32,7 @@ export class ApprovePurchaseOrderService {
     const { id } = parseRequest(PurchaseOrderIdParamSchema, params);
 
     return this.transactionRunner.run(async ({ purchaseOrderRepository, auditLogger }) => {
+      await purchaseOrderRepository.lockForChange(toPurchaseOrderId(id));
       const existing = await purchaseOrderRepository.findById(
         toPurchaseOrderId(id),
       );

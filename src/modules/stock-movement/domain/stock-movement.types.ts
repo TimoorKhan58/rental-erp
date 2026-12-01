@@ -9,6 +9,8 @@ import type {
 import type { StockMovementType } from "./stock-movement.constants";
 
 export interface CreateStockMovementData {
+  /** Set when the caller must recognise this movement again later. */
+  id?: StockMovementId;
   inventoryId: InventoryId;
   productId: ProductId;
   warehouseId: WarehouseId;
