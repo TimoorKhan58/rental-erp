@@ -36,6 +36,8 @@ export type ListCustomersParams = {
 };
 
 export type CreateCustomerPayload = {
+  /** Same id on every try of one save, so a repeat cannot be saved twice. */
+  id?: string;
   customerCode?: string;
   name: string;
   phone: string;

@@ -1,3 +1,4 @@
+import { phoneKey } from "@/modules/customer/domain/phone-key";
 import { Customer } from "@/modules/customer/domain/customer.entity";
 import type { CustomerListQuery } from "@/modules/customer/domain/customer-list.query";
 import type { ICustomerRepository } from "@/modules/customer/domain/customer.repository.interface";
@@ -48,7 +49,7 @@ export class InMemoryCustomerRepository implements ICustomerRepository {
 
   findByPhone(phone: string): Promise<Customer | null> {
     for (const stored of this.store.values()) {
-      if (stored.record.phone === phone) {
+      if (phoneKey(stored.record.phone) === phoneKey(phone)) {
         return Promise.resolve(Customer.reconstitute(stored.record));
       }
     }
@@ -121,7 +122,7 @@ export class InMemoryCustomerRepository implements ICustomerRepository {
   async create(data: CreateCustomerData): Promise<Customer> {
     const normalized = Customer.create(data);
     const now = new Date();
-    const id = crypto.randomUUID() as CustomerId;
+    const id = data.id ?? (crypto.randomUUID() as CustomerId);
 
     const customer = Customer.reconstitute({
       id,

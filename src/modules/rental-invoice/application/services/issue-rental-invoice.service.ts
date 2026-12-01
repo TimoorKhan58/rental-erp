@@ -46,6 +46,7 @@ export class IssueRentalInvoiceService {
         db,
         userId,
       }) => {
+        await rentalInvoiceRepository.lockForChange(toRentalInvoiceId(id));
         const existing = await rentalInvoiceRepository.findById(
           toRentalInvoiceId(id),
         );

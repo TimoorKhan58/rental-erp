@@ -373,6 +373,8 @@ export class InMemoryRentalInvoiceRepository implements IRentalInvoiceRepository
     await acquirePaymentCommitmentLock(id);
   }
 
+  async lockForChange(): Promise<void> {}
+
   count(): number {
     return this.store.size;
   }

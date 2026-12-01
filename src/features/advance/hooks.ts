@@ -65,6 +65,8 @@ export function useApplyAdvances() {
     showSuccessToast: true,
     successMessage: "Advance applied to the invoice.",
     onSuccess: () => refresh(),
+    // After a lost reply the advance may be used: show what is left of it.
+    onError: () => void refresh(),
   });
 }
 

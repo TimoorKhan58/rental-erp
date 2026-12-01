@@ -40,6 +40,7 @@ export function toCreateCustomerData(
   input: Omit<CreateCustomerInput, "customerCode"> & { customerCode: string },
 ): CreateCustomerData {
   return {
+    ...(input.id !== undefined ? { id: toCustomerId(input.id) } : {}),
     customerCode: createCustomerCode(input.customerCode),
     name: input.name,
     phone: createPhoneNumber(input.phone),

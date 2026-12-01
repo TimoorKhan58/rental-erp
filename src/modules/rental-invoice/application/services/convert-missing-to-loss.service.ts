@@ -44,6 +44,7 @@ export class ConvertMissingToLossService {
       const returnRepository = createReturnRepositoryFromUnitOfWork(context);
       const productRepository = createProductRepositoryFromUnitOfWork(context);
 
+      await rentalInvoiceRepository.lockForChange(invoiceId);
       const invoice = await rentalInvoiceRepository.findById(invoiceId);
 
       if (invoice === null) {

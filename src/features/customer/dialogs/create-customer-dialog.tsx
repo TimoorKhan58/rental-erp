@@ -1,9 +1,13 @@
 "use client";
 
+import { useRef } from "react";
 import { AppModal } from "@/components/design-system/modal";
+import { getSavedId } from "@/lib/api/saved-id";
+import { newUuid } from "@/lib/utils/new-uuid";
 import { toCreateCustomerPayload } from "../mappers";
 import { useCreateCustomer } from "../hooks";
 import { CustomerForm } from "../forms";
+import { getCustomer } from "../services";
 import type { CreateCustomerFormValues } from "../schemas";
 import type { CustomerResponse } from "../types";
 
@@ -19,9 +23,37 @@ export function CreateCustomerDialog({
   onCreated,
 }: CreateCustomerDialogProps) {
   const createMutation = useCreateCustomer();
+  // One id for every try of this save, so the server recognises a repeat. Kept
+  // when the window is closed after a failed save; a saved customer ends it.
+  const customerId = useRef<string | null>(null);
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
 
   const handleSubmit = async (values: CreateCustomerFormValues) => {
-    const customer = await createMutation.mutateAsync(toCreateCustomerPayload(values));
+    if (saving.current) {
+      return;
+    }
+    saving.current = true;
+    customerId.current ??= newUuid();
+
+    let customer: CustomerResponse;
+    try {
+      customer = await createMutation.mutateAsync({
+        ...toCreateCustomerPayload(values),
+        id: customerId.current,
+      });
+    } catch (error) {
+      // Saved by an earlier try, and changed since: its message is shown, so
+      // use that customer.
+      const savedId = getSavedId(error);
+      if (savedId === null) {
+        throw error;
+      }
+      customer = await getCustomer(savedId);
+    } finally {
+      saving.current = false;
+    }
+    customerId.current = null;
     onCreated?.(customer);
     onOpenChange(false);
   };

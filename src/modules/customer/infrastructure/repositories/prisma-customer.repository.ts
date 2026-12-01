@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { CustomerListQuery } from "@/modules/customer/domain/customer-list.query";
+import { phoneKey } from "@/modules/customer/domain/phone-key";
 import type { CustomerId } from "@/shared/domain/ids";
 import type { PaginatedResult } from "@/shared/domain/pagination";
 import type { RepositoryRunner } from "@/shared/infrastructure/database";
@@ -70,10 +71,23 @@ export class PrismaCustomerRepository implements ICustomerRepository {
   findByPhone(phone: string): Promise<Customer | null> {
     return repositoryFindFirst(
       this.runner,
-      (db) =>
-        db.customer.findFirst({
-          where: { phone },
-        }),
+      async (db) => {
+        // Same rules as phoneKey().
+        const matches = await db.$queryRaw<Array<{ id: string }>>`
+          SELECT id FROM "customers"
+          WHERE regexp_replace(
+            regexp_replace(phone, '[^0-9]', '', 'g'),
+            '^(0092(?=[0-9]{10}$)|92(?=[0-9]{10}$)|0(?=[1-9]))',
+            ''
+          ) = ${phoneKey(phone)}
+          ORDER BY (phone = ${phone}) DESC, "createdAt"
+          LIMIT 1
+        `;
+        const match = matches[0];
+        return match === undefined
+          ? null
+          : db.customer.findUnique({ where: { id: match.id } });
+      },
       { model: MODEL, operation: "findByPhone" },
     ).then((record) => (record ? toCustomerDomain(record) : null));
   }
@@ -153,6 +167,7 @@ export class PrismaCustomerRepository implements ICustomerRepository {
       (db) =>
         db.customer.create({
           data: {
+            ...(data.id !== undefined ? { id: data.id } : {}),
             customerCode: normalized.customerCode,
             name: normalized.name,
             phone: normalized.phone,
