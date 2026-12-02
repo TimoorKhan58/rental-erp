@@ -1,3 +1,5 @@
+import type { HireInDefault } from "@/shared/domain/hire-in-pricing";
+
 export interface SupplierDto {
   id: string;
   supplierCode: string;
@@ -7,6 +9,7 @@ export interface SupplierDto {
   address: string;
   notes: string | null;
   isActive: boolean;
+  hireInDefault: HireInDefault | null;
   createdAt: string;
   updatedAt: string;
 }

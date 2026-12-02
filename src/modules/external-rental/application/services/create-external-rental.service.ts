@@ -17,6 +17,7 @@ import {
   CreateExternalRentalSchema,
   type CreateExternalRentalInput,
 } from "../schemas/external-rental.schemas";
+import { applyHireInPricing } from "./apply-hire-in-pricing";
 import { executeCreateExternalRentalInScope } from "./create-external-rental-in-scope";
 import type { IExternalRentalTransactionRunner } from "./external-rental-transaction.runner";
 
@@ -67,7 +68,7 @@ export class CreateExternalRentalService {
         inventoryRepository,
         auditLogger,
       }) => {
-        await assertExternalSourcingF02Gate(
+        const { authoritativeOrder } = await assertExternalSourcingF02Gate(
           {
             rentalOrderRepository,
             inventoryRepository,
@@ -84,7 +85,12 @@ export class CreateExternalRentalService {
 
         return executeCreateExternalRentalInScope(
           { externalRentalRepository, auditLogger },
-          createData,
+          applyHireInPricing(
+            createData,
+            authoritativeOrder,
+            data.priceRule ?? "FIXED",
+            data.sharePercent,
+          ),
         );
       },
     );

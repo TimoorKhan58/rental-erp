@@ -37,6 +37,7 @@ export interface ExternalRentalResponse {
   amountPaid: number;
   outstandingBalance: number;
   remarks: string | null;
+  pricing: ExternalRentalAgreementDto["pricing"];
   createdById: string;
   items: ExternalRentalItemResponse[];
   createdAt: string;
@@ -67,6 +68,7 @@ export function toExternalRentalResponse(
     amountPaid: dto.amountPaid,
     outstandingBalance: dto.outstandingBalance,
     remarks: dto.remarks,
+    pricing: dto.pricing,
     createdById: dto.createdById,
     items: dto.items.map((item) => ({
       id: item.id,

@@ -8,7 +8,12 @@ import {
   createPhoneNumber,
   createSupplierCode,
 } from "@/modules/supplier/domain";
+import { Prisma } from "@/generated/prisma/client";
+import { readHireInDefault, type HireInDefault } from "@/shared/domain/hire-in-pricing";
 import type { SupplierId } from "@/shared/domain/ids";
+
+const toJson = (value: HireInDefault | null) =>
+  value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue);
 
 export function toSupplierDomain(record: {
   id: string;
@@ -19,6 +24,7 @@ export function toSupplierDomain(record: {
   address: string;
   notes: string | null;
   isActive: boolean;
+  hireInDefault?: Prisma.JsonValue | null;
   createdAt: Date;
   updatedAt: Date;
 }): Supplier {
@@ -31,6 +37,7 @@ export function toSupplierDomain(record: {
     address: record.address,
     notes: record.notes,
     isActive: record.isActive,
+    hireInDefault: readHireInDefault(record.hireInDefault),
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -45,6 +52,7 @@ export function toSupplierCreateInput(data: CreateSupplierData) {
     address: data.address,
     notes: data.notes ?? null,
     isActive: data.isActive ?? true,
+    ...(data.hireInDefault ? { hireInDefault: toJson(data.hireInDefault) } : {}),
   };
 }
 
@@ -56,5 +64,6 @@ export function toSupplierUpdateInput(data: UpdateSupplierData) {
     ...(data.address !== undefined ? { address: data.address } : {}),
     ...(data.notes !== undefined ? { notes: data.notes } : {}),
     ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+    ...(data.hireInDefault !== undefined ? { hireInDefault: toJson(data.hireInDefault) } : {}),
   };
 }

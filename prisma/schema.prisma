@@ -319,6 +319,8 @@ model Supplier {
   assets                   Asset[]
   expenses                 Expense[]
   externalRentalAgreements ExternalRentalAgreement[]
+  /// The supplier's usual hire-in price rule: { rule, sharePercent?, rate? }.
+  hireInDefault            Json?
 
   @@unique([organizationId, supplierCode])
   @@unique([organizationId, phone])
@@ -851,6 +853,8 @@ model ExternalRentalAgreement {
   amountDue                    Decimal                        @default(0) @db.Decimal(12, 2)
   amountPaid                   Decimal                        @default(0) @db.Decimal(12, 2)
   remarks                      String?
+  /// How the cost was worked out: { rule, sharePercent, lines[] }. Null = fixed price (older hire-ins).
+  pricing                      Json?
   createdById                  String                         @db.Uuid
   createdBy                    User                           @relation(fields: [createdById], references: [id], onDelete: Restrict)
   createdAt                    DateTime                       @default(now())

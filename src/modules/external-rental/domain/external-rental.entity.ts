@@ -84,6 +84,7 @@ export class ExternalRentalAgreement
   readonly remarks: string | null;
   readonly createdById: ExternalRentalAgreementProps["createdById"];
   readonly items: ExternalRentalAgreementItemProps[];
+  readonly pricing: ExternalRentalAgreementProps["pricing"];
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -106,6 +107,7 @@ export class ExternalRentalAgreement
     this.remarks = normalized.remarks;
     this.createdById = normalized.createdById;
     this.items = normalized.items;
+    this.pricing = normalized.pricing ?? null;
     this.createdAt = normalized.createdAt;
     this.updatedAt = normalized.updatedAt;
   }
@@ -132,6 +134,7 @@ export class ExternalRentalAgreement
       remarks: normalizeOptionalText(data.remarks),
       createdById: data.createdById,
       items: validateCreateExternalRentalItems(data.items),
+      pricing: data.pricing ?? null,
     };
   }
 
@@ -159,6 +162,7 @@ export class ExternalRentalAgreement
       remarks: this.remarks,
       createdById: this.createdById,
       items: this.items.map((item) => ({ ...item })),
+      pricing: this.pricing,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };

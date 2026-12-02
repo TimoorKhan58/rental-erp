@@ -1,3 +1,4 @@
+import { HIRE_IN_PRICE_RULES } from "@/shared/domain/hire-in-pricing";
 import { z } from "zod";
 
 import {
@@ -13,6 +14,10 @@ export const SourceRentalOrderExternallySchema = z
     supplierId: UUIDSchema,
     quantity: PositiveIntSchema,
     unitCost: NonNegativeNumberSchema,
+    /** How the cost is worked out (default: a fixed price per item). */
+    priceRule: z.enum(HIRE_IN_PRICE_RULES).optional(),
+    /** For a share: the supplier's % of the customer price. */
+    sharePercent: z.coerce.number().positive().max(100).optional().nullable(),
   })
   .strict();
 

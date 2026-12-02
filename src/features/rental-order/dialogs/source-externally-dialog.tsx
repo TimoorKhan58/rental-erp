@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { AppModal } from "@/components/design-system/modal";
 import { AppButton } from "@/components/design-system/button";
 import { SelectField } from "@/components/design-system/form";
@@ -13,6 +13,12 @@ import { useExternalRentalFilterOptions } from "@/features/external-rental/hooks
 import { useForm } from "react-hook-form";
 import type { RentalOrderItemShortfallResponse } from "../types";
 import { useSourceRentalOrderExternally } from "../hooks";
+import {
+  PRICE_RULE_OPTIONS,
+  RATE_LABEL,
+  hireDays,
+  type HireInPriceRule,
+} from "@/features/external-rental/hire-in-price";
 
 type SourceExternallyDialogProps = {
   orderId: string;
@@ -27,6 +33,8 @@ type FormValues = {
   supplierId: string;
   quantity: number;
   unitCost: number;
+  priceRule: HireInPriceRule;
+  sharePercent: string;
 };
 
 export function SourceExternallyDialog({
@@ -50,8 +58,32 @@ export function SourceExternallyDialog({
       supplierId: "",
       quantity: maxQuantity > 0 ? maxQuantity : 1,
       unitCost: 0,
+      priceRule: "FIXED",
+      sharePercent: "",
     },
   });
+
+  // A supplier's usual rule is filled in when the supplier is picked.
+  const supplierId = form.watch("supplierId");
+  const priceRule = form.watch("priceRule");
+  // Only when the supplier changes, so a rule changed by hand stays.
+  const appliedSupplier = useRef("");
+  useEffect(() => {
+    const supplier = supplierOptions.find((option) => option.id === supplierId);
+    if (!supplier || appliedSupplier.current === supplierId) {
+      return;
+    }
+    appliedSupplier.current = supplierId;
+    const usual = supplier.hireInDefault;
+    if (!usual) {
+      return;
+    }
+    form.setValue("priceRule", usual.rule);
+    form.setValue("sharePercent", usual.sharePercent != null ? String(usual.sharePercent) : "");
+    if (usual.rate != null) {
+      form.setValue("unitCost", usual.rate);
+    }
+  }, [form, supplierId, supplierOptions]);
 
   useEffect(() => {
     if (!open || !item) {
@@ -59,10 +91,13 @@ export function SourceExternallyDialog({
     }
 
     setCreatedAgreementId(null);
+    appliedSupplier.current = "";
     form.reset({
       supplierId: "",
       quantity: item.remainingShortfallQuantity,
       unitCost: 0,
+      priceRule: "FIXED",
+      sharePercent: "",
     });
   }, [open, item, form]);
 
@@ -98,11 +133,19 @@ export function SourceExternallyDialog({
       return;
     }
 
+    const share = Number(values.sharePercent);
+    if (values.priceRule === "SHARE" && !(share > 0 && share <= 100)) {
+      form.setError("sharePercent", { message: "Enter a share between 1 and 100" });
+      return;
+    }
+
     const created = await mutation.mutateAsync({
       rentalOrderItemId: item.rentalOrderItemId,
       supplierId: values.supplierId,
       quantity: quantityValue,
-      unitCost: Number(values.unitCost),
+      unitCost: values.priceRule === "SHARE" ? 0 : Number(values.unitCost),
+      priceRule: values.priceRule,
+      sharePercent: values.priceRule === "SHARE" ? share : null,
     });
     setCreatedAgreementId(created.id);
   };
@@ -188,6 +231,31 @@ export function SourceExternallyDialog({
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              control={form.control}
+              name="priceRule"
+              label="How the supplier is paid"
+              options={PRICE_RULE_OPTIONS}
+              description={PRICE_RULE_OPTIONS.find((option) => option.value === priceRule)?.hint}
+            />
+            {priceRule === "SHARE" ? (
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="source-share">
+                  Supplier&apos;s share (%)
+                </label>
+                <Input id="source-share" type="number" min={1} max={100} step="0.01" {...form.register("sharePercent")} />
+                {form.formState.errors.sharePercent ? (
+                  <p className="text-xs text-destructive">{form.formState.errors.sharePercent.message}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Of what the customer pays for these items. The amount is worked out from the order.
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="source-qty">
                 External quantity
@@ -209,9 +277,9 @@ export function SourceExternallyDialog({
                 after selection: {remainingAfterSelection}
               </p>
             </div>
-            <div className="space-y-2">
+            <div className={priceRule === "SHARE" ? "hidden" : "space-y-2"}>
               <label className="text-sm font-medium" htmlFor="source-unit-cost">
-                Unit hire-in cost
+                {RATE_LABEL[priceRule]}
               </label>
               <Input
                 id="source-unit-cost"
@@ -228,7 +296,10 @@ export function SourceExternallyDialog({
                 Preview line cost:{" "}
                 {formatCurrency(
                   (Number.isFinite(quantity) ? Number(quantity) : 0) *
-                    (Number(form.watch("unitCost")) || 0),
+                    (Number(form.watch("unitCost")) || 0) *
+                    (priceRule === "PER_DAY"
+                      ? hireDays(new Date(item.hireStartDate), new Date(item.hireEndDate))
+                      : 1),
                 )}
               </p>
             </div>

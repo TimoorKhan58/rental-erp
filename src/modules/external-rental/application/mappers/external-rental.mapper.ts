@@ -57,6 +57,7 @@ export function toExternalRentalAgreementDto(
     amountPaid: agreement.amountPaid,
     outstandingBalance: agreement.getOutstandingBalance(),
     remarks: agreement.remarks,
+    pricing: agreement.pricing ?? null,
     createdById: agreement.createdById,
     items: agreement.items.map((item) => {
       const custody = computeCustodyBalances(item);

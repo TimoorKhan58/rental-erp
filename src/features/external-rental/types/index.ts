@@ -1,3 +1,4 @@
+import type { HireInPricing, HireInPriceRule } from "@/shared/domain/hire-in-pricing";
 import type { PaginationMeta } from "@/types/api";
 
 export const EXTERNAL_RENTAL_AGREEMENT_STATUSES = [
@@ -60,6 +61,8 @@ export type ExternalRentalResponse = {
   amountPaid: number;
   outstandingBalance: number;
   remarks: string | null;
+  /** How the cost was worked out; null for older, fixed-price hire-ins. */
+  pricing: HireInPricing | null;
   createdById: string;
   items: ExternalRentalItemResponse[];
   createdAt: string;
@@ -112,6 +115,8 @@ export type CreateExternalRentalPayload = {
   expectedReturnToSupplierDate: string;
   remarks?: string | null;
   items: ExternalRentalLineItemPayload[];
+  priceRule?: HireInPriceRule;
+  sharePercent?: number | null;
 };
 
 export type ConfirmExternalRentalPayload = {
