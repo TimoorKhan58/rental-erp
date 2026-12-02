@@ -55,6 +55,7 @@ import { ConfirmModal } from "@/components/design-system/modal";
 import { EditInvoiceAdditionalChargesDialog } from "../dialogs/edit-invoice-additional-charges-dialog";
 import { IssueRentalInvoiceDialog } from "../dialogs/issue-rental-invoice-dialog";
 import { VoidRentalInvoiceDialog } from "../dialogs/void-rental-invoice-dialog";
+import { useRentalOrder } from "@/features/rental-order/hooks";
 import { RentalInvoicePrintPreviewDialog } from "../dialogs/rental-invoice-print-preview-dialog";
 
 type RentalInvoiceDetailPageProps = {
@@ -81,6 +82,8 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
   };
   const { rentalOrderLabelById } = useRentalInvoiceFilterOptions();
   const { data: customer } = useCustomer(invoice?.customerId ?? "");
+  // Older orders are not in the list of recent ones the label comes from.
+  const { data: rentalOrder } = useRentalOrder(invoice?.rentalOrderId ?? "");
   const { organizationName } = useOrganizationName();
   const { data: companySettings } = useCompanySettings(true);
   const convertMissingToLoss = useConvertMissingToLoss();
@@ -135,7 +138,8 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
     );
   }
 
-  const rentalOrderLabel = rentalOrderLabelById.get(invoice.rentalOrderId);
+  const rentalOrderLabel =
+    rentalOrderLabelById.get(invoice.rentalOrderId) ?? rentalOrder?.orderNumber;
   const rentalParent = resolveRentalWorkflowParent({
     rentalOrderId: invoice.rentalOrderId,
     rentalOrderNumber: rentalOrderLabel,
