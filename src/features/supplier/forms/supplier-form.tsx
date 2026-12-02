@@ -10,6 +10,7 @@ import {
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { SectionCard } from "@/components/design-system/card";
+import { HireInDefaultFields } from "./hire-in-default-fields";
 import {
   createSupplierFormSchema,
   updateSupplierFormSchema,
@@ -44,6 +45,9 @@ const createDefaults: CreateSupplierFormValues = {
   address: "",
   notes: "",
   isActive: true,
+  hireRule: "NONE",
+  hireShare: "",
+  hireRate: "",
 };
 
 export function SupplierForm(props: SupplierFormProps) {
@@ -111,6 +115,8 @@ function CreateSupplierForm({
           />
         </div>
       </SectionCard>
+
+      <HireInDefaultFields control={form.control} />
 
       <SectionCard title="Status">
         <SwitchField
@@ -180,6 +186,8 @@ function EditSupplierForm({
           />
         </div>
       </SectionCard>
+
+      <HireInDefaultFields control={form.control} />
 
       <SectionCard title="Status">
         <SwitchField

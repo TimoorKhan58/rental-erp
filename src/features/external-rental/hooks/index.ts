@@ -98,6 +98,10 @@ export function useExternalRentalFilterOptions() {
   const supplierOptions = (suppliers.data?.items ?? []).map((item) => ({
     id: item.id,
     label: `${item.supplierCode} — ${item.name}`,
+    hireInDefault: item.hireInDefault ?? null,
+    phone: item.phone,
+    address: item.address,
+    name: item.name,
   }));
   const warehouseOptions = (warehouses.data?.items ?? []).map((item) => ({
     id: item.id,

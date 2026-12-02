@@ -16,6 +16,7 @@ import type {
   UserId,
   WarehouseId,
 } from "@/shared/domain/ids";
+import { readHireInPricing } from "@/shared/domain/hire-in-pricing";
 
 function decimalToNumber(value: Prisma.Decimal): number {
   return value.toNumber();
@@ -40,6 +41,7 @@ type ExternalRentalAgreementRecord = {
   amountDue: Prisma.Decimal;
   amountPaid: Prisma.Decimal;
   remarks: string | null;
+  pricing?: Prisma.JsonValue | null;
   createdById: string;
   createdAt: Date;
   updatedAt: Date;
@@ -79,6 +81,7 @@ export function toExternalRentalAgreementDomain(
     amountDue: decimalToNumber(record.amountDue),
     amountPaid: decimalToNumber(record.amountPaid),
     remarks: record.remarks,
+    pricing: readHireInPricing(record.pricing),
     createdById: record.createdById as UserId,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
@@ -120,6 +123,7 @@ export function toExternalRentalAgreementCreateInput(
     amountDue: toPrismaDecimal(normalized.amountDue),
     amountPaid: toPrismaDecimal(normalized.amountPaid),
     remarks: normalized.remarks,
+    ...(normalized.pricing ? { pricing: normalized.pricing as Prisma.InputJsonValue } : {}),
     createdBy: { connect: { id: normalized.createdById } },
     items: {
       create: normalized.items.map((item) => ({

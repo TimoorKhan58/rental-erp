@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon } from "lucide-react";
+import { HireInBillDialog } from "../dialogs/hire-in-bill-dialog";
+import { describePriceRule } from "../hire-in-price";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { SectionCard } from "@/components/design-system/card";
 import { AppButton } from "@/components/design-system/button";
@@ -78,8 +80,9 @@ export function ExternalRentalDetailPage({
     canSettle,
     canCancel,
   } = useExternalRentalPermissions();
-  const { productLabelById, supplierLabelById, warehouseLabelById, rentalOrderLabelById } =
+  const { productLabelById, supplierLabelById, warehouseLabelById, rentalOrderLabelById, supplierOptions } =
     useExternalRentalFilterOptions();
+  const [billOpen, setBillOpen] = useState(false);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
@@ -150,6 +153,13 @@ export function ExternalRentalDetailPage({
               render={<Link href={ROUTES.externalRentals} />}
             >
               Back
+            </AppButton>
+            <AppButton
+              variant="outline"
+              leftIcon={<PrinterIcon className="size-4" aria-hidden="true" />}
+              onClick={() => setBillOpen(true)}
+            >
+              Supplier bill
             </AppButton>
             {canConfirm && canConfirmExternalRental(agreement.status) ? (
               <AppButton onClick={() => setConfirmOpen(true)}>Confirm</AppButton>
@@ -251,6 +261,7 @@ export function ExternalRentalDetailPage({
                 </Link>
               </dd>
             </div>
+            <DetailField label="Price rule" value={describePriceRule(agreement.pricing)} />
             <DetailField
               label="Hired from"
               value={formatDate(agreement.hireStartDate)}
@@ -368,6 +379,16 @@ export function ExternalRentalDetailPage({
           agreement={agreement}
           open={settleOpen}
           onOpenChange={setSettleOpen}
+        />
+      ) : null}
+      {billOpen ? (
+        <HireInBillDialog
+          agreement={agreement}
+          supplier={supplierOptions.find((option) => option.id === agreement.supplierId) ?? null}
+          orderNumber={rentalOrderLabelById.get(agreement.rentalOrderId)?.replace(/ — .*$/, "") ?? null}
+          productLabelById={productLabelById}
+          open={billOpen}
+          onOpenChange={setBillOpen}
         />
       ) : null}
       {cancelOpen ? (

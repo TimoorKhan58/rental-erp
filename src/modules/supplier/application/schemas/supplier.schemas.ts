@@ -7,6 +7,7 @@ import {
   TrimmedStringSchema,
   UUIDSchema,
 } from "@/shared/application/validation";
+import { HireInDefaultSchema } from "@/shared/domain/hire-in-pricing";
 
 export const SupplierIdParamSchema = z.object({
   id: UUIDSchema,
@@ -20,6 +21,7 @@ export const CreateSupplierSchema = z.object({
   address: NonEmptyStringSchema.max(500),
   notes: TrimmedStringSchema.max(2000).optional().nullable(),
   isActive: z.boolean().optional(),
+  hireInDefault: HireInDefaultSchema.optional().nullable(),
 });
 
 export const UpdateSupplierSchema = z
@@ -30,6 +32,7 @@ export const UpdateSupplierSchema = z
     address: NonEmptyStringSchema.max(500).optional(),
     notes: TrimmedStringSchema.max(2000).optional().nullable(),
     isActive: z.boolean().optional(),
+    hireInDefault: HireInDefaultSchema.optional().nullable(),
   })
   .refine(
     (value) =>
@@ -38,7 +41,8 @@ export const UpdateSupplierSchema = z
       value.email !== undefined ||
       value.address !== undefined ||
       value.notes !== undefined ||
-      value.isActive !== undefined,
+      value.isActive !== undefined ||
+      value.hireInDefault !== undefined,
     { message: "At least one field must be provided for update" },
   );
 

@@ -1,3 +1,4 @@
+import type { HireInPriceRule } from "@/shared/domain/hire-in-pricing";
 import type { PaginationMeta } from "@/types/api";
 
 export const RENTAL_ORDER_STATUSES = [
@@ -118,6 +119,8 @@ export type SourceRentalOrderExternallyPayload = {
   supplierId: string;
   quantity: number;
   unitCost: number;
+  priceRule?: HireInPriceRule;
+  sharePercent?: number | null;
 };
 
 export type RentalOrderSortField =

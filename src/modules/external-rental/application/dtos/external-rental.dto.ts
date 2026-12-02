@@ -1,3 +1,4 @@
+import type { HireInPricing } from "@/shared/domain/hire-in-pricing";
 import type {
   ExternalRentalAgreementStatus,
   ExternalRentalSettlementStatus,
@@ -39,6 +40,7 @@ export interface ExternalRentalAgreementDto {
   amountPaid: number;
   outstandingBalance: number;
   remarks: string | null;
+  pricing: HireInPricing | null;
   createdById: string;
   items: ExternalRentalAgreementItemDto[];
   createdAt: string;

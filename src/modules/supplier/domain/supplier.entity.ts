@@ -2,6 +2,7 @@ import type { SupplierId } from "@/shared/domain/ids";
 import type { Entity } from "@/shared/domain/base-entity";
 
 import { SupplierInvariantError } from "./supplier.errors";
+import type { HireInDefault } from "@/shared/domain/hire-in-pricing";
 import type { CreateSupplierData } from "./supplier.types";
 import type { Email } from "./value-objects/email.vo";
 import type { PhoneNumber } from "./value-objects/phone.vo";
@@ -19,6 +20,8 @@ export interface SupplierProps {
   address: string;
   notes: string | null;
   isActive: boolean;
+  /** The supplier's usual hire-in price rule, if any. */
+  hireInDefault?: HireInDefault | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,6 +35,7 @@ export class Supplier implements Entity<SupplierId> {
   readonly address: string;
   readonly notes: string | null;
   readonly isActive: boolean;
+  readonly hireInDefault: HireInDefault | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -44,6 +48,7 @@ export class Supplier implements Entity<SupplierId> {
     this.address = props.address;
     this.notes = props.notes;
     this.isActive = props.isActive;
+    this.hireInDefault = props.hireInDefault ?? null;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }
@@ -59,6 +64,7 @@ export class Supplier implements Entity<SupplierId> {
       address: normalizeRequiredText(data.address, "address"),
       notes: normalizeOptionalText(data.notes),
       isActive: data.isActive ?? true,
+      hireInDefault: data.hireInDefault ?? null,
     };
   }
 
@@ -72,6 +78,7 @@ export class Supplier implements Entity<SupplierId> {
       address: normalizeRequiredText(props.address, "address"),
       notes: normalizeOptionalText(props.notes),
       isActive: props.isActive,
+      hireInDefault: props.hireInDefault ?? null,
       createdAt: props.createdAt,
       updatedAt: props.updatedAt,
     });
@@ -87,6 +94,7 @@ export class Supplier implements Entity<SupplierId> {
       address: this.address,
       notes: this.notes,
       isActive: this.isActive,
+      hireInDefault: this.hireInDefault,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };

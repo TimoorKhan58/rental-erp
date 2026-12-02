@@ -1,3 +1,4 @@
+import { applyHireInPricing } from "@/modules/external-rental/application/services/apply-hire-in-pricing";
 import { executeCreateExternalRentalInScope } from "@/modules/external-rental/application/services/create-external-rental-in-scope";
 import type { ExternalRentalAgreementDto } from "@/modules/external-rental/application/dtos/external-rental.dto";
 import { toCreateExternalRentalAgreementData, toUserId, toRentalOrderItemId } from "@/modules/external-rental/application/mappers/external-rental.mapper";
@@ -130,7 +131,12 @@ export class SourceRentalOrderExternallyService {
 
         return executeCreateExternalRentalInScope(
           { externalRentalRepository, auditLogger },
-          createData,
+          applyHireInPricing(
+            createData,
+            authoritativeOrder,
+            data.priceRule ?? "FIXED",
+            data.sharePercent,
+          ),
         );
       },
     );

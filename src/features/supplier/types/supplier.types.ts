@@ -1,4 +1,5 @@
 import type { PaginationMeta } from "@/types/api";
+import type { HireInDefault } from "@/shared/domain/hire-in-pricing";
 
 export type SupplierResponse = {
   id: string;
@@ -9,6 +10,7 @@ export type SupplierResponse = {
   address: string;
   notes: string | null;
   isActive: boolean;
+  hireInDefault: HireInDefault | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -44,6 +46,7 @@ export type CreateSupplierPayload = {
   address: string;
   notes?: string | null;
   isActive?: boolean;
+  hireInDefault?: HireInDefault | null;
 };
 
 export type UpdateSupplierPayload = {
@@ -53,4 +56,5 @@ export type UpdateSupplierPayload = {
   address?: string;
   notes?: string | null;
   isActive?: boolean;
+  hireInDefault?: HireInDefault | null;
 };

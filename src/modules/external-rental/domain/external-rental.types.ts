@@ -8,6 +8,7 @@ import type {
   UserId,
   WarehouseId,
 } from "@/shared/domain/ids";
+import type { HireInPricing } from "@/shared/domain/hire-in-pricing";
 
 import type {
   ExternalRentalAgreementStatus,
@@ -50,6 +51,8 @@ export interface CreateExternalRentalAgreementData {
   remarks?: string | null;
   createdById: UserId;
   items: CreateExternalRentalAgreementItemData[];
+  /** How the cost was worked out; absent means a fixed price per item. */
+  pricing?: HireInPricing | null;
 }
 
 export interface ConfirmExternalRentalItemData {
@@ -127,6 +130,8 @@ export interface ExternalRentalAgreementProps {
   remarks: string | null;
   createdById: UserId;
   items: ExternalRentalAgreementItemProps[];
+  /** How the cost was worked out; null for older, fixed-price hire-ins. */
+  pricing?: HireInPricing | null;
   createdAt: Date;
   updatedAt: Date;
 }

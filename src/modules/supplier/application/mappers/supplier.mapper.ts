@@ -31,6 +31,7 @@ export function toSupplierDto(supplier: Supplier): SupplierDto {
     address: props.address,
     notes: props.notes,
     isActive: props.isActive,
+    hireInDefault: props.hireInDefault ?? null,
     createdAt: props.createdAt.toISOString(),
     updatedAt: props.updatedAt.toISOString(),
   };
@@ -47,6 +48,7 @@ export function toCreateSupplierData(
     address: input.address,
     notes: input.notes,
     isActive: input.isActive,
+    hireInDefault: input.hireInDefault,
   };
 }
 
@@ -58,6 +60,7 @@ export function toUpdateSupplierData(input: UpdateSupplierInput): UpdateSupplier
     address: input.address,
     notes: input.notes,
     isActive: input.isActive,
+    hireInDefault: input.hireInDefault,
   };
 }
 

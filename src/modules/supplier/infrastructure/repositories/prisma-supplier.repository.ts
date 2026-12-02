@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import type { SupplierListQuery } from "@/modules/supplier/domain/supplier-list.query";
 import type { SupplierId } from "@/shared/domain/ids";
 import type { PaginatedResult } from "@/shared/domain/pagination";
@@ -160,6 +160,9 @@ export class PrismaSupplierRepository implements ISupplierRepository {
             address: normalized.address,
             notes: normalized.notes,
             isActive: normalized.isActive,
+            ...(normalized.hireInDefault
+              ? { hireInDefault: normalized.hireInDefault as Prisma.InputJsonValue }
+              : {}),
           },
         }),
       { model: MODEL, operation: "create" },

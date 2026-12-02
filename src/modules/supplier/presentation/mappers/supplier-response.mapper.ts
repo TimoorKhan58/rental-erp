@@ -10,6 +10,7 @@ export interface SupplierResponse {
   address: string;
   notes: string | null;
   isActive: boolean;
+  hireInDefault: SupplierDto["hireInDefault"];
   createdAt: string;
   updatedAt: string;
 }
@@ -29,6 +30,7 @@ export function toSupplierResponse(dto: SupplierDto): SupplierResponse {
     address: dto.address,
     notes: dto.notes,
     isActive: dto.isActive,
+    hireInDefault: dto.hireInDefault,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };
