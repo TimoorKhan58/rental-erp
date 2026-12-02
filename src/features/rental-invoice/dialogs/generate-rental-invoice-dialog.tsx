@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { AppForm } from "@/components/forms";
 import { CurrencyField } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { LoadingState } from "@/components/feedback";
+import { ROUTES } from "@/config/routes";
 import { formatCurrency } from "@/lib/utils";
 import { queryKeys } from "@/lib/query";
 import { useRentalOrder } from "@/features/rental-order/hooks";
@@ -22,6 +24,11 @@ import {
 import { useGenerateRentalInvoiceFromOrder } from "../hooks";
 import { fetchAllPages } from "@/lib/api/fetch-all-pages";
 
+function getExistingInvoiceId(error: unknown): string | null {
+  const details = (error as { details?: { invoiceId?: unknown } } | null)?.details;
+  return typeof details?.invoiceId === "string" ? details.invoiceId : null;
+}
+
 type GenerateRentalInvoiceDialogProps = {
   rentalOrderId: string;
   open: boolean;
@@ -33,7 +40,10 @@ export function GenerateRentalInvoiceDialog({
   open,
   onOpenChange,
 }: GenerateRentalInvoiceDialogProps) {
+  const router = useRouter();
   const generateInvoice = useGenerateRentalInvoiceFromOrder();
+  // A double click lands before the button can switch itself off.
+  const saving = useRef(false);
   const orderQuery = useRentalOrder(open ? rentalOrderId : "");
   const returnsQuery = useQuery({
     queryKey: queryKeys.returns.list({
@@ -142,18 +152,35 @@ export function GenerateRentalInvoiceDialog({
   }, [open, conditionCharges, form]);
 
   const handleSubmit = async (values: GenerateInvoiceChargesFormValues) => {
-    await generateInvoice.mutateAsync({
-      rentalOrderId,
-      deliveryCharges: values.deliveryCharges,
-      labourCharges: values.labourCharges,
-      taxAmount: values.taxAmount,
-      conditionChargeOverrides: values.conditionCharges.map((item) => ({
-        rentalOrderItemId: item.rentalOrderItemId,
-        damageUnitPrice:
-          item.damagedQuantity > 0 ? item.damageUnitPrice : undefined,
-        lossUnitPrice: item.lostQuantity > 0 ? item.lossUnitPrice : undefined,
-      })),
-    });
+    if (saving.current) {
+      return;
+    }
+    saving.current = true;
+
+    try {
+      await generateInvoice.mutateAsync({
+        rentalOrderId,
+        deliveryCharges: values.deliveryCharges,
+        labourCharges: values.labourCharges,
+        taxAmount: values.taxAmount,
+        conditionChargeOverrides: values.conditionCharges.map((item) => ({
+          rentalOrderItemId: item.rentalOrderItemId,
+          damageUnitPrice:
+            item.damagedQuantity > 0 ? item.damageUnitPrice : undefined,
+          lossUnitPrice: item.lostQuantity > 0 ? item.lossUnitPrice : undefined,
+        })),
+      });
+    } catch (error) {
+      // The order already has an invoice (perhaps from an earlier try whose
+      // reply was lost): its message is shown, so open that invoice.
+      const invoiceId = getExistingInvoiceId(error);
+      if (invoiceId === null) {
+        throw error;
+      }
+      router.push(ROUTES.rentalInvoiceDetail(invoiceId));
+    } finally {
+      saving.current = false;
+    }
     onOpenChange(false);
   };
 

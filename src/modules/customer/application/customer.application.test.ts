@@ -366,3 +366,66 @@ describe("Customer application transaction behavior", () => {
     expect(repository.count()).toBe(1);
   });
 });
+
+describe("CreateCustomerService: repeating a save with the same id", () => {
+  const NEW_ID = "5b0f3a52-6a3d-4c1e-9a77-0d6c2f1b8e11";
+  const input = { ...VALID_CREATE_INPUT, id: NEW_ID };
+
+  function setup() {
+    const repository = new InMemoryCustomerRepository();
+    const auditLogger = new MockAuditLogger();
+    const runner = createPassThroughTransactionRunner({ repository, auditLogger });
+    return {
+      repository,
+      auditLogger,
+      runner,
+      service: new CreateCustomerService(runner, stubNumberSequences),
+    };
+  }
+
+  it("returns the saved customer instead of refusing the phone number", async () => {
+    const { auditLogger, service } = setup();
+    const first = await service.execute(input);
+    expect(first.id).toBe(NEW_ID);
+    expect(await service.execute(input)).toEqual(first);
+    expect(auditLogger.entries).toHaveLength(1);
+  });
+
+  it("refuses, naming the saved customer, when the details changed since", async () => {
+    const { service } = setup();
+    await service.execute(input);
+    await expect(service.execute({ ...input, name: "Somebody else" })).rejects.toMatchObject({
+      details: { savedId: NEW_ID },
+    });
+  });
+
+  it("refuses the same phone typed differently, naming its customer", async () => {
+    const { service } = setup();
+    await service.execute({ ...input, phone: "0399-1234567" });
+    await expect(
+      service.execute({
+        ...VALID_CREATE_INPUT,
+        customerCode: "CUS-OTHER",
+        phone: "+92 399 1234567",
+      }),
+    ).rejects.toThrow(/It belongs to /);
+  });
+
+  it("lets customers who already share a number be edited", async () => {
+    const { repository, runner } = setup();
+    repository.seed([
+      buildCustomerEntity({ phone: createPhoneNumber("0399-1234567") }),
+      buildCustomerEntity({
+        id: OTHER_CUSTOMER_ID,
+        customerCode: createCustomerCode("CUS-OTHER"),
+        phone: createPhoneNumber("+923991234567"),
+      }),
+    ]);
+    const update = new UpdateCustomerService(runner);
+    const saved = await update.execute(
+      { id: OTHER_CUSTOMER_ID },
+      { name: "New name", phone: "+923991234567" },
+    );
+    expect(saved.name).toBe("New name");
+  });
+});

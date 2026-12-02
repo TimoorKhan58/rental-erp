@@ -434,4 +434,15 @@ export class PrismaRentalInvoiceRepository implements IRentalInvoiceRepository {
       { model: MODEL, operation: "lockForPaymentCommitment" },
     );
   }
+
+  lockForChange(id: RentalInvoiceId): Promise<void> {
+    return this.runner.run(
+      async (db) => {
+        await db.$queryRaw`
+          SELECT id FROM "rental_invoices" WHERE id = ${id}::uuid FOR UPDATE
+        `;
+      },
+      { model: MODEL, operation: "lockForChange" },
+    );
+  }
 }

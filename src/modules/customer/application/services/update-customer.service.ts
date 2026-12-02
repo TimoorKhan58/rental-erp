@@ -1,3 +1,4 @@
+import { phoneKey } from "@/modules/customer/domain/phone-key";
 import type { CustomerDto } from "../dtos/customer.dto";
 import {
   toCustomerDto,
@@ -41,12 +42,16 @@ export class UpdateCustomerService {
         });
       }
 
-      if (updateData.phone !== undefined) {
+      // Customers who already shared a number can still be edited.
+      if (
+        updateData.phone !== undefined &&
+        phoneKey(updateData.phone) !== phoneKey(existing.phone)
+      ) {
         const phoneOwner = await repository.findByPhone(updateData.phone);
 
         if (phoneOwner !== null && phoneOwner.id !== customerId) {
           throw new ConflictError({
-            message: "Phone number already exists",
+            message: `Phone number already exists. It belongs to ${phoneOwner.name} (${phoneOwner.customerCode}).`,
             details: { phone: updateData.phone },
           });
         }

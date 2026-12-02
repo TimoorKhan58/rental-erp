@@ -58,6 +58,7 @@ export class UpdateRentalInvoiceService {
 
     return this.transactionRunner.run(
       async ({ rentalInvoiceRepository, auditLogger }) => {
+        await rentalInvoiceRepository.lockForChange(toRentalInvoiceId(id));
         const existing = await rentalInvoiceRepository.findById(
           toRentalInvoiceId(id),
         );

@@ -375,7 +375,7 @@ describe("Phase 37 rental invoice active-guard integrity", () => {
           invoiceNumber: "INV-2026-002",
         }),
       ).rejects.toMatchObject({
-        message: "An active invoice already exists for this rental order",
+        message: "This order already has invoice INV-2026-001. Check its charges.",
       });
     });
   });

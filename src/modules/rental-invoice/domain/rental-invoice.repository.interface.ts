@@ -57,4 +57,10 @@ export interface IRentalInvoiceRepository {
    * Production: row-level lock; tests: in-memory mutex keyed by invoice id.
    */
   lockForPaymentCommitment(id: RentalInvoiceId): Promise<void>;
+  /**
+   * Holds the invoice until the transaction ends, so editing and issuing it
+   * happen one after another and the books match the bill. Call it before
+   * reading the invoice. Does nothing when the invoice does not exist.
+   */
+  lockForChange(id: RentalInvoiceId): Promise<void>;
 }

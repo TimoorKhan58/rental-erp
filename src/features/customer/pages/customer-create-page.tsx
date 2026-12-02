@@ -5,6 +5,7 @@ import { UserPlusIcon } from "lucide-react";
 import { PageContainer } from "@/components/layout";
 import { AppBreadcrumb } from "@/components/design-system/navigation";
 import { ROUTES } from "@/config/routes";
+import { useSaveOnce } from "@/hooks/use-save-once";
 import { useCreateCustomer } from "../hooks";
 import { CustomerForm } from "../forms";
 import { toCreateCustomerPayload } from "../mappers";
@@ -13,10 +14,10 @@ import type { CreateCustomerFormValues } from "../schemas";
 export function CustomerCreatePage() {
   const router = useRouter();
   const createMutation = useCreateCustomer();
+  const saveOnce = useSaveOnce((id) => router.push(ROUTES.customerDetail(id)));
 
   const handleSubmit = async (values: CreateCustomerFormValues) => {
-    const customer = await createMutation.mutateAsync(toCreateCustomerPayload(values));
-    router.push(ROUTES.customerDetail(customer.id));
+    await saveOnce((id) => createMutation.mutateAsync({ ...toCreateCustomerPayload(values), id }));
   };
 
   return (

@@ -72,6 +72,26 @@ function toDto(row: AdvanceRow): AdvanceDto {
 }
 
 /**
+ * Holds these advances until the transaction ends, so using, cancelling and
+ * refunding one happen one after another. Call it before reading them.
+ */
+async function lockAdvance(tx: Prisma.TransactionClient, id: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM "advances" WHERE id = ${id}::uuid FOR UPDATE`;
+}
+
+async function lockOrderAdvances(
+  tx: Prisma.TransactionClient,
+  rentalOrderId: string,
+): Promise<void> {
+  await tx.$queryRaw`
+    SELECT id FROM "advances" WHERE "rentalOrderId" = ${rentalOrderId}::uuid ORDER BY id FOR UPDATE
+  `;
+}
+
+/** Somebody else used, cancelled or refunded the advance in the meantime. */
+class AdvanceNoLongerAvailableError extends Error {}
+
+/**
  * Money a customer pays before the rental is billed.
  *
  *   take an advance    Dr Cash/Bank  Cr Customer Advances (not income yet)
@@ -238,6 +258,7 @@ export class AdvanceService {
 
     return runWithRepositoryUnitOfWork(this.deps, async (context) => {
       const { tx } = context;
+      await lockAdvance(tx, id);
       const existing = await tx.advance.findUnique({
         where: { id },
         include: ADVANCE_INCLUDE,
@@ -309,6 +330,7 @@ export class AdvanceService {
 
     return runWithRepositoryUnitOfWork(this.deps, async (context) => {
       const { tx } = context;
+      await lockOrderAdvances(tx, rentalOrderId);
       const rows = await tx.advance.findMany({
         where: { rentalOrderId, status: "ACTIVE" },
         orderBy: { createdAt: "asc" },
@@ -389,7 +411,8 @@ export class AdvanceService {
    * Uses the order's advances to pay this invoice, oldest first, up to the
    * invoice balance. Each use is a normal payment on the invoice (so the
    * balance, status and books all update the usual way) linked to its advance.
-   * Safe to call again: it only uses what is still unused and still owed.
+   * Safe to call again, also at the same moment: an advance is checked again
+   * under a lock just before it is used, so it is never used twice.
    */
   async applyToInvoice(invoiceId: string): Promise<ApplyAdvancesResultDto> {
     const { id } = parseRequest(AdvanceIdSchema, { id: invoiceId });
@@ -449,6 +472,14 @@ export class AdvanceService {
 
       try {
         await runWithRepositoryUnitOfWork(this.deps, async ({ tx }) => {
+          await lockAdvance(tx, advance.id);
+          const row = await tx.advance.findUnique({
+            where: { id: advance.id },
+            include: ADVANCE_INCLUDE,
+          });
+          if (row === null || toDto(row).remainingAmount < amount) {
+            throw new AdvanceNoLongerAvailableError();
+          }
           await tx.advanceApplication.create({
             data: { advanceId: advance.id, paymentId: payment.id, amount },
           });
@@ -456,6 +487,9 @@ export class AdvanceService {
         await paymentServices.postPayment.execute({ id: payment.id });
       } catch (error) {
         await this.undoUnpostedApplication(paymentServices, payment.id);
+        if (error instanceof AdvanceNoLongerAvailableError) {
+          continue;
+        }
         throw error;
       }
 

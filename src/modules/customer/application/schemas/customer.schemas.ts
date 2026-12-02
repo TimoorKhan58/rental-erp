@@ -19,6 +19,11 @@ export const CustomerIdParamSchema = z.object({
 });
 
 export const CreateCustomerSchema = z.object({
+  /**
+   * The new customer's id, chosen by the form. Sending the same id again (a
+   * double click, or a retry after a lost reply) returns the saved customer.
+   */
+  id: UUIDSchema.optional(),
   customerCode: TrimmedStringSchema.max(50).optional(),
   name: NonEmptyStringSchema.max(200),
   phone: PhoneSchema,

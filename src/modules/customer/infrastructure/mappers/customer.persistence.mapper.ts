@@ -38,6 +38,7 @@ export function toCustomerDomain(record: {
 
 export function toCustomerCreateInput(data: CreateCustomerData) {
   return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
     customerCode: data.customerCode,
     name: data.name,
     phone: data.phone,

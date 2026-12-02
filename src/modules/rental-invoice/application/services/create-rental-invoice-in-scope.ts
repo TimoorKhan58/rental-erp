@@ -33,7 +33,7 @@ export async function createRentalInvoiceInWriteScope(
 
   if (activeInvoice !== null) {
     throw new ConflictError({
-      message: "An active invoice already exists for this rental order",
+      message: `This order already has invoice ${activeInvoice.invoiceNumber}. Check its charges.`,
       details: {
         invoiceId: activeInvoice.id,
         invoiceNumber: activeInvoice.invoiceNumber,

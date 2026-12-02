@@ -17,7 +17,7 @@ import {
   PrinterIcon,
   XIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { SectionCard } from "@/components/design-system/card";
 import { AppButton } from "@/components/design-system/button";
@@ -68,6 +68,17 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
   const { canCreate: canCreatePayment } = usePaymentPermissions();
   const orderAdvances = useOrderAdvances(invoice?.rentalOrderId ?? "", canCreatePayment);
   const applyAdvances = useApplyAdvances();
+  // A double click lands before the button can switch itself off.
+  const applyingAdvances = useRef(false);
+  const applyAdvanceOnce = (id: string) => {
+    if (applyingAdvances.current) return;
+    applyingAdvances.current = true;
+    applyAdvances.mutate(id, {
+      onSettled: () => {
+        applyingAdvances.current = false;
+      },
+    });
+  };
   const { rentalOrderLabelById } = useRentalInvoiceFilterOptions();
   const { data: customer } = useCustomer(invoice?.customerId ?? "");
   const { organizationName } = useOrganizationName();
@@ -170,7 +181,7 @@ export function RentalInvoiceDetailPage({ invoiceId }: RentalInvoiceDetailPagePr
               <AppButton
                 variant="outline"
                 loading={applyAdvances.isPending}
-                onClick={() => applyAdvances.mutate(invoice.id)}
+                onClick={() => applyAdvanceOnce(invoice.id)}
               >
                 Use advance ({formatCurrency(heldAdvance)})
               </AppButton>
