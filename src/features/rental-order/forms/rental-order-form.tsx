@@ -251,7 +251,7 @@ function CreateRentalOrderForm({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [formId]);
 
-  const submitLabel = bookInAdvance ? "Create and confirm" : "Create order";
+  const submitLabel = bookInAdvance ? "Confirm and hold stock" : "Save as draft";
 
   return (
     <>
@@ -346,8 +346,8 @@ function CreateRentalOrderForm({
               <SwitchField
                 control={form.control}
                 name="bookInAdvance"
-                label="Confirm now"
-                description="Turn on when the customer has agreed: the order is confirmed and its dates are held. Leave off to save a draft."
+                label="Confirm and hold stock"
+                description="Turn on when the customer has agreed: the order is confirmed and the items you have are kept aside for it. Anything short can be hired from a supplier on the order page. Leave off to save a draft."
               />
             </CardContent>
           </Card>

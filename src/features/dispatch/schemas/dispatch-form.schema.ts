@@ -39,6 +39,8 @@ export const createDispatchFormSchema = z
     driverPhone: optionalTextSchema(30),
     deliveryAddress: z.string().trim().min(1, "Delivery address is required").max(500),
     remarks: optionalTextSchema(500),
+    /** Mark it as sent in the same save (quick flows). */
+    sendNow: z.boolean().optional(),
     items: z.array(lineItemSchema).min(1, "At least one line item is required"),
   })
   .superRefine((data, ctx) => {

@@ -228,3 +228,25 @@ export function computePriorSourceReturnedByItem(
 
   return totals;
 }
+
+/** Every item that came back checked as good (quick flows: "everything came back fine"). */
+export function toAllGoodInspectPayload(returnRecord: ReturnResponse): InspectReturnPayload {
+  const values = toInspectFormValues(returnRecord);
+  return toInspectReturnPayload({
+    items: values.items.map((item) => ({
+      ...item,
+      goodQuantity: item.returnedQuantity,
+      damagedQuantity: 0,
+      lostQuantity: 0,
+      missingQuantity: 0,
+      ownedGoodQuantity: item.requiresSourceCondition ? (item.ownedQuantity ?? 0) : item.ownedGoodQuantity,
+      ownedDamagedQuantity: item.requiresSourceCondition ? 0 : item.ownedDamagedQuantity,
+      ownedLostQuantity: item.requiresSourceCondition ? 0 : item.ownedLostQuantity,
+      externalGoodQuantity: item.requiresSourceCondition
+        ? (item.externalQuantity ?? 0)
+        : item.externalGoodQuantity,
+      externalDamagedQuantity: item.requiresSourceCondition ? 0 : item.externalDamagedQuantity,
+      externalLostQuantity: item.requiresSourceCondition ? 0 : item.externalLostQuantity,
+    })),
+  });
+}

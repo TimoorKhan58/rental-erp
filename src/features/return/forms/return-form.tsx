@@ -11,6 +11,7 @@ import { AppForm } from "@/components/forms";
 import {
   DatePickerField,
   SelectField,
+  SwitchField,
   TextAreaField,
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
@@ -60,6 +61,7 @@ const createDefaults: CreateReturnFormValues = {
   dispatchId: "",
   returnDate: calendarDayToIso(new Date()),
   remarks: "",
+  allGood: true,
   items: [{ rentalOrderItemId: "", dispatchItemId: "", quantity: 1, notes: "" }],
 };
 
@@ -99,6 +101,7 @@ function CreateReturnForm({
 
   const rentalOrderId = form.watch("rentalOrderId");
   const dispatchId = form.watch("dispatchId");
+  const allGood = form.watch("allGood");
   const { data: dispatch } = useDispatch(dispatchId);
   const { data: rentalOrder } = useRentalOrder(rentalOrderId);
   const { data: priorReturns } = useReturnsByDispatch(dispatchId);
@@ -135,7 +138,9 @@ function CreateReturnForm({
     const stillValid = dispatchOptionsForOrder.some((option) => option.id === currentDispatchId);
 
     if (!stillValid) {
-      form.setValue("dispatchId", "");
+      // Only one delivery went out: that is the one coming back.
+      const only = dispatchOptionsForOrder.length === 1 ? dispatchOptionsForOrder[0]!.id : "";
+      form.setValue("dispatchId", only, { shouldValidate: Boolean(only) });
     }
   }, [rentalOrderId, orderDispatches.isSuccess, dispatchOptionsForOrder, form]);
 
@@ -221,6 +226,13 @@ function CreateReturnForm({
             label="Remarks"
             className="md:col-span-2"
           />
+          <SwitchField
+            control={form.control}
+            name="allGood"
+            label="Everything came back in good condition"
+            description="Checks every item as good and finishes the return in the same save. Turn off if something is damaged or missing: you can then count them on the next screen."
+            className="md:col-span-2"
+          />
         </div>
       </SectionCard>
 
@@ -233,7 +245,7 @@ function CreateReturnForm({
           Cancel
         </AppButton>
         <AppButton type="submit" loading={isSubmitting}>
-          Receive back
+          {allGood ? "Receive and finish" : "Receive back"}
         </AppButton>
       </div>
     </AppForm>

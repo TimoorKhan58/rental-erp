@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAYMENT_METHODS } from "@/features/payment/types";
 
 const optionalAmount = z
   .number({ message: "Enter a valid amount" })
@@ -34,4 +35,22 @@ export const DEFAULT_GENERATE_INVOICE_CHARGES: GenerateInvoiceChargesFormValues 
   labourCharges: 0,
   taxAmount: 0,
   conditionCharges: [],
+};
+
+/** Making the invoice: the charges, plus sending it and taking the payment in the same save (quick flows). */
+export const generateInvoiceFormSchema = generateInvoiceChargesFormSchema.extend({
+  issueNow: z.boolean(),
+  payNow: z.enum(["NONE", "FULL", "PART"]),
+  payMethod: z.enum(PAYMENT_METHODS),
+  payAmount: optionalAmount,
+});
+
+export type GenerateInvoiceFormValues = z.infer<typeof generateInvoiceFormSchema>;
+
+export const DEFAULT_GENERATE_INVOICE: GenerateInvoiceFormValues = {
+  ...DEFAULT_GENERATE_INVOICE_CHARGES,
+  issueNow: true,
+  payNow: "NONE",
+  payMethod: "CASH",
+  payAmount: 0,
 };
