@@ -3,35 +3,40 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeftIcon,
-  CheckIcon,
-  PackageIcon,
+  ArrowUpRightIcon,
+  MailIcon,
   PencilIcon,
+  PhoneIcon,
+  WarehouseIcon,
   XIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { PageContainer, PageHeader } from "@/components/layout";
-import { SectionCard, MetricCard } from "@/components/design-system/card";
+import { SectionCard } from "@/components/design-system/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { NextStepCard } from "@/components/shared";
 import { SupplierPaymentsSection } from "../components/supplier-payments-section";
 import { ProcurementInventoryImpactSection } from "../components/procurement-inventory-impact-section";
+import { ProcurementAuditSection } from "../components/procurement-detail-sections";
+import { ProcurementProgress } from "../components/procurement-progress";
+import { ProcurementItemsList } from "../components/procurement-items-list";
+import { useSupplierPaymentPermissions } from "../hooks/use-supplier-payment";
 import {
-  ProcurementAccountingSection,
-  ProcurementAuditSection,
-} from "../components/procurement-detail-sections";
+  deliveryDaysLate,
+  getPurchaseNextStep,
+  receivedCount,
+} from "../mappers/procurement-progress.mapper";
 import { AppButton } from "@/components/design-system/button";
 import { LoadingState } from "@/components/feedback";
 import { ROUTES } from "@/config/routes";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDate, pluralWord } from "@/lib/utils";
 import { useSupplier } from "@/features/supplier/hooks";
 import { useWarehouse } from "@/features/warehouse/hooks";
 import {
-  calculateLineSubtotal,
   canApproveProcurement,
   canCancelProcurement,
   canEditProcurement,
   canReceiveProcurement,
-  getRemainingQuantity,
-  STATUS_LABELS,
 } from "../mappers";
 import {
   useProcurement,
@@ -40,7 +45,6 @@ import {
   useProcurementRelatedData,
 } from "../hooks";
 import { ProcurementStatusBadge } from "../components/procurement-status-badge";
-import { ProcurementStatusTimeline } from "../components/procurement-status-timeline";
 import { ApproveProcurementDialog } from "../dialogs/approve-procurement-dialog";
 import { CancelProcurementDialog } from "../dialogs/cancel-procurement-dialog";
 import { ReceiveProcurementDialog } from "../dialogs/receive-procurement-dialog";
@@ -49,24 +53,12 @@ type ProcurementDetailPageProps = {
   procurementId: string;
 };
 
-function DetailField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number | null | undefined;
-}) {
-  const display =
-    value === null || value === undefined || (typeof value === "string" && !value.trim())
-      ? "—"
-      : String(value);
-
+/** One fact in the summary row: a small label over its value. */
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1">
-      <dt className="text-xs font-medium text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="text-sm">{display}</dd>
+    <div className="min-w-0 space-y-0.5">
+      <dt className="text-[length:var(--text-small)] text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium text-foreground">{children}</dd>
     </div>
   );
 }
@@ -84,6 +76,8 @@ export function ProcurementDetailPage({ procurementId }: ProcurementDetailPagePr
   const [approveOpen, setApproveOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const { canCreate: canCreatePayment } = useSupplierPaymentPermissions();
 
   if (isLoading) {
     return (
@@ -118,17 +112,29 @@ export function ProcurementDetailPage({ procurementId }: ProcurementDetailPagePr
   }
 
   const orderTotal = procurement.orderTotal;
-  const totalReceived = procurement.items.reduce(
-    (sum, item) => sum + item.receivedQuantity,
-    0,
-  );
-  const totalOrdered = procurement.items.reduce((sum, item) => sum + item.quantity, 0);
+  const { received, ordered } = receivedCount(procurement.items);
+  const nextStep = getPurchaseNextStep(procurement);
+  const lateDays = deliveryDaysLate(procurement);
+  const supplierName = (
+    supplier?.name ??
+    supplierLabelById.get(procurement.supplierId) ??
+    procurement.supplierId
+  ).replace(/^.*? — /, "");
+  const warehouseName = warehouse?.name ?? warehouseLabelById.get(procurement.warehouseId) ?? "—";
+  const nextAllowed =
+    nextStep.action?.kind === "approve"
+      ? canApprove && canApproveProcurement(procurement.status)
+      : nextStep.action?.kind === "receive"
+        ? canReceive && canReceiveProcurement(procurement.status)
+        : nextStep.action?.kind === "pay"
+          ? canCreatePayment
+          : true;
 
   return (
-    <PageContainer>
+    <PageContainer className="space-y-6">
       <PageHeader
-        title={supplier?.name ?? (supplierLabelById.get(procurement.supplierId) ?? procurement.supplierId).replace(/^.*? — /, "")}
-        description={`Purchase ${procurement.poNumber} · ${STATUS_LABELS[procurement.status]}`}
+        title={supplierName}
+        description={`Purchase ${procurement.poNumber} · ordered ${formatDate(procurement.orderDate)}`}
         breadcrumbs={[
           { label: "Dashboard", href: ROUTES.dashboard },
           { label: "Purchases", href: ROUTES.procurements },
@@ -136,181 +142,189 @@ export function ProcurementDetailPage({ procurementId }: ProcurementDetailPagePr
         ]}
         actions={
           <>
-            <AppButton
-              variant="outline"
-              leftIcon={<ArrowLeftIcon className="size-4" aria-hidden="true" />}
-              render={<Link href={ROUTES.procurements} />}
-            >
-              Back
-            </AppButton>
             {canUpdate && canEditProcurement(procurement.status) ? (
               <AppButton
+                variant="outline"
                 leftIcon={<PencilIcon className="size-4" aria-hidden="true" />}
                 render={<Link href={ROUTES.procurementEdit(procurement.id)} />}
               >
                 Edit
               </AppButton>
             ) : null}
-            {canApprove && canApproveProcurement(procurement.status) ? (
-              <AppButton
-                variant="outline"
-                leftIcon={<CheckIcon className="size-4" aria-hidden="true" />}
-                onClick={() => setApproveOpen(true)}
-              >
-                Approve
-              </AppButton>
-            ) : null}
-            {canReceive && canReceiveProcurement(procurement.status) ? (
-              <AppButton
-                leftIcon={<PackageIcon className="size-4" aria-hidden="true" />}
-                onClick={() => setReceiveOpen(true)}
-              >
-                Receive goods
-              </AppButton>
-            ) : null}
             {canCancel && canCancelProcurement(procurement.status, procurement.items) ? (
               <AppButton
-                variant="destructive"
+                variant="outline"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                 leftIcon={<XIcon className="size-4" aria-hidden="true" />}
                 onClick={() => setCancelOpen(true)}
               >
-                Cancel
+                Cancel purchase
               </AppButton>
             ) : null}
           </>
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Order total" value={formatCurrency(orderTotal)} />
-        <MetricCard label="Paid" value={formatCurrency(procurement.paidAmount)} />
-        <MetricCard label="Still owed" value={formatCurrency(procurement.balance)} />
-        <MetricCard
-          label="Received"
-          value={`${totalReceived} / ${totalOrdered}`}
-          hint="Items arrived out of ordered"
-        />
-      </div>
+      {/*
+        One summary card, like an order's: where the purchase is, the one
+        thing to do next, and the few facts people check. The money used to be
+        shown three times and the facts were spread over seven cards.
+      */}
+      <Card className="overflow-hidden border-border">
+        <CardContent className="space-y-5 p-4 md:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <ProcurementStatusBadge status={procurement.status} />
+              {lateDays > 0 ? (
+                <span className="rounded-full bg-warning-muted px-2 py-0.5 text-xs font-medium text-warning-foreground">
+                  Delivery {lateDays} {pluralWord(lateDays, "day")} late
+                </span>
+              ) : null}
+            </div>
+            <div className="sm:text-right">
+              <p className="text-[length:var(--text-small)] text-muted-foreground">Order total</p>
+              <p className="font-heading text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
+                {formatCurrency(orderTotal)}
+              </p>
+              {procurement.status !== "CANCELLED" && procurement.status !== "DRAFT" && orderTotal > 0 ? (
+                <p className="text-[length:var(--text-small)] text-muted-foreground">
+                  {procurement.balance > 0 ? (
+                    <>
+                      <span className="font-medium text-foreground tabular-nums">
+                        {formatCurrency(procurement.balance)}
+                      </span>{" "}
+                      still owed
+                    </>
+                  ) : (
+                    <span className="font-medium text-success">Paid in full</span>
+                  )}
+                </p>
+              ) : null}
+            </div>
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <SectionCard title="Line items">
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full min-w-[640px] text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/40 text-left">
-                    <th className="px-3 py-2 font-medium" scope="col">Product</th>
-                    <th className="px-3 py-2 font-medium" scope="col">Ordered</th>
-                    <th className="px-3 py-2 font-medium" scope="col">Received</th>
-                    <th className="px-3 py-2 font-medium" scope="col">Remaining</th>
-                    <th className="px-3 py-2 font-medium text-right" scope="col">Unit cost</th>
-                    <th className="px-3 py-2 font-medium text-right" scope="col">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {procurement.items.map((item) => (
-                    <tr key={item.id} className="border-b last:border-b-0">
-                      <td className="px-3 py-2">
-                        <Link
-                          href={ROUTES.productDetail(item.productId)}
-                          className="text-primary hover:underline"
-                        >
-                          {productLabelById.get(item.productId) ?? item.productId}
-                        </Link>
-                      </td>
-                      <td className="px-3 py-2">{item.quantity}</td>
-                      <td className="px-3 py-2">{item.receivedQuantity}</td>
-                      <td className="px-3 py-2">{getRemainingQuantity(item)}</td>
-                      <td className="px-3 py-2 text-right">{formatCurrency(item.unitCost)}</td>
-                      <td className="px-3 py-2 text-right font-medium">
-                        {formatCurrency(calculateLineSubtotal(item))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="bg-muted/20">
-                    <td colSpan={5} className="px-3 py-2 text-right font-medium">
-                      Order total
-                    </td>
-                    <td className="px-3 py-2 text-right font-semibold">
-                      {formatCurrency(orderTotal)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
+          <ProcurementProgress procurement={procurement} />
+
+          {procurement.status !== "CANCELLED" ? (
+            <NextStepCard
+              step={nextStep}
+              allowed={nextAllowed}
+              onAction={(kind) => {
+                if (kind === "approve") setApproveOpen(true);
+                else if (kind === "receive") setReceiveOpen(true);
+                else setPayOpen(true);
+              }}
+            />
+          ) : null}
+
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 lg:grid-cols-4">
+            <Fact label="Ordered">{formatDate(procurement.orderDate)}</Fact>
+            <Fact label="Expected">
+              {procurement.expectedDate ? (
+                <span className={lateDays > 0 ? "text-warning-foreground" : undefined}>
+                  {formatDate(procurement.expectedDate)}
+                </span>
+              ) : (
+                <span className="font-normal text-muted-foreground">Not set</span>
+              )}
+            </Fact>
+            <Fact label="Arrived">
+              <span className="tabular-nums">
+                {received.toLocaleString()} of {ordered.toLocaleString()}
+              </span>
+              <span className="mt-1.5 block h-1.5 max-w-40 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <span
+                  className="block h-full rounded-full bg-success"
+                  style={{ width: `${ordered > 0 ? Math.min(100, (received / ordered) * 100) : 0}%` }}
+                />
+              </span>
+            </Fact>
+            <Fact label="Delivers to">
+              {warehouse ? (
+                <Link href={ROUTES.warehouseDetail(warehouse.id)} className="hover:text-primary hover:underline">
+                  {warehouseName}
+                </Link>
+              ) : (
+                warehouseName
+              )}
+            </Fact>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <div className="app-grid">
+        <div className="min-w-0 space-y-6 sm:col-span-6 lg:col-span-8">
+          <SectionCard
+            title="Items"
+            description={`${procurement.items.length} ${pluralWord(procurement.items.length, "product")} · ${ordered.toLocaleString()} ${pluralWord(ordered, "item")}`}
+          >
+            <ProcurementItemsList procurement={procurement} productLabelById={productLabelById} />
+          </SectionCard>
+
+          <SupplierPaymentsSection
+            procurement={procurement}
+            recordOpen={payOpen}
+            onRecordOpenChange={setPayOpen}
+          />
+
+          <ProcurementInventoryImpactSection procurement={procurement} />
+        </div>
+
+        <div className="min-w-0 space-y-6 sm:col-span-6 lg:col-span-4">
+          <SectionCard
+            title="Supplier"
+            actions={
+              supplier ? (
+                <AppButton
+                  variant="ghost"
+                  size="sm"
+                  rightIcon={<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />}
+                  render={<Link href={ROUTES.supplierDetail(supplier.id)} />}
+                >
+                  Open
+                </AppButton>
+              ) : null
+            }
+          >
+            <div className="space-y-2 text-sm">
+              <p className="font-medium">{supplierName}</p>
+              {supplier?.phone ? (
+                <a
+                  href={`tel:${supplier.phone}`}
+                  className="flex items-center gap-2 text-foreground hover:text-primary hover:underline"
+                >
+                  <PhoneIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                  {supplier.phone}
+                </a>
+              ) : null}
+              {supplier?.email ? (
+                <a
+                  href={`mailto:${supplier.email}`}
+                  className="flex items-center gap-2 break-all text-foreground hover:text-primary hover:underline"
+                >
+                  <MailIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {supplier.email}
+                </a>
+              ) : null}
+              {supplier?.address ? <p className="text-muted-foreground">{supplier.address}</p> : null}
             </div>
           </SectionCard>
 
-          <ProcurementInventoryImpactSection procurement={procurement} />
-
-          <ProcurementAccountingSection />
-        </div>
-
-        <div className="space-y-6">
-          <SectionCard
-            title="Where it is now"
-            actions={<ProcurementStatusBadge status={procurement.status} />}
-          >
-            <ProcurementStatusTimeline status={procurement.status} />
+          <SectionCard title="Delivers to">
+            <div className="space-y-1 text-sm">
+              <p className="flex items-center gap-2 font-medium">
+                <WarehouseIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {warehouseName}
+              </p>
+              {warehouse?.address ? <p className="text-muted-foreground">{warehouse.address}</p> : null}
+            </div>
           </SectionCard>
 
-          <SupplierPaymentsSection procurement={procurement} />
-
-          <SectionCard title="Order details">
-            <dl className="space-y-4">
-              <DetailField label="Order date" value={formatDate(procurement.orderDate)} />
-              <DetailField
-                label="Expected date"
-                value={procurement.expectedDate ? formatDate(procurement.expectedDate) : null}
-              />
-              <DetailField label="Remarks" value={procurement.remarks} />
-            </dl>
-          </SectionCard>
-
-          <SectionCard title="Supplier">
-            <dl className="space-y-4">
-              <DetailField label="Name" value={supplier?.name ?? supplierLabelById.get(procurement.supplierId)} />
-              <DetailField label="Phone" value={supplier?.phone} />
-              <DetailField label="Email" value={supplier?.email} />
-            </dl>
-            {supplier ? (
-              <AppButton
-                className="mt-4"
-                variant="outline"
-                size="sm"
-                render={<Link href={ROUTES.supplierDetail(supplier.id)} />}
-              >
-                View supplier
-              </AppButton>
-            ) : null}
-          </SectionCard>
-
-          <SectionCard title="Goes to">
-            <dl className="space-y-4">
-              <DetailField label="Warehouse" value={warehouse?.name ?? warehouseLabelById.get(procurement.warehouseId)} />
-              <DetailField label="Address" value={warehouse?.address} />
-            </dl>
-            {warehouse ? (
-              <AppButton
-                className="mt-4"
-                variant="outline"
-                size="sm"
-                render={<Link href={ROUTES.warehouseDetail(warehouse.id)} />}
-              >
-                View warehouse
-              </AppButton>
-            ) : null}
-          </SectionCard>
-
-          <SectionCard title="History">
-            <dl className="space-y-4">
-              <DetailField label="Created" value={formatDateTime(procurement.createdAt)} />
-              <DetailField label="Last updated" value={formatDateTime(procurement.updatedAt)} />
-            </dl>
-          </SectionCard>
-
-          
+          {procurement.remarks?.trim() ? (
+            <SectionCard title="Notes">
+              <p className="text-sm whitespace-pre-line text-muted-foreground">{procurement.remarks}</p>
+            </SectionCard>
+          ) : null}
 
           <ProcurementAuditSection
             procurementId={procurement.id}
@@ -318,6 +332,7 @@ export function ProcurementDetailPage({ procurementId }: ProcurementDetailPagePr
             auditTotal={relatedData.auditTotal}
             canReadAudit={relatedData.permissions.canReadAudit}
             isLoading={relatedData.isLoading}
+            createdAt={procurement.createdAt}
           />
         </div>
       </div>
