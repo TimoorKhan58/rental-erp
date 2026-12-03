@@ -6,8 +6,7 @@ import { RentalOrderCreatePage } from "./rental-order-create-page";
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   create: vi.fn(),
-  confirm: vi.fn(),
-  warning: vi.fn(),
+  confirmAndHold: vi.fn(),
   formError: vi.fn(),
   bookInAdvance: true,
 }));
@@ -16,16 +15,15 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push }),
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("sonner", () => ({ toast: { warning: mocks.warning } }));
 vi.mock("@/components/layout", () => ({
   PageContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   PageHeader: () => null,
 }));
 vi.mock("../hooks", () => ({
   useCreateRentalOrder: () => ({ mutateAsync: mocks.create, isPending: false }),
-  useConfirmRentalOrder: () => ({ mutateAsync: mocks.confirm, isPending: false }),
-  useRentalOrderPermissions: () => ({ canConfirm: true }),
+  useRentalOrderPermissions: () => ({ canConfirm: true, canReserve: true }),
 }));
+vi.mock("../hooks/use-confirm-and-hold", () => ({ useConfirmAndHold: () => mocks.confirmAndHold }));
 vi.mock("../mappers", () => ({ toCreateRentalOrderPayload: (values: unknown) => values }));
 vi.mock("../forms", () => ({
   RentalOrderForm: ({ onSubmit }: { onSubmit: (values: unknown) => Promise<void> }) => (
@@ -38,12 +36,12 @@ vi.mock("../forms", () => ({
   ),
 }));
 
-describe("New order: create, then confirm", () => {
+describe("New order: create, then confirm and hold stock", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.bookInAdvance = true;
     mocks.create.mockResolvedValue({ id: "order-1", orderNumber: "RO-00001" });
-    mocks.confirm.mockResolvedValue({ id: "order-1" });
+    mocks.confirmAndHold.mockResolvedValue(undefined);
   });
 
   const save = () => {
@@ -51,21 +49,22 @@ describe("New order: create, then confirm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
   };
 
-  it("opens the saved order, with a warning, when confirming it fails", async () => {
-    mocks.confirm.mockRejectedValue(new Error("not enough stock"));
+  it("confirms and holds the stock, then opens the order", async () => {
     save();
-
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/rental-orders/order-1"));
-    expect(mocks.warning).toHaveBeenCalledWith(expect.stringContaining("RO-00001"), expect.anything());
-    expect(mocks.formError).not.toHaveBeenCalled();
+    expect(mocks.confirmAndHold).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "order-1" }),
+      { hold: true },
+    );
     expect(mocks.create).toHaveBeenCalledTimes(1);
+    expect(mocks.formError).not.toHaveBeenCalled();
   });
 
-  it("opens the order without a warning when both work", async () => {
+  it("saves a draft without confirming", async () => {
+    mocks.bookInAdvance = false;
     save();
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/rental-orders/order-1"));
-    expect(mocks.confirm).toHaveBeenCalledWith("order-1");
-    expect(mocks.warning).not.toHaveBeenCalled();
+    expect(mocks.confirmAndHold).not.toHaveBeenCalled();
   });
 
   it("sends the same id again when a save is retried", async () => {
@@ -88,7 +87,7 @@ describe("New order: create, then confirm", () => {
     );
     save();
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/rental-orders/order-9"));
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.confirmAndHold).not.toHaveBeenCalled();
     expect(mocks.formError).not.toHaveBeenCalled();
   });
 
@@ -97,6 +96,6 @@ describe("New order: create, then confirm", () => {
     save();
     await waitFor(() => expect(mocks.formError).toHaveBeenCalled());
     expect(mocks.push).not.toHaveBeenCalled();
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.confirmAndHold).not.toHaveBeenCalled();
   });
 });

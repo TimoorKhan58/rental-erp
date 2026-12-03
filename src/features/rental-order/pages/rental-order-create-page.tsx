@@ -1,16 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
 import { PageContainer, PageHeader } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
 import { newUuid } from "@/lib/utils/new-uuid";
-import {
-  useConfirmRentalOrder,
-  useCreateRentalOrder,
-  useRentalOrderPermissions,
-} from "../hooks";
+import { useCreateRentalOrder, useRentalOrderPermissions } from "../hooks";
+import { useConfirmAndHold } from "../hooks/use-confirm-and-hold";
 import { RentalOrderForm } from "../forms";
 import { toCreateRentalOrderPayload } from "../mappers";
 import type { CreateRentalOrderFormValues } from "../schemas";
@@ -26,8 +22,9 @@ export function RentalOrderCreatePage() {
   // "New order" on a customer page starts with that customer (R4).
   const customerId = useSearchParams().get("customerId") ?? undefined;
   const createMutation = useCreateRentalOrder();
-  const confirmMutation = useConfirmRentalOrder();
-  const { canConfirm } = useRentalOrderPermissions();
+  const confirmAndHold = useConfirmAndHold();
+  const { canConfirm, canReserve } = useRentalOrderPermissions();
+  const [finishing, setFinishing] = useState(false);
 
   const orderId = useRef<string | null>(null);
 
@@ -51,23 +48,17 @@ export function RentalOrderCreatePage() {
       return;
     }
 
+    // Confirm and keep the stock aside in the same save (quick flows). It
+    // never sends the person back to the form: the order is already saved.
     if (values.bookInAdvance && canConfirm) {
-      try {
-        await confirmMutation.mutateAsync(order.id);
-      } catch {
-        // The order is already saved, so never go back to the form: saving
-        // again there made a second order. Its own page has Confirm order.
-        toast.warning(
-          `Order ${order.orderNumber} is saved, but confirming it did not finish. Check it here and confirm it if needed.`,
-          { duration: 10_000 },
-        );
-      }
+      setFinishing(true);
+      await confirmAndHold(order, { hold: canReserve });
     }
 
     router.push(ROUTES.rentalOrderDetail(order.id));
   };
 
-  const isSubmitting = createMutation.isPending || confirmMutation.isPending;
+  const isSubmitting = createMutation.isPending || finishing;
 
   return (
     <PageContainer>

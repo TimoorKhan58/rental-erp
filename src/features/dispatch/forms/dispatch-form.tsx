@@ -8,6 +8,7 @@ import {
   ComboboxField,
   DatePickerField,
   SelectField,
+  SwitchField,
   TextAreaField,
   TextField,
 } from "@/components/design-system/form";
@@ -23,6 +24,7 @@ import {
 import { DELIVERY_METHOD_LABELS } from "../mappers";
 import { useDispatchFilterOptions } from "../hooks";
 import { useRentalOrder } from "@/features/rental-order/hooks";
+import { useCustomer } from "@/features/customer/hooks";
 import { useExternalRentals } from "@/features/external-rental/hooks";
 import { DispatchLineItemsField } from "./dispatch-line-items-field";
 import { calendarDayToIso } from "@/lib/utils/local-date";
@@ -63,6 +65,7 @@ const createDefaults: CreateDispatchFormValues = {
   driverPhone: "",
   deliveryAddress: "",
   remarks: "",
+  sendNow: true,
   items: [{ productId: "", rentalOrderItemId: "", quantity: 1, notes: "" }],
 };
 
@@ -108,6 +111,16 @@ function CreateDispatchForm({
 
   const rentalOrderId = form.watch("rentalOrderId");
   const { data: rentalOrder } = useRentalOrder(rentalOrderId);
+  const { data: customer } = useCustomer(rentalOrder?.customerId ?? "");
+  const sendNow = form.watch("sendNow");
+
+  // The customer's address is where it usually goes: fill it in when empty.
+  useEffect(() => {
+    if (customer?.address && !form.getValues("deliveryAddress")) {
+      form.setValue("deliveryAddress", customer.address, { shouldValidate: true });
+    }
+  }, [customer?.address, form]);
+
   // Items hired from a supplier for this order can go out too (QA H3: the
   // screen only offered your own reserved stock).
   const { data: hireIns, isLoading: hireInsLoading } = useExternalRentals({
@@ -184,6 +197,13 @@ function CreateDispatchForm({
             label="Remarks"
             className="md:col-span-2"
           />
+          <SwitchField
+            control={form.control}
+            name="sendNow"
+            label="The items are leaving now"
+            description="Marks the dispatch as sent in the same save. Turn off to prepare it now and send it later."
+            className="md:col-span-2"
+          />
         </div>
       </SectionCard>
 
@@ -196,7 +216,7 @@ function CreateDispatchForm({
           Cancel
         </AppButton>
         <AppButton type="submit" loading={isSubmitting}>
-          Send out
+          {sendNow ? "Send now" : "Save for later"}
         </AppButton>
       </div>
     </AppForm>

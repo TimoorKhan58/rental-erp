@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { AppModal } from "@/components/design-system/modal";
 import { AppForm } from "@/components/forms";
-import { CurrencyField } from "@/components/design-system/form";
+import { CurrencyField, SelectField, SwitchField } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { LoadingState } from "@/components/feedback";
 import { ROUTES } from "@/config/routes";
@@ -17,11 +17,18 @@ import { useRentalOrder } from "@/features/rental-order/hooks";
 import { getReturns } from "@/features/return/services";
 import { getProducts } from "@/features/product/services";
 import {
-  DEFAULT_GENERATE_INVOICE_CHARGES,
-  generateInvoiceChargesFormSchema,
-  type GenerateInvoiceChargesFormValues,
+  DEFAULT_GENERATE_INVOICE,
+  generateInvoiceFormSchema,
+  type GenerateInvoiceFormValues,
 } from "../schemas/generate-invoice-charges-form.schema";
-import { useGenerateRentalInvoiceFromOrder } from "../hooks";
+import { useGenerateRentalInvoiceFromOrder, useRentalInvoicePermissions } from "../hooks";
+import { useBillNow } from "../hooks/use-bill-now";
+import { generateRentalInvoiceFromOrder } from "../services/rental-invoice.service";
+import { usePaymentPermissions } from "@/features/payment/hooks";
+import { METHOD_LABELS } from "@/features/payment/mappers";
+import { PAYMENT_METHODS } from "@/features/payment/types";
+import { newUuid } from "@/lib/utils/new-uuid";
+import { toast } from "sonner";
 import { fetchAllPages } from "@/lib/api/fetch-all-pages";
 
 function getExistingInvoiceId(error: unknown): string | null {
@@ -42,6 +49,12 @@ export function GenerateRentalInvoiceDialog({
 }: GenerateRentalInvoiceDialogProps) {
   const router = useRouter();
   const generateInvoice = useGenerateRentalInvoiceFromOrder();
+  const billNow = useBillNow();
+  const { canIssue } = useRentalInvoicePermissions();
+  const { canCreate: canTakePayment, canPost: canPostPayment } = usePaymentPermissions();
+  const [finishing, setFinishing] = useState(false);
+  // One payment id per open window, so a repeat save cannot pay twice.
+  const paymentId = useRef(newUuid());
   // A double click lands before the button can switch itself off.
   const saving = useRef(false);
   const orderQuery = useRentalOrder(open ? rentalOrderId : "");
@@ -135,9 +148,9 @@ export function GenerateRentalInvoiceDialog({
       );
   }, [orderQuery.data, productsQuery.data, returnsQuery.data]);
 
-  const form = useForm<GenerateInvoiceChargesFormValues>({
-    resolver: zodResolver(generateInvoiceChargesFormSchema),
-    defaultValues: DEFAULT_GENERATE_INVOICE_CHARGES,
+  const form = useForm<GenerateInvoiceFormValues>({
+    resolver: zodResolver(generateInvoiceFormSchema),
+    defaultValues: DEFAULT_GENERATE_INVOICE,
   });
 
   useEffect(() => {
@@ -146,16 +159,63 @@ export function GenerateRentalInvoiceDialog({
     }
 
     form.reset({
-      ...DEFAULT_GENERATE_INVOICE_CHARGES,
+      ...DEFAULT_GENERATE_INVOICE,
+      issueNow: canIssue,
       conditionCharges,
     });
-  }, [open, conditionCharges, form]);
+  }, [open, conditionCharges, form, canIssue]);
 
-  const handleSubmit = async (values: GenerateInvoiceChargesFormValues) => {
+  const issueNow = form.watch("issueNow");
+  const payNow = form.watch("payNow");
+
+  const handleSubmit = async (values: GenerateInvoiceFormValues) => {
     if (saving.current) {
       return;
     }
     saving.current = true;
+
+    const charges = {
+      rentalOrderId,
+      deliveryCharges: values.deliveryCharges,
+      labourCharges: values.labourCharges,
+      taxAmount: values.taxAmount,
+      conditionChargeOverrides: values.conditionCharges.map((item) => ({
+        rentalOrderItemId: item.rentalOrderItemId,
+        damageUnitPrice: item.damagedQuantity > 0 ? item.damageUnitPrice : undefined,
+        lossUnitPrice: item.lostQuantity > 0 ? item.lossUnitPrice : undefined,
+      })),
+    };
+
+    // Make, send and take the payment in one save (quick flows); the invoice
+    // page opens at the end, with its print buttons.
+    if (values.issueNow && canIssue) {
+      setFinishing(true);
+      let invoiceId: string | null = null;
+      try {
+        const invoice = await generateRentalInvoiceFromOrder(charges);
+        invoiceId = invoice.id;
+        await billNow(invoice, {
+          issue: true,
+          pay: canTakePayment ? values.payNow : "NONE",
+          method: values.payMethod,
+          amount: values.payAmount,
+          paymentId: paymentId.current,
+          canPost: canPostPayment,
+        });
+      } catch (error) {
+        // Already made (perhaps by an earlier try): open that invoice.
+        invoiceId = getExistingInvoiceId(error);
+        toast.error(error instanceof Error ? error.message : "The invoice could not be made.");
+      } finally {
+        saving.current = false;
+        setFinishing(false);
+      }
+      if (invoiceId !== null) {
+        onOpenChange(false);
+        router.push(ROUTES.rentalInvoiceDetail(invoiceId));
+      }
+      return;
+    }
 
     try {
       await generateInvoice.mutateAsync({
@@ -193,7 +253,7 @@ export function GenerateRentalInvoiceDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Generate customer invoice"
-      description="Creates a draft invoice for a Completed rental order. Rental is billed separately. A broken item uses its 'Charge if broken' price (or its replacement price if none is set); a lost item uses its replacement price. You can change either here. Missing items from completed returns are listed with no charge until converted to loss."
+      description="Makes the customer's invoice for this finished order. A broken item uses its 'Charge if broken' price (or its replacement price if none is set); a lost item uses its replacement price. You can change either here. Missing items from completed returns are listed with no charge until converted to loss."
       size="lg"
     >
       {isLoading ? (
@@ -278,6 +338,45 @@ export function GenerateRentalInvoiceDialog({
             label="Tax (optional)"
           />
 
+          {canIssue ? (
+            <div className="space-y-3 rounded-lg border border-border/60 p-4">
+              <SwitchField
+                control={form.control}
+                name="issueNow"
+                label="Send invoice now"
+                description="Issues it straight away. Turn off to keep a draft you can still change."
+              />
+              {issueNow && canTakePayment ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <SelectField
+                    control={form.control}
+                    name="payNow"
+                    label="Payment now"
+                    options={[
+                      { value: "NONE", label: "No payment now" },
+                      { value: "FULL", label: "Paid in full" },
+                      { value: "PART", label: "Paid part" },
+                    ]}
+                  />
+                  {payNow !== "NONE" ? (
+                    <SelectField
+                      control={form.control}
+                      name="payMethod"
+                      label="Paid by"
+                      options={PAYMENT_METHODS.map((method) => ({
+                        value: method,
+                        label: METHOD_LABELS[method],
+                      }))}
+                    />
+                  ) : null}
+                  {payNow === "PART" ? (
+                    <CurrencyField control={form.control} name="payAmount" label="Amount paid" />
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="flex justify-end gap-2 pt-2">
             <AppButton
               type="button"
@@ -286,8 +385,12 @@ export function GenerateRentalInvoiceDialog({
             >
               Cancel
             </AppButton>
-            <AppButton type="submit" loading={generateInvoice.isPending}>
-              Generate invoice
+            <AppButton type="submit" loading={generateInvoice.isPending || finishing}>
+              {!issueNow
+                ? "Save as draft"
+                : payNow === "NONE"
+                  ? "Make and send invoice"
+                  : "Send and record payment"}
             </AppButton>
           </div>
         </AppForm>

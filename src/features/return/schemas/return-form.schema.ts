@@ -112,6 +112,8 @@ export const createReturnFormSchema = z
     dispatchId: z.string().uuid("Select a dispatch"),
     returnDate: z.string().min(1, "Return date is required"),
     remarks: optionalTextSchema(500),
+    /** Check every item as good and finish the return in the same save (quick flows). */
+    allGood: z.boolean().optional(),
     items: z.array(lineItemSchema).min(1, "At least one returned item is required"),
   })
   .superRefine((data, ctx) => {
