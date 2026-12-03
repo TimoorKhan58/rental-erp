@@ -191,7 +191,11 @@ export function RentalOrderDetailPage({ orderId }: RentalOrderDetailPageProps) {
             </div>
           </div>
 
-          <RentalOrderProgress status={order.status} invoiceStatus={invoiceStatus} />
+          <RentalOrderProgress
+            status={order.status}
+            invoiceStatus={invoiceStatus}
+            late={nextStep.tone === "urgent"}
+          />
 
           <RentalOrderNextStep
             step={nextStep}
