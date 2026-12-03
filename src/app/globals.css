@@ -364,3 +364,83 @@ aside[data-auth-panel] {
     color: #000000;
   }
 }
+
+/* Order progress bar: a soft glow on the step being worked on, a shine
+   moving towards the next step, and a small pop when the order is paid. */
+.rc-progress-halo {
+  animation: rc-progress-halo 2.4s ease-out infinite;
+}
+
+@keyframes rc-progress-halo {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.rc-progress-flow {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--primary) 55%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: rc-progress-flow 2.2s ease-in-out infinite;
+}
+
+@keyframes rc-progress-flow {
+  0% {
+    background-position: -50% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+
+.rc-progress-pop {
+  animation: rc-progress-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes rc-progress-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rc-progress-sparkle {
+  animation: rc-progress-sparkle 2.8s ease-in-out infinite;
+}
+
+@keyframes rc-progress-sparkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-progress-halo,
+  .rc-progress-flow,
+  .rc-progress-pop,
+  .rc-progress-sparkle {
+    animation: none;
+  }
+  .rc-progress-halo {
+    opacity: 0.5;
+  }
+}
