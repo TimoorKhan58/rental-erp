@@ -53,12 +53,15 @@ export { StatCard } from "@/components/shared/stat-card";
  * SectionCard — grouped content block with section spacing.
  */
 export function SectionCard({
+  id,
   title,
   description,
   children,
   actions,
   className,
 }: {
+  /** Lets a link jump straight to this card (#id). */
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
@@ -66,7 +69,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <Card className={cn(className)}>
+    <Card id={id} className={cn(id && "scroll-mt-20", className)}>
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div className="space-y-0.5">
           <CardTitle>{title}</CardTitle>

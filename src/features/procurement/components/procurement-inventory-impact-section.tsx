@@ -41,7 +41,7 @@ export function ProcurementInventoryImpactSection({
   if (!canRead) {
     return (
       <EmptyCard
-        title="Inventory impact"
+        title="Stock added"
         description="You do not have permission to view stock movements."
       />
     );
@@ -49,8 +49,8 @@ export function ProcurementInventoryImpactSection({
 
   return (
     <SectionCard
-      title="Inventory impact"
-      description="Stock added when goods arrived for this purchase. Receiving adds to what you have in stock."
+      title="Stock added"
+      description="What went into your stock each time goods arrived."
       actions={
         movements.length > 0 ? (
           <AppButton
@@ -60,7 +60,7 @@ export function ProcurementInventoryImpactSection({
               <Link href={`${ROUTES.inventory}?warehouseId=${encodeURIComponent(procurement.warehouseId)}`} />
             }
           >
-            View inventory
+            View stock
           </AppButton>
         ) : null
       }
@@ -73,7 +73,7 @@ export function ProcurementInventoryImpactSection({
         emptyMessage={
           procurement.status === "RECEIVED" || procurement.status === "PARTIALLY_RECEIVED"
             ? "No stock movements found for this purchase order yet."
-            : "Inventory impact will appear after items are received."
+            : "Nothing has arrived yet. Stock goes up when you receive the goods."
         }
       />
     </SectionCard>

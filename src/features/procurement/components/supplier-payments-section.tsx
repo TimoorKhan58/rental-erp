@@ -29,10 +29,15 @@ import { newUuid } from "@/lib/utils/new-uuid";
 
 type SupplierPaymentsSectionProps = {
   procurement: ProcurementResponse;
+  /** Lets the page's next-step button open "Record payment". */
+  recordOpen?: boolean;
+  onRecordOpenChange?: (open: boolean) => void;
 };
 
 export function SupplierPaymentsSection({
   procurement,
+  recordOpen: recordOpenProp,
+  onRecordOpenChange,
 }: SupplierPaymentsSectionProps) {
   const { canRead, canCreate, canPost, canVoid } =
     useSupplierPaymentPermissions();
@@ -43,7 +48,9 @@ export function SupplierPaymentsSection({
   const postMutation = usePostSupplierPayment(procurement.id);
   const voidMutation = useVoidSupplierPayment(procurement.id);
 
-  const [recordOpen, setRecordOpen] = useState(false);
+  const [recordOpenState, setRecordOpenState] = useState(false);
+  const recordOpen = recordOpenProp ?? recordOpenState;
+  const setRecordOpen = onRecordOpenChange ?? setRecordOpenState;
   const [postTarget, setPostTarget] = useState<SupplierPaymentResponse | null>(
     null,
   );
@@ -73,7 +80,8 @@ export function SupplierPaymentsSection({
 
   return (
     <SectionCard
-      title="Supplier payments"
+      id="supplier-payments"
+      title="Payments to supplier"
       actions={
         payable && canCreate && balance > 0 ? (
           <AppButton
@@ -86,32 +94,69 @@ export function SupplierPaymentsSection({
         ) : null
       }
     >
-      <dl className="mb-4 grid grid-cols-3 gap-3">
-        <div className="space-y-1">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Order total
-          </dt>
-          <dd className="text-sm font-medium">{formatCurrency(orderTotal)}</dd>
+      {/* How much of the bill is paid, at a glance. */}
+      {!payable && payments.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {procurement.status === "CANCELLED"
+            ? "This purchase was cancelled, so nothing is owed."
+            : "Payments can be recorded once the order is approved."}
+        </p>
+      ) : (
+        <div className="mb-4 space-y-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+            <span>
+              <span className="font-semibold tabular-nums">
+                {formatCurrency(paidAmount)}
+              </span>{" "}
+              <span className="text-muted-foreground">
+                paid of {formatCurrency(orderTotal)}
+              </span>
+            </span>
+            {balance > 0 ? (
+              <span className="font-medium text-foreground">
+                <span className="tabular-nums">{formatCurrency(balance)}</span>{" "}
+                <span className="font-normal text-muted-foreground">
+                  still owed
+                </span>
+              </span>
+            ) : orderTotal > 0 ? (
+              <span className="font-medium text-success">Paid in full</span>
+            ) : null}
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Paid so far"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={
+              orderTotal > 0
+                ? Math.round(
+                    (Math.min(paidAmount, orderTotal) / orderTotal) * 100,
+                  )
+                : 0
+            }
+            className="h-2 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-success transition-[width] duration-700 ease-out"
+              style={{
+                width: `${orderTotal > 0 ? Math.min(100, (paidAmount / orderTotal) * 100) : 0}%`,
+              }}
+            />
+          </div>
+          {pending > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {formatCurrency(pending)} recorded and waiting to be posted.
+            </p>
+          ) : null}
         </div>
-        <div className="space-y-1">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Paid
-          </dt>
-          <dd className="text-sm font-medium">{formatCurrency(paidAmount)}</dd>
-        </div>
-        <div className="space-y-1">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Balance
-          </dt>
-          <dd className="text-sm font-medium">{formatCurrency(balance)}</dd>
-        </div>
-      </dl>
+      )}
 
-      {isLoading ? (
+      {!payable && payments.length === 0 ? null : isLoading ? (
         <LoadingState label="Loading payments..." />
       ) : payments.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No supplier payments recorded yet.
+          No payments to this supplier yet.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
@@ -198,7 +243,10 @@ export function SupplierPaymentsSection({
           saving.current = true;
           paymentId.current ??= newUuid();
           try {
-            await createMutation.mutateAsync({ ...values, id: paymentId.current });
+            await createMutation.mutateAsync({
+              ...values,
+              id: paymentId.current,
+            });
           } catch (error) {
             // The message is already shown. If an earlier try saved it, close:
             // the list behind shows that payment. Otherwise stay for a retry.
@@ -290,9 +338,7 @@ function RecordSupplierPaymentDialog({
   isSubmitting,
   onSubmit,
 }: RecordSupplierPaymentDialogProps) {
-  const [paymentDate, setPaymentDate] = useState(
-    () => localDateInputValue(),
-  );
+  const [paymentDate, setPaymentDate] = useState(() => localDateInputValue());
   const [paymentMethod, setPaymentMethod] =
     useState<(typeof PAYMENT_METHODS)[number]>("BANK_TRANSFER");
   const [amount, setAmount] = useState(String(recordable));
