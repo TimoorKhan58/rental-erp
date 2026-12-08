@@ -78,7 +78,7 @@ jobs:
       - name: ESLint
         run: npm run lint
 
-      - name: TypeScript typecheck
+      - name: TypeScript typecheck (app + tests)
         run: npm run typecheck
 
       - name: Unit tests

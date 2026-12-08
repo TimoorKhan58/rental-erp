@@ -24,7 +24,7 @@ export function buildApprovedExpenseEntity(
     expenseNumber: "EXP-2026-001",
     expenseDate: new Date("2026-03-01T00:00:00.000Z"),
     categoryId: EXPENSE_CATEGORY_ID,
-    expenseType: "OPERATING",
+    expenseType: "MANUAL",
     status: "APPROVED",
     amount: 250,
     paymentMethod: "CASH",

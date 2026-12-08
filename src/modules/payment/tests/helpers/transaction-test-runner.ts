@@ -1,3 +1,5 @@
+import { InMemoryAccountRepository } from "@/modules/accounting/tests/helpers/in-memory-account.repository";
+import { InMemoryJournalEntryRepository } from "@/modules/accounting/tests/helpers/in-memory-journal-entry.repository";
 import type { InMemoryRentalInvoiceRepository } from "@/modules/rental-invoice/tests/helpers/in-memory-rental-invoice.repository";
 import type {
   IPaymentTransactionRunner,
@@ -24,6 +26,9 @@ export function createRollbackTransactionRunner(
   auditLogger: MockAuditLogger,
   userId: string | undefined,
 ): IPaymentTransactionRunner {
+  const accountRepository = new InMemoryAccountRepository();
+  const journalEntryRepository = new InMemoryJournalEntryRepository();
+
   return {
     run: async (operation) => {
       const paymentSnapshot = paymentRepository.snapshot();
@@ -35,6 +40,8 @@ export function createRollbackTransactionRunner(
           operation({
             paymentRepository,
             rentalInvoiceRepository,
+            accountRepository,
+            journalEntryRepository,
             auditLogger,
             ...mockNotificationWriteScopeDeps,
             userId,

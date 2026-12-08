@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { InMemoryAccountRepository } from "@/modules/accounting/tests/helpers/in-memory-account.repository";
+import { InMemoryJournalEntryRepository } from "@/modules/accounting/tests/helpers/in-memory-journal-entry.repository";
 import { RentalInvoice } from "@/modules/rental-invoice/domain/rental-invoice.entity";
 import { CreatePaymentService } from "@/modules/payment/application/services/create-payment.service";
 import { UpdatePaymentService } from "@/modules/payment/application/services/update-payment.service";
@@ -70,6 +72,8 @@ function createServices(
   const transactionRunner = createPassThroughTransactionRunner({
     paymentRepository,
     rentalInvoiceRepository,
+    accountRepository: new InMemoryAccountRepository(),
+    journalEntryRepository: new InMemoryJournalEntryRepository(),
     auditLogger: new MockAuditLogger(),
     ...mockNotificationWriteScopeDeps,
     userId: USER_ID,

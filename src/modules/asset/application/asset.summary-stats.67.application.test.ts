@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GetAssetSummaryService } from "@/modules/asset/application/services/get-asset-summary.service";
+import { createAssetCode } from "@/modules/asset/domain";
 import { computeAssetSummaryResult } from "@/modules/asset/domain/asset-summary.rules";
 import type { AssetId } from "@/shared/domain/ids";
 
@@ -17,7 +18,7 @@ function buildManyActiveAssets(count: number) {
   return Array.from({ length: count }, (_, index) =>
     buildAssetEntity({
       id: `aa0e8400-e29b-41d4-a716-${String(index).padStart(12, "0")}` as AssetId,
-      assetCode: `AST-${String(index + 1).padStart(3, "0")}`,
+      assetCode: createAssetCode(`AST-${String(index + 1).padStart(3, "0")}`),
       status: "ACTIVE",
       currentBookValue: 1000,
     }),
@@ -77,7 +78,7 @@ describe("N-39-PATTERN-01 Batch 2 — asset summary stats completeness", () => {
       }),
       buildAssetEntity({
         id: "aa0e8400-e29b-41d4-a716-446655440002" as AssetId,
-        assetCode: "AST-999",
+        assetCode: createAssetCode("AST-999"),
         status: "DISPOSED",
         currentBookValue: 0,
       }),
@@ -104,7 +105,7 @@ describe("N-39-PATTERN-01 Batch 2 — asset summary stats completeness", () => {
       buildAssetEntity({ status: "ACTIVE" }),
       buildAssetEntity({
         id: OTHER_ASSET_ID,
-        assetCode: "AST-002",
+        assetCode: createAssetCode("AST-002"),
         status: "DISPOSED",
         currentBookValue: 0,
       }),
@@ -135,7 +136,7 @@ describe("N-39-PATTERN-01 Batch 2 — asset summary stats completeness", () => {
       buildAssetEntity({ categoryId: CATEGORY_ID, status: "ACTIVE" }),
       buildAssetEntity({
         id: OTHER_ASSET_ID,
-        assetCode: "AST-003",
+        assetCode: createAssetCode("AST-003"),
         categoryId: OTHER_CATEGORY_ID,
         status: "ACTIVE",
       }),

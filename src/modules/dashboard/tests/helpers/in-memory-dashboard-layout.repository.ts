@@ -6,6 +6,7 @@ import type {
   DashboardLayoutContent,
   DefaultDashboardTemplate,
 } from "@/modules/dashboard/domain/dashboard.types";
+import type { CreateDashboardLayoutInput } from "@/modules/dashboard/application/schemas/dashboard.schemas";
 import type { DashboardId } from "@/shared/domain/ids";
 
 export const DASHBOARD_USER_ID = "dd0e8400-e29b-41d4-a716-446655440000";
@@ -26,6 +27,25 @@ export const DEFAULT_DASHBOARD_TEMPLATE: DefaultDashboardTemplate = {
 };
 
 export function sampleDashboardLayoutContent(): DashboardLayoutContent {
+  return {
+    version: 1,
+    theme: "light",
+    collapsedSections: [],
+    widgets: [
+      {
+        widgetId: "summary-kpis",
+        row: 0,
+        column: 0,
+        width: 12,
+        height: 2,
+        visible: true,
+      },
+    ],
+  };
+}
+
+/** The same sample layout, typed as validated service input. */
+export function sampleDashboardLayoutInput(): CreateDashboardLayoutInput["layout"] {
   return {
     version: 1,
     theme: "light",

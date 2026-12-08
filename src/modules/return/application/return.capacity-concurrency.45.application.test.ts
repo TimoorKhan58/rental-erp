@@ -99,7 +99,7 @@ function createReturnInput(
     returnNumber,
     rentalOrderId: RENTAL_ORDER_ID,
     dispatchId,
-    returnDate: "2026-02-10T00:00:00.000Z",
+    returnDate: new Date("2026-02-10T00:00:00.000Z"),
     remarks: "Concurrent return test",
     items: [
       {

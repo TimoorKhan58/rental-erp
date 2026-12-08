@@ -32,6 +32,17 @@ function baseSummary(
     revenueThisMonth: 50000,
     paymentsThisMonth: 30000,
     averageRentalDuration: 2.5,
+    worklist: {
+      today: "2026-01-01",
+      ordersGoingOutToday: 0,
+      ordersOutWithCustomers: 0,
+      lateReturns: 0,
+      unpaidInvoices: 0,
+      overdueInvoices: 0,
+      oldestOverdueDays: null,
+      amountToCollect: 0,
+      schedule: [],
+    },
     ...overrides,
   };
 }

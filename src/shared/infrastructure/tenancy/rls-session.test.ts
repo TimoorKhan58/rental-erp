@@ -93,7 +93,7 @@ describe("runTenantTransaction", () => {
       }),
     };
     const client = {
-      $transaction: vi.fn(<R>(operation: (t: typeof tx) => Promise<R>) => operation(tx)),
+      $transaction: <R>(operation: (t: typeof tx) => Promise<R>) => operation(tx),
     };
     return { client, tx, executed };
   }

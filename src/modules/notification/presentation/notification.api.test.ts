@@ -71,7 +71,7 @@ describe("runNotificationApiRoute authorization", () => {
       resolveServices: () =>
         services as unknown as NotificationApplicationServices,
       handler: async (_ctx, svc) =>
-        svc.notificationService.list({ page: 1, pageSize: 20 }, _ctx),
+        svc.notificationService.list({ page: 1, pageSize: 20, sortOrder: "desc" }, _ctx),
     });
 
     expect(result.status).toBe(200);

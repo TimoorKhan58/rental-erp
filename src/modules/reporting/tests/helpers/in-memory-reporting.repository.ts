@@ -1,3 +1,4 @@
+import { buildDashboardWorklist } from "@/modules/reporting/domain/dashboard-worklist";
 import type { BusinessInsightsSource } from "@/modules/reporting/domain/business-insights.types";
 import type {
   AnalyticsOverviewQuery,
@@ -423,6 +424,8 @@ export class InMemoryReportingRepository implements IReportingRepository {
       revenueThisMonth,
       paymentsThisMonth,
       averageRentalDuration: average(durationValues),
+      // The in-memory double does not model the worklist; tests of it use buildDashboardWorklist directly.
+      worklist: buildDashboardWorklist({ orders: [], invoices: [], today: new Date() }),
     };
   }
 

@@ -28,7 +28,7 @@ describe("ListNotificationsService", () => {
       role: USER_ROLES.MANAGER,
     });
 
-    const result = await service.execute({ page: 1, pageSize: 20 }, access);
+    const result = await service.execute({ page: 1, pageSize: 20, sortOrder: "desc" }, access);
 
     expect(result.items).toHaveLength(1);
     expect(result.items[0]?.title).toBe("Expense approved");
@@ -44,7 +44,7 @@ describe("ListNotificationsService", () => {
       role: USER_ROLES.MANAGER,
     });
 
-    const result = await service.execute({ page: 1, pageSize: 20 }, access);
+    const result = await service.execute({ page: 1, pageSize: 20, sortOrder: "desc" }, access);
 
     expect(result.items).toHaveLength(0);
     expect(result.meta.total).toBe(0);
@@ -63,6 +63,7 @@ describe("ListNotificationsService", () => {
         {
           page: 1,
           pageSize: 20,
+          sortOrder: "desc",
           recipientId: "00000000-0000-4000-8000-000000000301",
         },
         access,
@@ -87,7 +88,7 @@ describe("ListNotificationsService", () => {
     });
 
     const result = await service.execute(
-      { page: 1, pageSize: 20, recipientId: targetRecipient },
+      { page: 1, pageSize: 20, sortOrder: "desc", recipientId: targetRecipient },
       access,
     );
 

@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "next-env.d.ts",
     "src/generated/**",
+    // Extra build output folders (e.g. NEXT_DIST_DIR=.next-review) and test reports.
+    ".next-*/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

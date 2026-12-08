@@ -23,18 +23,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@/components/*": ["./src/components/*"],
-      "@/lib/*": ["./src/lib/*"],
-      "@/config/*": ["./src/config/*"],
-      "@/constants/*": ["./src/constants/*"],
-      "@/types/*": ["./src/types/*"],
-      "@/hooks/*": ["./src/hooks/*"],
-      "@/providers/*": ["./src/providers/*"],
-      "@/layouts/*": ["./src/layouts/*"],
-      "@/services/*": ["./src/services/*"],
-      "@/features/*": ["./src/features/*"],
-      "@/design-system/*": ["./src/components/design-system/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [
@@ -47,6 +36,7 @@
   ],
   "exclude": [
     "node_modules",
+    ".next-*",
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/tests/**"

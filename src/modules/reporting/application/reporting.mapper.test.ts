@@ -23,6 +23,7 @@ import {
   toWarehouseReportDto,
   toWarehouseReportQuery,
 } from "@/modules/reporting/application/mappers/reporting.mapper";
+import { buildDashboardWorklist } from "@/modules/reporting/domain/dashboard-worklist";
 
 const PAGE_DEFAULTS = {
   page: 1,
@@ -69,6 +70,7 @@ describe("reporting mappers", () => {
       revenueThisMonth: 500,
       paymentsThisMonth: 250,
       averageRentalDuration: 3,
+      worklist: buildDashboardWorklist({ orders: [], invoices: [], today: dateTo }),
     });
 
     expect(dto.totalCustomers).toBe(2);
