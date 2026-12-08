@@ -52,11 +52,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const decision = decidePageAccess(
-    pathname,
-    await getSignedInKind(),
-    process.env.NODE_ENV === "development",
-  );
+  const decision = decidePageAccess(pathname, await getSignedInKind());
 
   if (decision.action === "next") {
     return NextResponse.next();

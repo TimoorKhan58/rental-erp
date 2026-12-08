@@ -1,7 +1,7 @@
 # Production Readiness Report — Phase 8-001
 
 > **Superseded for go-live status:** Phase 8-001 was an initial assessment.  
-> For current production readiness, use [PROJECT_COMPLETION_REPORT.md](../PROJECT_COMPLETION_REPORT.md) and the [production docs index](./README.md) (Phases 8-002–8-010).
+> For current production readiness, use [PROJECT_COMPLETION_REPORT.md](../archive/PROJECT_COMPLETION_REPORT.md) and the [production docs index](./README.md) (Phases 8-002–8-010).
 
 **Project:** Rental ERP (`rental-erp/`)  
 **Phase:** 8-001 — Production Readiness Assessment  

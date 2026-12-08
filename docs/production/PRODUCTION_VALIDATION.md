@@ -85,7 +85,7 @@ Ref: [SECURITY_CHECKLIST.md](./SECURITY_CHECKLIST.md)
 - [ ] Performance notes acknowledged ([PERFORMANCE.md](./PERFORMANCE.md))
 - [ ] Backup script/cron owner assigned
 - [ ] Retention policy documented
-- [ ] RTO/RPO recorded ([DISASTER_RECOVERY.md](./DISASTER_RECOVERY.md))
+- [ ] RTO/RPO recorded ([runbooks/DISASTER_RECOVERY.md](./runbooks/DISASTER_RECOVERY.md))
 
 ---
 

@@ -36,11 +36,6 @@ describe("decidePageAccess (SaaS phase 3b)", () => {
     }
   });
 
-  it("only allows the dev layout harness in development", () => {
-    expect(decidePageAccess("/dev/fluid-grid-qa", null, true)).toEqual({ action: "next" });
-    expect(decidePageAccess("/dev/fluid-grid-qa", null, false)).toMatchObject({ to: "/login" });
-  });
-
   it("keeps users with a temporary password on /change-password (SaaS phase 3c)", () => {
     expect(decidePageAccess("/change-password", "business_password_change")).toEqual({ action: "next" });
     for (const path of ["/", "/dashboard", "/customers", "/login", "/platform"]) {

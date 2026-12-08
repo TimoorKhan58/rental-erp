@@ -8,7 +8,7 @@
 **Purpose:** Single source of truth for all future development. Every Cursor session should reference this document instead of re-deriving project context.
 
 **Companion docs:**
-- `docs/architecture/phase-4b-infrastructure.md` — deep dive on shared infrastructure (Phase 4B)
+- `docs/archive/phase-4b-infrastructure.md` — deep dive on shared infrastructure (Phase 4B)
 
 ---
 
@@ -98,7 +98,7 @@ Established shared application-layer contracts before infrastructure:
 
 Concrete implementations for database, repositories, UoW, audit, notifications, storage, DI, observability.
 
-**Documented in:** `docs/architecture/phase-4b-infrastructure.md`  
+**Documented in:** `docs/archive/phase-4b-infrastructure.md`  
 **Location:** `src/shared/infrastructure/`
 
 ### Phase 5 — Feature Modules (Complete through 5-020)
@@ -221,7 +221,7 @@ rental-erp/
 │   └── migrations/                # 15 migrations
 ├── docs/
 │   ├── ERP_MASTER_SPEC.md         # This document
-│   └── architecture/
+│   └── archive/
 │       └── phase-4b-infrastructure.md
 ├── src/
 │   ├── app/
@@ -361,7 +361,7 @@ Each module has exactly three infrastructure factories:
 
 ## 7. Shared Infrastructure
 
-> Full detail: `docs/architecture/phase-4b-infrastructure.md`
+> Full detail: `docs/archive/phase-4b-infrastructure.md`
 
 ### 7.1 SharedDeps (Composition Root)
 
@@ -1320,7 +1320,7 @@ When adding a new module (e.g. Phase 6+), follow this exact sequence:
 | Route runner | `src/modules/repair/presentation/http/repair-api.route-runner.ts` |
 | Transaction runner | `src/modules/repair/infrastructure/factories/create-repair-transaction.runner.ts` |
 | Composition root | `src/app/api/repairs/_composition/resolve-repair-services.ts` |
-| Shared infrastructure | `docs/architecture/phase-4b-infrastructure.md` |
+| Shared infrastructure | `docs/archive/phase-4b-infrastructure.md` |
 | Module scaffold | `src/modules/_template/` |
 
 ---

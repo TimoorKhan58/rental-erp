@@ -4,7 +4,7 @@
 **Status:** APPROVED — Hybrid Option A (Phase 43 implemented 2026-08-31)  
 **Date:** 2026-08-30  
 **Baseline HEAD:** `a422e01a25a4c6a324a597dd50ee3f04c72d929e` — `fix(dispatch): harden mark-ready concurrency`  
-**Parent audit:** `docs/audits/PHASE_42_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_42_ENTERPRISE_GAP_AUDIT.md`  
 **Finding:** F-31-08 (P2)
 
 ---

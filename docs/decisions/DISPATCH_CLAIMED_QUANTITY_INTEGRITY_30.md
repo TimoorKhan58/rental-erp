@@ -4,7 +4,7 @@
 **Status:** PROPOSED — READY FOR IMPLEMENTATION  
 **Date:** 2026-08-17  
 **Baseline HEAD:** `d0ded6c5698bc12544ad81d43e78b7697a033ebd` (`feat(concurrency): harden workflow command idempotency`)  
-**Parent audit:** `docs/audits/PHASE_30_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_30_ENTERPRISE_GAP_AUDIT.md`  
 **Parent phase:** Phase 29 — Concurrent-Safe Command Idempotency (`docs/decisions/CONCURRENT_SAFE_COMMAND_IDEMPOTENCY_29.md`)
 
 ---

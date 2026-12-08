@@ -8,7 +8,7 @@
 
 **Baseline HEAD:** `790ccebaf1fc07a85fbcbf6e5a368bc77497bbe7` (`fix(rental-invoice): harden issue and void concurrency`)
 
-**Parent audit:** `docs/audits/PHASE_38_ENTERPRISE_GAP_AUDIT.md`
+**Parent audit:** `docs/archive/phases/PHASE_38_ENTERPRISE_GAP_AUDIT.md`
 
 **Parent phases:** Phase 35 (`PAYMENT_INVOICE_SETTLEMENT_CONCURRENCY_35.md`), Phase 38 (`INVOICE_ISSUE_VOID_CONCURRENCY_35_06.md`)
 
@@ -41,7 +41,7 @@ Validation MUST occur inside the existing payment transaction/UoW **after** load
 | Module | Payment / RentalInvoice |
 | Defect class | Stale read validation — each pending payment checked only against full `invoice.balance` |
 | Location | `create-payment.service.ts`, `update-payment.service.ts`, `payment-invoice.validation.ts` |
-| Audit reference | `docs/audits/PHASE_38_ENTERPRISE_GAP_AUDIT.md` §6 |
+| Audit reference | `docs/archive/phases/PHASE_38_ENTERPRISE_GAP_AUDIT.md` §6 |
 
 ---
 

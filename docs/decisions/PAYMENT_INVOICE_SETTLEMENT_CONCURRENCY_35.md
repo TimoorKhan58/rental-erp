@@ -4,7 +4,7 @@
 
 **LOCKED / VALIDATED**
 
-Validated against repository HEAD `6fc20be811c1170ae9b1b41b82f45f37840c0981` (`feat(rental-invoice): fix dispatch rollup truncation`) and audit `docs/audits/PHASE_35_ENTERPRISE_GAP_AUDIT.md` on 2026-08-26.
+Validated against repository HEAD `6fc20be811c1170ae9b1b41b82f45f37840c0981` (`feat(rental-invoice): fix dispatch rollup truncation`) and audit `docs/archive/phases/PHASE_35_ENTERPRISE_GAP_AUDIT.md` on 2026-08-26.
 
 Implementation, acceptance tests, commit, and push are **NOT** authorized until this lock passes stakeholder review. This document authorizes Phase 35 implementation only.
 
@@ -20,7 +20,7 @@ Implementation, acceptance tests, commit, and push are **NOT** authorized until 
 | Module | Payment / RentalInvoice |
 | Defect class | Read-modify-write absolute counter write under concurrency (Phase 29 §10.3 prohibited pattern) |
 | Committed call sites (HEAD `6fc20be`) | `applyPaymentToInvoice`; callers `PostPaymentService`, `VoidPaymentService` (posted reverse branch) |
-| Audit reference | `docs/audits/PHASE_35_ENTERPRISE_GAP_AUDIT.md` § F-35-01 |
+| Audit reference | `docs/archive/phases/PHASE_35_ENTERPRISE_GAP_AUDIT.md` § F-35-01 |
 
 ---
 

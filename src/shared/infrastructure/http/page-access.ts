@@ -25,8 +25,8 @@ export function isPlatformPath(pathname: string): boolean {
   return pathname === PLATFORM_HOME || pathname.startsWith(`${PLATFORM_HOME}/`);
 }
 
-export function isPublicPagePath(pathname: string, isDevelopment = false): boolean {
-  return PUBLIC_PATHS.has(pathname) || (isDevelopment && pathname === "/dev/fluid-grid-qa");
+export function isPublicPagePath(pathname: string): boolean {
+  return PUBLIC_PATHS.has(pathname);
 }
 
 /** Where signed-in business users land. */
@@ -35,7 +35,6 @@ export const BUSINESS_HOME = "/dashboard";
 export function decidePageAccess(
   pathname: string,
   kind: SignedInKind,
-  isDevelopment = false,
 ): PageAccessDecision {
   if (kind === "platform") {
     if (isPlatformPath(pathname) || pathname === "/logout" || pathname === "/unauthorized") {
@@ -63,7 +62,7 @@ export function decidePageAccess(
     return { action: "redirect", to: BUSINESS_HOME };
   }
 
-  if (isPublicPagePath(pathname, isDevelopment)) {
+  if (isPublicPagePath(pathname)) {
     if (pathname === "/login" && kind === "business") {
       return { action: "redirect", to: BUSINESS_HOME };
     }

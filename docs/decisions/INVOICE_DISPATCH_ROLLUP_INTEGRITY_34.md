@@ -4,7 +4,7 @@
 
 **LOCKED / VALIDATED**
 
-Validated against repository HEAD `a9c9b9b6af3b2f40168e7fa40df6c6b5c72ce46c` (`main`, up to date with `origin/main`) and audit `docs/audits/PHASE_34_ENTERPRISE_GAP_AUDIT.md` on 2026-08-23.
+Validated against repository HEAD `a9c9b9b6af3b2f40168e7fa40df6c6b5c72ce46c` (`main`, up to date with `origin/main`) and audit `docs/archive/phases/PHASE_34_ENTERPRISE_GAP_AUDIT.md` on 2026-08-23.
 
 Implementation, acceptance tests, commit, and push are **NOT** authorized until this lock passes stakeholder review. This document authorizes Phase 34 implementation only.
 
@@ -39,7 +39,7 @@ This is a **deterministic correctness defect**, not a concurrency defect. It is 
 | Area | RentalInvoice / Dispatch / Return |
 | Defect class | Correctness-critical pagination truncation (F-05 family) |
 | Committed call sites (HEAD `a9c9b9b`) | Exactly **two** — see Decision 1 |
-| Audit reference | `docs/audits/PHASE_34_ENTERPRISE_GAP_AUDIT.md` |
+| Audit reference | `docs/archive/phases/PHASE_34_ENTERPRISE_GAP_AUDIT.md` |
 | Prior deferrals | Phase 30 §Deferred, Phase 31 §27, Phase 32 §25, Phase 33 §Deferred |
 
 **Business impact:** Orders with **>100 dispatches** may under-bill damage/loss/missing charges; `ConvertMissingToLossService` may skip return mutations on omitted dispatches, leaving invoice and return inspection state inconsistent.
@@ -439,7 +439,7 @@ in `src/modules/rental-invoice/application/services/generate-rental-invoice-from
 | Phase | 34 |
 | Finding | F-31-03 |
 | Baseline HEAD | `a9c9b9b6af3b2f40168e7fa40df6c6b5c72ce46c` |
-| Parent audit | `docs/audits/PHASE_34_ENTERPRISE_GAP_AUDIT.md` |
+| Parent audit | `docs/archive/phases/PHASE_34_ENTERPRISE_GAP_AUDIT.md` |
 | Parent phases | Phase 30 (Rollup B primitive), Phases 28–29–31–32–33 (preserve) |
 | Implementation | **NOT PERFORMED** |
 | Tests T34.1 / T34.2 | **NOT ADDED** |
