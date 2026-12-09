@@ -4,13 +4,14 @@ import { calendarDayToIso, isoToCalendarDay } from "@/lib/utils/local-date";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon, StickyNoteIcon } from "lucide-react";
-import { AppForm } from "@/components/forms";
+import { PackageCheckIcon, PlusIcon, StickyNoteIcon } from "lucide-react";
+import { AppForm, FormField } from "@/components/forms";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   ComboboxField,
   DatePickerField,
   SelectField,
-  SwitchField,
   TextAreaField,
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
@@ -158,6 +159,35 @@ function SectionHeading({
   );
 }
 
+/** Numbered heading of a New order card: a round step number, title, hint. */
+function StepCardHeading({
+  step,
+  title,
+  description,
+}: {
+  step: number;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm"
+        aria-hidden="true"
+      >
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-heading text-base font-semibold tracking-tight md:text-lg">
+          <span className="sr-only">Step {step}: </span>
+          {title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 export function RentalOrderForm(props: RentalOrderFormProps) {
   if (props.mode === "create") {
     return <CreateRentalOrderForm {...props} />;
@@ -271,9 +301,13 @@ function CreateRentalOrderForm({
           ) : null}
 
           {/* Who and when in one card (UI revamp step 6): it used to be two. */}
-          <Card className="border-border">
-            <CardContent className="space-y-4 p-4 md:p-5">
-              <h2 className="font-heading text-base font-semibold tracking-tight">Who and when</h2>
+          <Card className="border-border shadow-sm">
+            <CardContent className="space-y-5 p-4 md:p-6">
+              <StepCardHeading
+                step={1}
+                title="Who and when"
+                description="Pick the customer and warehouse, then the rental dates."
+              />
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1.5">
                   <ComboboxField
@@ -293,7 +327,7 @@ function CreateRentalOrderForm({
                     <button
                       type="button"
                       onClick={() => setCreateCustomerOpen(true)}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                      className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <PlusIcon className="size-3.5" aria-hidden="true" />
                       New customer
@@ -305,67 +339,113 @@ function CreateRentalOrderForm({
                   name="warehouseId"
                   label="Warehouse"
                   placeholder="Pick a warehouse"
+                  className="[&_[data-slot=select-trigger]]:w-full"
                   options={warehouseOptions.map((option) => ({
                     value: option.id,
                     label: option.label,
                   }))}
                 />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                 <DatePickerField control={form.control} name="startDate" label="From" />
                 <DatePickerField control={form.control} name="endDate" label="To" minDate={startDate} />
+                <div className="space-y-2 sm:col-span-2 xl:col-span-1">
+                  <p id={`${formId}-length`} className="text-sm font-medium leading-none">
+                    Length
+                  </p>
+                  <div
+                    className="flex flex-wrap items-center gap-2"
+                    role="group"
+                    aria-labelledby={`${formId}-length`}
+                  >
+                    {LENGTH_CHOICES.map((choice) => {
+                      const active = rentalDays === choice.days;
+                      return (
+                        <button
+                          key={choice.days}
+                          type="button"
+                          aria-pressed={active}
+                          disabled={!startDate}
+                          onClick={() =>
+                            form.setValue("endDate", addDaysIso(startDate, choice.days), {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            })
+                          }
+                          className={cn(
+                            "h-8 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                              : "border-border bg-card text-foreground hover:bg-muted",
+                          )}
+                        >
+                          {choice.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Rental length">
-                <span className="text-sm text-muted-foreground">Length:</span>
-                {LENGTH_CHOICES.map((choice) => {
-                  const active = rentalDays === choice.days;
-                  return (
-                    <button
-                      key={choice.days}
-                      type="button"
-                      aria-pressed={active}
-                      disabled={!startDate}
-                      onClick={() =>
-                        form.setValue("endDate", addDaysIso(startDate, choice.days), {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
-                      }
-                      className={cn(
-                        "rounded-md border px-2.5 py-1 text-sm transition-colors",
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background hover:bg-muted",
-                      )}
-                    >
-                      {choice.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <SwitchField
+              <FormField
                 control={form.control}
                 name="bookInAdvance"
-                label="Confirm and hold stock"
-                description="Turn on when the customer has agreed: the order is confirmed and the items you have are kept aside for it. Anything short can be hired from a supplier on the order page. Leave off to save a draft."
+                controlId="bookInAdvance"
+                render={(field, a11y) => (
+                  <div
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg border p-3 transition-colors md:gap-4 md:p-4",
+                      field.value
+                        ? "border-primary/30 bg-primary/5"
+                        : "border-border bg-muted/40",
+                    )}
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm ring-1 ring-border">
+                      <PackageCheckIcon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <Label htmlFor={a11y.id} className="text-sm font-semibold">
+                        Confirm and hold stock
+                      </Label>
+                      <p id={`${formId}-hold-hint`} className="text-xs text-muted-foreground">
+                        Turn on when the customer has agreed: the order is confirmed and the items
+                        you have are kept aside for it. Anything short can be hired from a supplier
+                        on the order page. Leave off to save a draft.
+                      </p>
+                    </div>
+                    <Switch
+                      id={a11y.id}
+                      aria-label="Confirm and hold stock"
+                      aria-describedby={`${formId}-hold-hint`}
+                      checked={Boolean(field.value)}
+                      onCheckedChange={field.onChange}
+                    />
+                  </div>
+                )}
               />
             </CardContent>
           </Card>
 
-          <Card className="border-border">
-            <CardContent className="space-y-4 p-4 md:p-5">
-              <h2 className="font-heading text-base font-semibold tracking-tight">Items</h2>
+          <Card className="border-border shadow-sm">
+            <CardContent className="space-y-5 p-4 md:p-6">
+              <StepCardHeading
+                step={2}
+                title="Items"
+                description="Search and add items, then set the quantity and rate."
+              />
               <RentalOrderLineItemsField
                 productOptions={productOptions}
                 startDate={startDate}
                 endDate={endDate}
+                boxed
               />
             </CardContent>
           </Card>
 
           {notesOpen || remarks ? (
-            <Card className="border-border">
-              <CardContent className="p-4 md:p-5">
+            <Card className="border-border shadow-sm">
+              <CardContent className="p-4 md:p-6">
                 <TextAreaField
                   control={form.control}
                   name="remarks"
@@ -378,7 +458,7 @@ function CreateRentalOrderForm({
           ) : (
             <AppButton
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               leftIcon={<StickyNoteIcon className="size-4" aria-hidden="true" />}
               onClick={() => setNotesOpen(true)}
@@ -393,6 +473,7 @@ function CreateRentalOrderForm({
             mode="create"
             isSubmitting={isSubmitting}
             submitLabel={submitLabel}
+            holdStock={Boolean(bookInAdvance)}
             onCancel={onCancel}
             customerLabel={customerLabel}
             warehouseLabel={warehouseLabel}

@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PageContainer, PageHeader } from "@/components/layout";
+import { PageContainer } from "@/components/layout";
 import { ROUTES } from "@/config/routes";
 import { newUuid } from "@/lib/utils/new-uuid";
 import { useCreateRentalOrder, useRentalOrderPermissions } from "../hooks";
 import { useConfirmAndHold } from "../hooks/use-confirm-and-hold";
+import { NewOrderHeader } from "../components/new-order-header";
 import { RentalOrderForm } from "../forms";
 import { toCreateRentalOrderPayload } from "../mappers";
 import type { CreateRentalOrderFormValues } from "../schemas";
@@ -62,15 +63,7 @@ export function RentalOrderCreatePage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title="New order"
-        description="Pick the customer, the dates and the items. The total updates as you go."
-        breadcrumbs={[
-          { label: "Dashboard", href: ROUTES.dashboard },
-          { label: "Orders", href: ROUTES.rentalOrders },
-          { label: "New order" },
-        ]}
-      />
+      <NewOrderHeader />
 
       <RentalOrderForm
         mode="create"
