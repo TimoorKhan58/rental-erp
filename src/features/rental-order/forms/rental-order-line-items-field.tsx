@@ -8,6 +8,7 @@ import {
   ComboboxField,
   DatePickerField,
   NumberField,
+  StepperField,
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
 import { formatCurrency } from "@/lib/utils";
@@ -136,7 +137,7 @@ export function RentalOrderLineItemsField({
         </p>
       ) : null}
 
-      <ul className="divide-y divide-border rounded-lg border border-border">
+      <ul className="space-y-3">
         {fields.map((field, index) => {
           const line = items?.[index];
           const lineDays =
@@ -146,8 +147,8 @@ export function RentalOrderLineItemsField({
           const amount = (line?.quantity || 0) * (line?.dailyRate || 0) * lineDays;
 
           return (
-            <li key={field.id} className="space-y-2 p-3">
-              <div className="grid grid-cols-2 items-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_6rem_7.5rem_7rem_2rem]">
+            <li key={field.id} className="space-y-3 rounded-lg border border-border bg-muted/30 p-3 md:p-4">
+              <div className="grid grid-cols-2 items-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7rem_2rem]">
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <ComboboxField
                     control={form.control}
@@ -158,12 +159,12 @@ export function RentalOrderLineItemsField({
                     options={selectOptions}
                   />
                 </div>
-                <NumberField
+                <StepperField
                   control={form.control}
                   name={`items.${index}.quantity`}
                   label="Qty"
                   min={1}
-                  step={1}
+                  className="[&_[role=group]]:h-8 [&_[role=group]]:rounded-md [&_[role=group]]:bg-card [&_[role=group]_button]:w-8"
                 />
                 <NumberField
                   control={form.control}
@@ -226,11 +227,9 @@ export function RentalOrderLineItemsField({
         })}
       </ul>
 
-      <AppButton
+      <button
         type="button"
-        variant="outline"
-        size="sm"
-        leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
+        className="flex w-full items-center gap-2 rounded-lg border border-dashed border-primary/40 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() =>
           append(
             createEmptyLineItem(
@@ -240,8 +239,9 @@ export function RentalOrderLineItemsField({
           )
         }
       >
+        <PlusIcon className="size-4" aria-hidden="true" />
         Add another item
-      </AppButton>
+      </button>
     </div>
   );
 }
