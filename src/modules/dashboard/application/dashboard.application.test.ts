@@ -11,6 +11,7 @@ import {
   DASHBOARD_USER_ID,
   InMemoryDashboardLayoutRepository,
   sampleDashboardLayoutContent,
+  sampleDashboardLayoutInput,
 } from "../tests/helpers/in-memory-dashboard-layout.repository";
 import { createDashboardPassThroughRunner } from "../tests/helpers/dashboard-transaction-test-runner";
 
@@ -46,7 +47,7 @@ describe("CreateDashboardLayoutService", () => {
     );
 
     const result = await service.execute(DASHBOARD_USER_ID, {
-      layout: sampleDashboardLayoutContent(),
+      layout: sampleDashboardLayoutInput(),
     });
 
     expect(result.userId).toBe(DASHBOARD_USER_ID);
@@ -64,7 +65,7 @@ describe("CreateDashboardLayoutService", () => {
 
     await expect(
       service.execute(DASHBOARD_USER_ID, {
-        layout: sampleDashboardLayoutContent(),
+        layout: sampleDashboardLayoutInput(),
       }),
     ).rejects.toBeInstanceOf(ConflictError);
   });
@@ -79,7 +80,7 @@ describe("CreateDashboardLayoutService", () => {
 
     await expect(
       service.execute(DASHBOARD_USER_ID, {
-        layout: sampleDashboardLayoutContent(),
+        layout: sampleDashboardLayoutInput(),
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
   });

@@ -14,7 +14,10 @@ import { InMemoryInventoryRepository } from "@/modules/inventory/tests/helpers/i
 import { ReserveRentalOrderService } from "@/modules/rental-order/application/services/reserve-rental-order.service";
 import { calculateDateAwareAvailabilitySnapshot } from "@/modules/rental-order/domain/rental-order.availability.rules";
 import { calculateExternalSourcingShortfall } from "@/modules/rental-order/domain/rental-order.shortfall.rules";
-import { createMockNumberSequenceRepository } from "@/modules/settings/tests/helpers/mock-number-sequence.repository";
+import {
+  createMockNumberSequenceRepository,
+  stubGeneratedNumber,
+} from "@/modules/settings/tests/helpers/mock-number-sequence.repository";
 import {
   ConflictError,
   NotFoundError,
@@ -134,9 +137,9 @@ function createDirectCreateHarness(options: {
   });
 
   const numberSequences = createMockNumberSequenceRepository();
-  vi.spyOn(numberSequences, "generateNextNumber").mockImplementation(async () => ({
-    formattedNumber: `ERA-2026-${Math.random().toString(36).slice(2, 8)}`,
-  }));
+  vi.spyOn(numberSequences, "generateNextNumber").mockImplementation(async () =>
+    stubGeneratedNumber(`ERA-2026-${Math.random().toString(36).slice(2, 8)}`),
+  );
 
   return {
     rentalOrders,
@@ -338,8 +341,14 @@ describe("Phase 53 N-48-01: direct ERA create F-02 parity", () => {
 
     const results = await Promise.allSettled([
       createService.execute(toDirectCreateInput({ quantityRequested: 30 })),
-      reserveService.execute({ id: RENTAL_ORDER_ID }),
+      reserveService.execute(
+        { id: RENTAL_ORDER_ID },
+        { items: [{ productId: PRODUCT_ID, quantity: 100 }] },
+      ),
     ]);
+
+    // Both commands must really run: the reserve must not fail on input validation.
+    expect(results[1]).toMatchObject({ status: "fulfilled" });
 
     const createResult = results[0];
     const active = await externalRentals.findActiveByRentalOrderId(RENTAL_ORDER_ID);
@@ -377,9 +386,7 @@ describe("Phase 53 N-48-01: direct ERA create F-02 parity", () => {
     const externalRentals = new InMemoryExternalRentalRepository();
     const auditLogger = new MockAuditLogger();
     const numberSequences = createMockNumberSequenceRepository();
-    vi.spyOn(numberSequences, "generateNextNumber").mockResolvedValue({
-      formattedNumber: "ERA-2026-MISSING-RO",
-    });
+    vi.spyOn(numberSequences, "generateNextNumber").mockResolvedValue(stubGeneratedNumber("ERA-2026-MISSING-RO"));
     const createService = new CreateExternalRentalService(
       createPassThroughExternalRentalTransactionRunner({
         externalRentalRepository: externalRentals,

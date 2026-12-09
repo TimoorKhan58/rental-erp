@@ -186,7 +186,7 @@ describe("scopeQueryArgs — fail closed", () => {
 
 describe("tenant model map", () => {
   it("matches prisma/schema.prisma (regenerate with scripts/tenancy/generate-tenant-model-map.mjs)", async () => {
-    // @ts-expect-error — plain ESM helper shared with the generator script.
+    // Plain ESM helper shared with the generator script.
     const { readTenantModelMap } = await import("../../../../scripts/tenancy/read-tenant-model-map.mjs");
     const fromSchema = readTenantModelMap(path.resolve(process.cwd(), "prisma/schema.prisma"));
 

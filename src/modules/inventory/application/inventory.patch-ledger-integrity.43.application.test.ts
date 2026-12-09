@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { UpdateInventorySchema } from "@/modules/inventory/application/schemas/inventory.schemas";
 import { UpdateInventoryService } from "@/modules/inventory/application/services/update-inventory.service";
+import { toStockMovementId } from "@/modules/stock-movement/application/mappers/stock-movement.mapper";
 import { CreateStockMovementService } from "@/modules/stock-movement/application/services/create-stock-movement.service";
 import { parseRequest } from "@/shared/application/validation";
 import {
@@ -149,7 +150,7 @@ describe("Phase 43 F-31-08: inventory PATCH ledger integrity", () => {
       });
 
       expect(stockMovementRepository.count()).toBe(1);
-      const movement = await stockMovementRepository.findById(result.id);
+      const movement = await stockMovementRepository.findById(toStockMovementId(result.id));
       expect(movement?.movementType).toBe("ADJUSTMENT");
       expect(movement?.quantity).toBe(7);
     });

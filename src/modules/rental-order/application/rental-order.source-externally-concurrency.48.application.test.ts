@@ -13,7 +13,10 @@ import { InMemoryExternalRentalRepository } from "@/modules/external-rental/test
 import { MockAuditLogger } from "@/modules/external-rental/tests/helpers/mock-audit-logger";
 import { buildInventoryEntity } from "@/modules/inventory/tests/helpers/inventory.fixtures";
 import { InMemoryInventoryRepository } from "@/modules/inventory/tests/helpers/in-memory-inventory.repository";
-import { createMockNumberSequenceRepository } from "@/modules/settings/tests/helpers/mock-number-sequence.repository";
+import {
+  createMockNumberSequenceRepository,
+  stubGeneratedNumber,
+} from "@/modules/settings/tests/helpers/mock-number-sequence.repository";
 import { InMemoryStockMovementRepository } from "@/modules/stock-movement/tests/helpers/in-memory-stock-movement.repository";
 import { buildSupplierEntity } from "@/modules/supplier/tests/helpers/supplier.fixtures";
 import { InMemorySupplierRepository } from "@/modules/supplier/tests/helpers/in-memory-supplier.repository";
@@ -129,9 +132,9 @@ function createConcurrencyHarness(options: {
   });
 
   const numberSequences = createMockNumberSequenceRepository();
-  vi.spyOn(numberSequences, "generateNextNumber").mockImplementation(async () => ({
-    formattedNumber: `ERA-2026-${Math.random().toString(36).slice(2, 8)}`,
-  }));
+  vi.spyOn(numberSequences, "generateNextNumber").mockImplementation(async () =>
+    stubGeneratedNumber(`ERA-2026-${Math.random().toString(36).slice(2, 8)}`),
+  );
 
   return {
     rentalOrders,

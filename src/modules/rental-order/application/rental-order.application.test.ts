@@ -106,7 +106,7 @@ describe("CreateRentalOrderService", () => {
       () => new Date("2026-03-01T00:00:00.000Z"),
     );
 
-    await expect(service.execute(VALID_CREATE_INPUT)).rejects.toMatchObject({
+    await expect(service.execute(VALID_CREATE_SERVICE_INPUT)).rejects.toMatchObject({
       message: "Rental start date cannot be in the past",
     });
   });

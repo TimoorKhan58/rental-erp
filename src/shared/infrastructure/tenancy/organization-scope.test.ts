@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { getOrganizationScope, runAsSystem, runInOrganization } from "./organization-scope";
 
 /** Mimics a Prisma query: does nothing until someone awaits it. */
-function lazyQuery() {
+function lazyQuery(): PromiseLike<ReturnType<typeof getOrganizationScope>> {
   return {
-    then<R>(resolve: (value: ReturnType<typeof getOrganizationScope>) => R) {
-      return Promise.resolve(getOrganizationScope()).then(resolve);
+    then(onfulfilled, onrejected) {
+      return Promise.resolve(getOrganizationScope()).then(onfulfilled, onrejected);
     },
   };
 }

@@ -169,6 +169,7 @@ function buildDispatchCancelScope(
       rentalOrderRepository: new InMemoryRentalOrderRepository(),
       inventoryRepository: new InMemoryInventoryRepository(),
       stockMovementRepository: new InMemoryStockMovementRepository(),
+      externalRentalRepository: new InMemoryExternalRentalRepository(),
       auditLogger,
       ...mockNotificationWriteScopeDeps,
       userId: USER_ID,

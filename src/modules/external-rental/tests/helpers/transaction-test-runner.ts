@@ -8,6 +8,8 @@ import type { InMemoryInventoryRepository } from "@/modules/inventory/tests/help
 import type { InMemoryRentalOrderRepository } from "@/modules/rental-order/tests/helpers/in-memory-rental-order.repository";
 
 import { createExternalRentalWriteScope } from "./external-rental-write-scope.factory";
+import type { InMemoryExternalRentalRepository } from "./in-memory-external-rental.repository";
+import type { MockAuditLogger } from "./mock-audit-logger";
 
 export function createPassThroughExternalRentalTransactionRunner(
   scope: Pick<ExternalRentalWriteScope, "externalRentalRepository" | "auditLogger"> &
@@ -24,11 +26,13 @@ export function createPassThroughExternalRentalTransactionRunner(
 }
 
 export function createRollbackExternalRentalTransactionRunner(
-  scope: Pick<ExternalRentalWriteScope, "externalRentalRepository" | "auditLogger"> &
-    Partial<Omit<ExternalRentalWriteScope, "externalRentalRepository" | "auditLogger">>,
+  scope: {
+    externalRentalRepository: InMemoryExternalRentalRepository;
+    auditLogger: MockAuditLogger;
+  } & Partial<Omit<ExternalRentalWriteScope, "externalRentalRepository" | "auditLogger">>,
 ): IExternalRentalTransactionRunner {
   const fullScope = createExternalRentalWriteScope(scope);
-  const { externalRentalRepository, auditLogger } = fullScope;
+  const { externalRentalRepository, auditLogger } = scope;
 
   return {
     run: async (operation) => {

@@ -233,7 +233,7 @@ describe("Phase 49 F-37-R1: derived invoice status atomicity", () => {
     const rentalInvoiceRepository = new InMemoryRentalInvoiceRepository();
     rentalInvoiceRepository.seed([buildPartiallyPaidRentalInvoiceEntity(100)]);
 
-    const posted = buildPostedPaymentEntity({ amount: 100 });
+    const posted = buildPostedPaymentEntity(); // amount 100
     const paymentRepository = new InMemoryPaymentRepository();
     paymentRepository.seed([posted]);
 

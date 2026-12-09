@@ -25,7 +25,7 @@ function createCompanySettings() {
   });
 }
 
-function createSystemSettings(appName = APPLICATION.name) {
+function createSystemSettings(appName: string = APPLICATION.name) {
   return SystemSettings.reconstitute({
     id: "00000000-0000-4000-8000-000000000102" as SystemSettingId,
     ...SystemSettings.create(),

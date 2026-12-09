@@ -9,7 +9,6 @@ import {
   buildApprovedExpenseEntity,
   EXPENSE_CATEGORY_ID,
   EXPENSE_ID,
-  USER_ID,
 } from "../tests/helpers/expense.fixtures";
 import { InMemoryExpenseRepository } from "../tests/helpers/in-memory-expense.repository";
 

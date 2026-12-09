@@ -58,8 +58,8 @@ function createStockMovementApplicationServices(
     stockMovementRepository,
     services: {
       createStockMovement: new CreateStockMovementService(runner),
-      getStockMovementById: new GetStockMovementByIdService(runner),
-      listStockMovements: new ListStockMovementsService(runner),
+      getStockMovementById: new GetStockMovementByIdService(stockMovementRepository),
+      listStockMovements: new ListStockMovementsService(stockMovementRepository),
     },
   };
 }

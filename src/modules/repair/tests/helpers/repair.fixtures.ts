@@ -74,6 +74,7 @@ export function buildCompletedReturnForRepair(
 export function buildRepairEntity(
   override: {
     id?: RepairId;
+    repairNumber?: string;
     status?: Repair["status"];
     productId?: Repair["productId"];
     warehouseId?: Repair["warehouseId"];
@@ -92,7 +93,7 @@ export function buildRepairEntity(
 
   return Repair.reconstitute({
     id: override.id ?? REPAIR_ID,
-    repairNumber: created.repairNumber,
+    repairNumber: override.repairNumber ?? created.repairNumber,
     returnId: created.returnId,
     returnItemId: created.returnItemId,
     productId: override.productId ?? created.productId,

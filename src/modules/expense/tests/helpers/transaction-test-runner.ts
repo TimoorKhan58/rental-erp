@@ -56,6 +56,8 @@ export function createMinimalExpenseWriteScope(
     expenseRepository,
     expenseCategoryRepository: {
       findById: async () => null,
+      findByName: async () => null,
+      exists: async () => false,
       findPaged: async () => ({
         items: [],
         meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },

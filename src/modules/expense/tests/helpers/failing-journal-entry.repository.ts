@@ -1,3 +1,4 @@
+import type { JournalEntry } from "@/modules/accounting/domain/journal-entry.entity";
 import type {
   CreateJournalEntryData,
   UpdateJournalEntryStatusData,
@@ -12,14 +13,14 @@ export class FailingJournalEntryRepository extends InMemoryJournalEntryRepositor
     super();
   }
 
-  override async create(_data: CreateJournalEntryData) {
+  override async create(_data: CreateJournalEntryData): Promise<JournalEntry> {
     throw new Error(this.errorMessage);
   }
 
   override async updateStatus(
     _id: JournalEntryId,
     _data: UpdateJournalEntryStatusData,
-  ) {
+  ): Promise<JournalEntry> {
     throw new Error(this.errorMessage);
   }
 }
