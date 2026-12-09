@@ -11,6 +11,26 @@ interface DriverAdapterCause {
   kind?: string;
   originalCode?: string;
   originalMessage?: string;
+  constraint?: { fields?: unknown; index?: unknown };
+}
+
+/**
+ * The columns (or, failing that, the index name) of the constraint a driver
+ * adapter error names, e.g. ["organizationId", "invoiceNumber"] or
+ * "rental_invoices_organizationId_invoiceNumber_key". Undefined if absent.
+ */
+export function driverAdapterConstraintTarget(cause: unknown): string[] | string | undefined {
+  if (typeof cause !== "object" || cause === null) {
+    return undefined;
+  }
+  const constraint = (cause as DriverAdapterCause).constraint;
+  if (typeof constraint !== "object" || constraint === null) {
+    return undefined;
+  }
+  if (Array.isArray(constraint.fields) && constraint.fields.length > 0) {
+    return constraint.fields.map(String);
+  }
+  return typeof constraint.index === "string" ? constraint.index : undefined;
 }
 
 function driverCause(error: unknown): DriverAdapterCause | undefined {
@@ -44,8 +64,10 @@ export function mapDriverAdapterError(error: unknown): AppError | undefined {
   }
 
   if (cause.kind === "UniqueConstraintViolation" || cause.originalCode === "23505") {
+    const target = driverAdapterConstraintTarget(cause);
     return new ConflictError({
       message: "A record with the same unique value already exists",
+      details: target !== undefined ? { target } : undefined,
       cause: error,
     });
   }

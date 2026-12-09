@@ -16,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useDispatchesByIds } from "@/features/dispatch/hooks";
+import { useRentalOrdersByIds, withEntries } from "@/features/rental-order/hooks";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { STATUS_LABELS } from "../mappers";
@@ -56,7 +58,7 @@ export function ReturnListTable({ statusCounts }: ReturnListTableProps = {}) {
   } = useReturnListParams();
   const { canCreate, canUpdate, canReceive, canInspect, canComplete, canCancel } =
     useReturnPermissions();
-  const { rentalOrderOptions, dispatchOptions, rentalOrderLabelById, dispatchLabelById } =
+  const { rentalOrderOptions, dispatchOptions, rentalOrderLabelById: newestOrderLabelById, dispatchLabelById: newestDispatchLabelById } =
     useReturnFilterOptions();
   const { data, isLoading, isError, error, refetch, isFetching } = useReturns(params);
 
@@ -76,6 +78,21 @@ export function ReturnListTable({ statusCounts }: ReturnListTableProps = {}) {
   }, [localSearch, params.search, setSearch]);
 
   const rows = useMemo(() => data?.items ?? [], [data?.items]);
+  // Older orders are not among the newest 100 the filter list loads.
+  const pageOrders = useRentalOrdersByIds(
+    useMemo(() => [...rows.map((row) => row.rentalOrderId), params.rentalOrderId], [rows, params.rentalOrderId]),
+  );
+  const rentalOrderLabelById = useMemo(
+    () => withEntries(newestOrderLabelById, [...pageOrders.values()].map((o) => [o.id, o.orderNumber] as const)),
+    [newestOrderLabelById, pageOrders],
+  );
+  const pageDispatches = useDispatchesByIds(
+    useMemo(() => [...rows.map((row) => row.dispatchId), params.dispatchId], [rows, params.dispatchId]),
+  );
+  const dispatchLabelById = useMemo(
+    () => withEntries(newestDispatchLabelById, [...pageDispatches.values()].map((d) => [d.id, d.dispatchNumber] as const)),
+    [newestDispatchLabelById, pageDispatches],
+  );
 
   const statusFilterValue = params.status ?? "all";
 

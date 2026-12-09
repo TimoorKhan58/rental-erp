@@ -142,6 +142,8 @@ export type ListRentalOrdersParams = {
   reservationStatus?: RentalReservationFilter;
   customerId?: string;
   warehouseId?: string;
+  /** Comma-separated order ids (at most 100): only these orders. */
+  ids?: string;
   /** ISO date — include orders overlapping this range start. */
   eventFrom?: string;
   /** ISO date — include orders overlapping this range end. */

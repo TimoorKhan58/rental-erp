@@ -1,5 +1,6 @@
 import { RENTAL_ORDER_STAGES } from "@/modules/rental-order/domain/rental-order-stage";
 import {
+  IdListSchema,
   OptionalDateSchema,
   PaginationSchema,
   UUIDSchema,
@@ -17,6 +18,12 @@ export const ListRentalOrdersSchema = PaginationSchema.extend({
   reservationStatus: z.enum(["not-started", "partial", "complete"]).optional(),
   customerId: UUIDSchema.optional(),
   warehouseId: UUIDSchema.optional(),
+  /**
+   * Only these orders (comma-separated ids, at most 100), so a list of
+   * dispatches, returns or invoices can show the order number of every row it
+   * shows, however old the order. Huge-data test, 2026-12-09.
+   */
+  ids: IdListSchema,
   sortBy: z.enum(RENTAL_ORDER_SORT_FIELDS).optional(),
   /** Inclusive range start — orders whose event window overlaps [eventFrom, eventTo]. */
   eventFrom: OptionalDateSchema,

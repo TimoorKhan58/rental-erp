@@ -93,6 +93,10 @@ export class PrismaDispatchRepository implements IDispatchRepository {
       filter.rentalOrderId = query.rentalOrderId;
     }
 
+    if (query.ids !== undefined) {
+      filter.ids = query.ids;
+    }
+
     if (query.warehouseId !== undefined) {
       filter.warehouseId = query.warehouseId;
     }

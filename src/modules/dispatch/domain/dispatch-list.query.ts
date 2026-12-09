@@ -10,6 +10,8 @@ export interface DispatchListQuery {
   search?: string;
   status?: DispatchStatus;
   rentalOrderId?: RentalOrderId;
+  /** Only these dispatches. */
+  ids?: string[];
   warehouseId?: string;
   dispatchDateFrom?: Date;
   dispatchDateTo?: Date;

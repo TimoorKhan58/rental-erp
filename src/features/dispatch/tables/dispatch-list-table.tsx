@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useRentalOrdersByIds, withEntries } from "@/features/rental-order/hooks";
 import { ROUTES } from "@/config/routes";
 import { queryKeys } from "@/lib/query";
 import { STATUS_LABELS } from "../mappers";
@@ -57,9 +58,9 @@ export function DispatchListTable({ statusCounts }: DispatchListTableProps = {})
   const {
     rentalOrderOptions,
     warehouseOptions,
-    rentalOrderLabelById,
-    rentalOrderWarehouseById,
-    rentalOrderCustomerById,
+    rentalOrderLabelById: newestOrderLabelById,
+    rentalOrderWarehouseById: newestOrderWarehouseById,
+    rentalOrderCustomerById: newestOrderCustomerById,
     customerNameById,
     warehouseLabelById,
     warehouseNameById,
@@ -81,6 +82,22 @@ export function DispatchListTable({ statusCounts }: DispatchListTableProps = {})
   }, [localSearch, params.search, setSearch]);
 
   const rows = useMemo(() => data?.items ?? [], [data?.items]);
+  // Older orders are not among the newest 100 the filter list loads.
+  const pageOrders = useRentalOrdersByIds(
+    useMemo(() => [...rows.map((row) => row.rentalOrderId), params.rentalOrderId], [rows, params.rentalOrderId]),
+  );
+  const rentalOrderLabelById = useMemo(
+    () => withEntries(newestOrderLabelById, [...pageOrders.values()].map((o) => [o.id, o.orderNumber] as const)),
+    [newestOrderLabelById, pageOrders],
+  );
+  const rentalOrderWarehouseById = useMemo(
+    () => withEntries(newestOrderWarehouseById, [...pageOrders.values()].map((o) => [o.id, o.warehouseId] as const)),
+    [newestOrderWarehouseById, pageOrders],
+  );
+  const rentalOrderCustomerById = useMemo(
+    () => withEntries(newestOrderCustomerById, [...pageOrders.values()].map((o) => [o.id, o.customerId] as const)),
+    [newestOrderCustomerById, pageOrders],
+  );
 
   const statusFilterValue = params.status ?? "all";
 

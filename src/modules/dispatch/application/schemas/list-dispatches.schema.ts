@@ -1,5 +1,6 @@
 import {
   DateSchema,
+  IdListSchema,
   PaginationSchema,
   UUIDSchema,
 } from "@/shared/application/validation";
@@ -13,6 +14,8 @@ import {
 export const ListDispatchesSchema = PaginationSchema.extend({
   status: z.enum(DISPATCH_STATUSES).optional(),
   rentalOrderId: UUIDSchema.optional(),
+  /** Only these dispatches (comma-separated ids, at most 100). */
+  ids: IdListSchema,
   warehouseId: UUIDSchema.optional(),
   dispatchDateFrom: DateSchema.optional(),
   dispatchDateTo: DateSchema.optional(),

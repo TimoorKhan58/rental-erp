@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRentalOrdersByIds, withEntries } from "@/features/rental-order/hooks";
 import { RefreshCwIcon } from "lucide-react";
 import { ActiveFilters, DataTableShell, DataPagination, DateRangeFilter } from "@/components/shared";
 import { SearchInput } from "@/components/design-system/form";
@@ -59,7 +60,7 @@ export function RentalInvoiceListTable({
     clearAllFilters,
   } = useRentalInvoiceListParams();
   const { canIssue, canVoid } = useRentalInvoicePermissions();
-  const { customerOptions, rentalOrderOptions, customerLabelById, rentalOrderLabelById } =
+  const { customerOptions, rentalOrderOptions, customerLabelById, rentalOrderLabelById: newestOrderLabelById } =
     useRentalInvoiceFilterOptions();
   const { data, isLoading, isError, error, refetch, isFetching } = useRentalInvoices(params);
 
@@ -76,7 +77,15 @@ export function RentalInvoiceListTable({
     return () => window.clearTimeout(timer);
   }, [localSearch, params.search, setSearch]);
 
-  const rows = data?.items ?? [];
+  const rows = useMemo(() => data?.items ?? [], [data?.items]);
+  // Older orders are not among the newest 100 the filter list loads.
+  const pageOrders = useRentalOrdersByIds(
+    useMemo(() => [...rows.map((row) => row.rentalOrderId), params.rentalOrderId], [rows, params.rentalOrderId]),
+  );
+  const rentalOrderLabelById = useMemo(
+    () => withEntries(newestOrderLabelById, [...pageOrders.values()].map((o) => [o.id, o.orderNumber] as const)),
+    [newestOrderLabelById, pageOrders],
+  );
 
   const statusFilterValue = params.status ?? "all";
 

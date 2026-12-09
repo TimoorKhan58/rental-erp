@@ -6,7 +6,10 @@ import {
   NotFoundError,
   UnprocessableError,
 } from "@/shared/infrastructure/errors";
-import { mapDriverAdapterError } from "@/shared/infrastructure/errors/driver-adapter-error";
+import {
+  driverAdapterConstraintTarget,
+  mapDriverAdapterError,
+} from "@/shared/infrastructure/errors/driver-adapter-error";
 import { ERROR_CODES } from "@/shared/infrastructure/errors/error-codes";
 import { CrossOrganizationWriteError } from "@/shared/infrastructure/tenancy/organization-scope";
 
@@ -26,14 +29,27 @@ function isPrismaClientError(error: unknown): boolean {
   );
 }
 
-function extractConflictTarget(
+/**
+ * Which unique constraint a P2002 hit. The classic engine put it in
+ * `meta.target`; Prisma 7 with @prisma/adapter-pg leaves that out and reports
+ * `meta.driverAdapterError.cause.constraint` ({ fields } or { index }) instead.
+ * Without the fallback, callers that retry on one specific clash (such as the
+ * next invoice number) never saw it. Found in the huge-data test, 2026-12-09.
+ */
+export function extractConflictTarget(
   meta: Prisma.PrismaClientKnownRequestError["meta"],
 ): unknown {
-  if (meta === undefined || !("target" in meta)) {
+  if (meta === undefined || meta === null) {
     return undefined;
   }
 
-  return meta.target;
+  if ("target" in meta && meta.target !== undefined) {
+    return meta.target;
+  }
+
+  return driverAdapterConstraintTarget(
+    (meta as { driverAdapterError?: { cause?: unknown } }).driverAdapterError?.cause,
+  );
 }
 
 function mapKnownRequestError(
