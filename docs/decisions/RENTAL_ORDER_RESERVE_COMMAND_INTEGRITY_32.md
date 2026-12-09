@@ -4,7 +4,7 @@
 **Status:** PROPOSED — READY FOR IMPLEMENTATION  
 **Date:** 2026-08-17  
 **Baseline HEAD:** `bbe89b4420128bf1fdc03f8d874263fbfda4db9c` (`feat(dispatch): harden claimed-quantity integrity`)  
-**Parent audit:** `docs/audits/PHASE_32_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_32_ENTERPRISE_GAP_AUDIT.md`  
 **Parent phases:** Phase 29 (`CONCURRENT_SAFE_COMMAND_IDEMPOTENCY_29.md`), Phase 30 (`DISPATCH_CLAIMED_QUANTITY_INTEGRITY_30.md`), Phase 31 (`DATE_AWARE_AVAILABILITY_SERIALIZATION_31.md`)
 
 ---

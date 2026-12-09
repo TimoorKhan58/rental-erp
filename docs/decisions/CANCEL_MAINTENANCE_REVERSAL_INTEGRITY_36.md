@@ -4,7 +4,7 @@
 **Status:** PROPOSED — READY FOR IMPLEMENTATION  
 **Date:** 2026-08-27  
 **Baseline HEAD:** `bd8b2201edff441c0022114e379ba19852a645e3` (`feat(payment): harden invoice settlement concurrency`)  
-**Parent audit:** `docs/audits/PHASE_36_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_36_ENTERPRISE_GAP_AUDIT.md`  
 **Parent phases:** Phase 29 (`CONCURRENT_SAFE_COMMAND_IDEMPOTENCY_29.md`), Phase 33 (`MAINTENANCE_REPAIR_CLAIM_BEFORE_SIDE_EFFECTS_33.md`), Phases 28–35 (unchanged)
 
 ---
@@ -35,7 +35,7 @@ After a successful cancellation claim, the service MUST emit exactly one compens
 | Module | Maintenance / Inventory |
 | Defect class | Side-effect predicate derived from stale pre-claim read under cross-command concurrency |
 | Location | `src/modules/maintenance/application/services/cancel-maintenance.service.ts` L74, L94–119 |
-| Audit reference | `docs/audits/PHASE_36_ENTERPRISE_GAP_AUDIT.md` §12 F-36-01 |
+| Audit reference | `docs/archive/phases/PHASE_36_ENTERPRISE_GAP_AUDIT.md` §12 F-36-01 |
 | Phase 33 residual | Phase 33 fixed claim-before-side-effects ordering but left reversal gate on pre-claim `existing.status` |
 
 ---

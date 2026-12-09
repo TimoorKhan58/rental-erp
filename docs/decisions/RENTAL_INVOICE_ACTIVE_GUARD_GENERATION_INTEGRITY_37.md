@@ -4,7 +4,7 @@
 **Status:** PROPOSED — READY FOR IMPLEMENTATION  
 **Date:** 2026-08-27  
 **Baseline HEAD:** `bd8b2201edff441c0022114e379ba19852a645e3` (`feat(payment): harden invoice settlement concurrency`)  
-**Parent audit:** `docs/audits/PHASE_37_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_37_ENTERPRISE_GAP_AUDIT.md`  
 **Parent phases:** Phase 29 (`CONCURRENT_SAFE_COMMAND_IDEMPOTENCY_29.md`), Phase 32 (`RENTAL_ORDER_RESERVE_COMMAND_INTEGRITY_32.md`), Phase 34 (`INVOICE_DISPATCH_ROLLUP_INTEGRITY_34.md`), Phase 35 (`PAYMENT_INVOICE_SETTLEMENT_CONCURRENCY_35.md`), Phase 36 (`CANCEL_MAINTENANCE_REVERSAL_INTEGRITY_36.md`)
 
 ---

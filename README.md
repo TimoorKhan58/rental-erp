@@ -89,7 +89,7 @@ npm run start   # Start production server (after build)
 | [docs/local/LOCAL-FIRST-WINDOWS-RUNBOOK.md](./docs/local/LOCAL-FIRST-WINDOWS-RUNBOOK.md) | **Local-first Windows operator guide** (start, backup, QA vs business DB) |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Coding standards, branching, commits, and review process |
 | [CHANGELOG.md](./CHANGELOG.md) | Version history and release notes |
-| [docs/PROJECT_COMPLETION_REPORT.md](./docs/PROJECT_COMPLETION_REPORT.md) | Final project completion & production-ready verdict |
+| [docs/archive/PROJECT_COMPLETION_REPORT.md](./docs/archive/PROJECT_COMPLETION_REPORT.md) | Final project completion & production-ready verdict |
 | [docs/production/README.md](./docs/production/README.md) | **Production documentation index (Phase 8)** |
 | [docs/production/DEPLOYMENT.md](./docs/production/DEPLOYMENT.md) | Production deployment & go-live guide |
 | [docs/](./docs/) | Technical documentation (architecture, API, UI, etc.) |

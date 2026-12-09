@@ -4,7 +4,7 @@
 **Status:** PROPOSED — READY FOR IMPLEMENTATION  
 **Date:** 2026-08-19  
 **Baseline HEAD:** `bbe89b4420128bf1fdc03f8d874263fbfda4db9c` (`feat(dispatch): harden claimed-quantity integrity`)  
-**Parent audit:** `docs/audits/PHASE_33_ENTERPRISE_GAP_AUDIT.md`  
+**Parent audit:** `docs/archive/phases/PHASE_33_ENTERPRISE_GAP_AUDIT.md`  
 **Parent phases:** Phase 29 (`CONCURRENT_SAFE_COMMAND_IDEMPOTENCY_29.md`), Phases 28–32 (unchanged)
 
 ---
@@ -69,7 +69,7 @@ Under concurrent duplicate commands, two transactions can both pass step 2 again
 | --- | --- |
 | **Severity** | P1 |
 | **Module** | Maintenance / Repair / Inventory |
-| **Audit source** | `docs/audits/PHASE_33_ENTERPRISE_GAP_AUDIT.md` §10 |
+| **Audit source** | `docs/archive/phases/PHASE_33_ENTERPRISE_GAP_AUDIT.md` §10 |
 | **Verified** | Yes — source inspection confirms stock-before-`updateStatus` ordering |
 | **Failure mode** | Duplicate OUT/IN stock movements; workflow status vs inventory desync |
 | **Trigger** | `Promise.allSettled` concurrent start/complete/cancel on same record |

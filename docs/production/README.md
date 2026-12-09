@@ -13,7 +13,7 @@ Central index for Rental ERP production engineering (Phases 8-001 → 8-010).
 | [ROLLBACK.md](./ROLLBACK.md) | App/image/config/DB rollback |
 | [SMOKE_TESTS.md](./SMOKE_TESTS.md) | Module-by-module smoke checklist |
 | [PRODUCTION_VALIDATION.md](./PRODUCTION_VALIDATION.md) | Final go-live gate checklist |
-| [DISASTER_RECOVERY.md](./DISASTER_RECOVERY.md) | DR index, RTO/RPO, testing gate |
+| [runbooks/DISASTER_RECOVERY.md](./runbooks/DISASTER_RECOVERY.md) | DR checklist, RTO/RPO, testing gate |
 
 ---
 
@@ -45,7 +45,7 @@ Central index for Rental ERP production engineering (Phases 8-001 → 8-010).
 | Rotate certificates | [runbooks/CERTIFICATES.md](./runbooks/CERTIFICATES.md) |
 | Failed deployment | [runbooks/FAILED_DEPLOYMENT.md](./runbooks/FAILED_DEPLOYMENT.md) |
 | Backup | [runbooks/BACKUP.md](./runbooks/BACKUP.md) |
-| Restore | [runbooks/RESTORE.md](./runbooks/RESTORE.md) · [runbooks/RESTORE_BACKUPS.md](./runbooks/RESTORE_BACKUPS.md) |
+| Restore | [runbooks/RESTORE.md](./runbooks/RESTORE.md) |
 | Migrations | [runbooks/MIGRATIONS.md](./runbooks/MIGRATIONS.md) |
 | DB maintenance | [runbooks/MAINTENANCE.md](./runbooks/MAINTENANCE.md) |
 | DB incident | [runbooks/INCIDENT_DATABASE.md](./runbooks/INCIDENT_DATABASE.md) |
@@ -57,6 +57,6 @@ Central index for Rental ERP production engineering (Phases 8-001 → 8-010).
 
 | Document | Path |
 |----------|------|
-| Project completion report | [../PROJECT_COMPLETION_REPORT.md](../PROJECT_COMPLETION_REPORT.md) |
+| Project completion report | [../archive/PROJECT_COMPLETION_REPORT.md](../archive/PROJECT_COMPLETION_REPORT.md) |
 | Master specification | [../ERP_MASTER_SPEC.md](../ERP_MASTER_SPEC.md) |
-| Remaining roadmap (future) | [../ERP_REMAINING_ROADMAP.md](../ERP_REMAINING_ROADMAP.md) |
+| Remaining roadmap (future) | [../archive/ERP_REMAINING_ROADMAP.md](../archive/ERP_REMAINING_ROADMAP.md) |
