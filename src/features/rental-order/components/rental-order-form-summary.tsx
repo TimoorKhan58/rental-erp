@@ -81,7 +81,7 @@ export function RentalOrderFormSummary({
             <ClipboardListIcon className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-heading text-base font-semibold leading-tight">Order summary</h2>
+            <h2 className="font-heading text-base font-semibold leading-tight text-primary-foreground">Order summary</h2>
             <p className="text-xs text-primary-foreground/80">
               Review the order before saving.
             </p>

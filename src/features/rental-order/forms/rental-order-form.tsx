@@ -339,6 +339,7 @@ function CreateRentalOrderForm({
                   name="warehouseId"
                   label="Warehouse"
                   placeholder="Pick a warehouse"
+                  className="[&_[data-slot=select-trigger]]:w-full"
                   options={warehouseOptions.map((option) => ({
                     value: option.id,
                     label: option.label,
@@ -415,6 +416,7 @@ function CreateRentalOrderForm({
                     </div>
                     <Switch
                       id={a11y.id}
+                      aria-label="Confirm and hold stock"
                       aria-describedby={`${formId}-hold-hint`}
                       checked={Boolean(field.value)}
                       onCheckedChange={field.onChange}
