@@ -438,6 +438,7 @@ function CreateRentalOrderForm({
                 productOptions={productOptions}
                 startDate={startDate}
                 endDate={endDate}
+                boxed
               />
             </CardContent>
           </Card>

@@ -11,7 +11,7 @@ import {
   StepperField,
 } from "@/components/design-system/form";
 import { AppButton } from "@/components/design-system/button";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { calculateRentalDays } from "../mappers";
 import type { CreateRentalOrderFormValues } from "../schemas";
 import { DateAwareAvailabilityHint } from "../components/date-aware-availability-hint";
@@ -22,6 +22,8 @@ type RentalOrderLineItemsFieldProps = {
   startDate?: string;
   endDate?: string;
   excludeRentalOrderId?: string;
+  /** New order's look: each line in its own box, a − / + quantity, a dashed add button. */
+  boxed?: boolean;
 };
 
 function createEmptyLineItem(startDate: string, endDate: string) {
@@ -45,6 +47,7 @@ export function RentalOrderLineItemsField({
   startDate,
   endDate,
   excludeRentalOrderId,
+  boxed = false,
 }: RentalOrderLineItemsFieldProps) {
   const form = useFormContext<CreateRentalOrderFormValues>();
   const { fields, append, remove } = useFieldArray({
@@ -123,6 +126,14 @@ export function RentalOrderLineItemsField({
     });
   }, [items, rateByProduct, form]);
 
+  const addLine = () =>
+    append(
+      createEmptyLineItem(
+        orderStartDate || calendarDayToIso(new Date()),
+        orderEndDate || calendarDayToIso(new Date(Date.now() + 24 * 60 * 60 * 1000)),
+      ),
+    );
+
   const selectOptions = productOptions.map((option) => ({
     value: option.id,
     label: option.label,
@@ -137,7 +148,7 @@ export function RentalOrderLineItemsField({
         </p>
       ) : null}
 
-      <ul className="space-y-3">
+      <ul className={boxed ? "space-y-3" : "divide-y divide-border rounded-lg border border-border"}>
         {fields.map((field, index) => {
           const line = items?.[index];
           const lineDays =
@@ -147,8 +158,18 @@ export function RentalOrderLineItemsField({
           const amount = (line?.quantity || 0) * (line?.dailyRate || 0) * lineDays;
 
           return (
-            <li key={field.id} className="space-y-3 rounded-lg border border-border bg-muted/30 p-3 md:p-4">
-              <div className="grid grid-cols-2 items-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7rem_2rem]">
+            <li
+              key={field.id}
+              className={boxed ? "space-y-3 rounded-lg border border-border bg-muted/30 p-3 md:p-4" : "space-y-2 p-3"}
+            >
+              <div
+                className={cn(
+                  "grid grid-cols-2 items-start gap-x-3 gap-y-2",
+                  boxed
+                    ? "sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7rem_2rem]"
+                    : "sm:grid-cols-[minmax(0,1fr)_6rem_7.5rem_7rem_2rem]",
+                )}
+              >
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <ComboboxField
                     control={form.control}
@@ -159,13 +180,23 @@ export function RentalOrderLineItemsField({
                     options={selectOptions}
                   />
                 </div>
-                <StepperField
-                  control={form.control}
-                  name={`items.${index}.quantity`}
-                  label="Qty"
-                  min={1}
-                  className="[&_[role=group]]:h-8 [&_[role=group]]:rounded-md [&_[role=group]]:bg-card [&_[role=group]_button]:w-8"
-                />
+                {boxed ? (
+                  <StepperField
+                    control={form.control}
+                    name={`items.${index}.quantity`}
+                    label="Qty"
+                    min={1}
+                    className="[&_[role=group]]:h-8 [&_[role=group]]:rounded-md [&_[role=group]]:bg-card [&_[role=group]_button]:w-8"
+                  />
+                ) : (
+                  <NumberField
+                    control={form.control}
+                    name={`items.${index}.quantity`}
+                    label="Qty"
+                    min={1}
+                    step={1}
+                  />
+                )}
                 <NumberField
                   control={form.control}
                   name={`items.${index}.dailyRate`}
@@ -227,21 +258,26 @@ export function RentalOrderLineItemsField({
         })}
       </ul>
 
-      <button
-        type="button"
-        className="flex w-full items-center gap-2 rounded-lg border border-dashed border-primary/40 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() =>
-          append(
-            createEmptyLineItem(
-              orderStartDate || calendarDayToIso(new Date()),
-              orderEndDate || calendarDayToIso(new Date(Date.now() + 24 * 60 * 60 * 1000)),
-            ),
-          )
-        }
-      >
-        <PlusIcon className="size-4" aria-hidden="true" />
-        Add another item
-      </button>
+      {boxed ? (
+        <button
+          type="button"
+          className="flex w-full items-center gap-2 rounded-lg border border-dashed border-primary/40 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={addLine}
+        >
+          <PlusIcon className="size-4" aria-hidden="true" />
+          Add another item
+        </button>
+      ) : (
+        <AppButton
+          type="button"
+          variant="outline"
+          size="sm"
+          leftIcon={<PlusIcon className="size-4" aria-hidden="true" />}
+          onClick={addLine}
+        >
+          Add another item
+        </AppButton>
+      )}
     </div>
   );
 }
