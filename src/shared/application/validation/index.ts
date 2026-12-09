@@ -14,6 +14,7 @@ export {
   UUIDSchema,
   type SortOrder,
 } from "./common-schemas";
+export { IdListSchema, MAX_ID_LIST } from "./id-list-schema";
 export {
   PaginationSchema,
   type PaginationInput,

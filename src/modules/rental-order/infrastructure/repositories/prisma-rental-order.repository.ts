@@ -222,6 +222,10 @@ export class PrismaRentalOrderRepository implements IRentalOrderRepository {
       filter.startTo = query.startTo;
     }
 
+    if (query.ids !== undefined) {
+      filter.ids = query.ids;
+    }
+
     return runRepositoryPagedQuery(
       this.runner,
       {

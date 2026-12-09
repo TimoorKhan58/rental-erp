@@ -16,6 +16,7 @@ export function toRentalOrderListQuery(
     reservationStatus: input.reservationStatus,
     customerId: input.customerId,
     warehouseId: input.warehouseId,
+    ids: input.ids,
     eventFrom: input.eventFrom,
     eventTo: input.eventTo,
     startFrom: input.startFrom,

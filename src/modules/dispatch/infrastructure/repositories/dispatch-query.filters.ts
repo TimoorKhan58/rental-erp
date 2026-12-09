@@ -19,6 +19,10 @@ export function mapDispatchFilter(
     where.rentalOrderId = String(filter.rentalOrderId);
   }
 
+  if (Array.isArray(filter.ids)) {
+    where.id = { in: filter.ids.map(String) };
+  }
+
   if (filter.warehouseId !== undefined) {
     where.rentalOrder = { warehouseId: String(filter.warehouseId) };
   }

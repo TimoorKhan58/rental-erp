@@ -64,6 +64,8 @@ export type ListDispatchesParams = {
   search?: string;
   status?: DispatchStatus;
   rentalOrderId?: string;
+  /** Comma-separated dispatch ids (at most 100): only these dispatches. */
+  ids?: string;
   warehouseId?: string;
   dispatchDateFrom?: string;
   dispatchDateTo?: string;

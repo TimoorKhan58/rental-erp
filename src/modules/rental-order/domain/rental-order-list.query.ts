@@ -14,6 +14,8 @@ export interface RentalOrderListQuery {
   reservationStatus?: "not-started" | "partial" | "complete";
   customerId?: string;
   warehouseId?: string;
+  /** Only these orders. */
+  ids?: string[];
   /** Inclusive — keep orders with eventEndDate >= eventFrom. */
   eventFrom?: Date;
   /** Inclusive — keep orders with eventStartDate <= eventTo. */

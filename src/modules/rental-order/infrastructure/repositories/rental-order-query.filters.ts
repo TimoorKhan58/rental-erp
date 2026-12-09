@@ -29,6 +29,10 @@ export function mapRentalOrderFilter(
     where.warehouseId = String(filter.warehouseId);
   }
 
+  if (Array.isArray(filter.ids)) {
+    where.id = { in: filter.ids.map(String) };
+  }
+
   if (filter.eventFrom !== undefined) {
     where.eventEndDate = {
       ...(typeof where.eventEndDate === "object" && where.eventEndDate !== null

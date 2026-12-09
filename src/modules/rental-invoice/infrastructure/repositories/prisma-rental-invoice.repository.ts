@@ -100,6 +100,21 @@ export class PrismaRentalInvoiceRepository implements IRentalInvoiceRepository {
   findMaxSequenceForInvoicePrefix(prefix: string): Promise<number> {
     return this.runner.run(
       async (db) => {
+        // Two invoices made at the same moment used to read the same MAX and
+        // clash on the unique number; the clash aborts the whole transaction,
+        // so the caller's retry could never succeed. Take turns instead: this
+        // lock lasts until the surrounding transaction ends (it is a no-op
+        // outside one), per business and numbering prefix. Found in the
+        // huge-data test, 2026-12-09.
+        await db.$executeRaw`
+          SELECT pg_advisory_xact_lock(
+            hashtextextended(
+              'rental-invoice-number:' || current_setting('rentcore.organization_id', true) || ':' || ${prefix},
+              0
+            )
+          )
+        `;
+
         // Use REPLACE(prefix) rather than SUBSTRING(... FROM $n).
         // Parameterized SUBSTRING FROM positions are treated as regex patterns by
         // PostgreSQL prepared statements, which made MAX always return 0 and

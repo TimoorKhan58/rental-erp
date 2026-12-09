@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { extractConflictTarget } from "@/shared/infrastructure/database/prisma-error-mapper";
 import { ConflictError } from "@/shared/infrastructure/errors";
 
 function conflictTargetIncludesInvoiceNumber(target: unknown): boolean {
@@ -22,7 +23,7 @@ function isPrismaInvoiceNumberP2002(cause: unknown): boolean {
     return false;
   }
 
-  return conflictTargetIncludesInvoiceNumber(cause.meta?.target);
+  return conflictTargetIncludesInvoiceNumber(extractConflictTarget(cause.meta));
 }
 
 /**
