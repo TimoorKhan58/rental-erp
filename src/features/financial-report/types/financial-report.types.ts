@@ -39,6 +39,7 @@ export type ProfitLossAccountLine = {
 };
 
 export type ProfitLossResponse = {
+  trend?: Array<{ period: string; revenue: number; expenses: number }>;
   dateFrom: string | null;
   dateTo: string | null;
   revenue: ProfitLossAccountLine[];

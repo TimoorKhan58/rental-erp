@@ -16,7 +16,7 @@ export interface BalanceSheetQuery {
   asOfDate?: Date;
 }
 
-export type ProfitLossQuery = DateRangeQuery;
+export type ProfitLossQuery = DateRangeQuery & { trend?: "daily" | "monthly" };
 
 export interface AccountLedgerQuery extends DateRangeQuery {
   accountId: string;

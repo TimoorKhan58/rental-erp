@@ -42,7 +42,11 @@ export const BalanceSheetQuerySchema = z.object({
   asOfDate: DateSchema.optional(),
 });
 
-export const ProfitLossQuerySchema = DateRangeQuerySchema;
+export const ProfitLossQuerySchema = DateRangeQuerySchema.safeExtend({
+  trend: z.enum(["daily", "monthly"]).optional(),
+}).refine(q => !q.trend || (q.dateFrom && q.dateTo &&
+  q.dateTo.getTime() - q.dateFrom.getTime() < 365 * 86400000),
+  "Trends require a bounded period of up to 365 days.");
 
 export const AccountLedgerQuerySchema = PaginationSchema.extend({
   accountId: UUIDSchema,

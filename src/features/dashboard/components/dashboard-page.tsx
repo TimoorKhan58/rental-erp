@@ -6,23 +6,18 @@ import { useFinancialReportPermissions } from "@/features/financial-report/hooks
 import { useOrganizationName } from "@/features/settings/hooks";
 
 import { useLiveDashboardSummary } from "../hooks";
-import { BusinessInsightsSection } from "../insights/business-insights-section";
+import { DashboardWorkspace } from "./dashboard-workspace";
 import { DashboardGreeting } from "./today/dashboard-greeting";
 import { StockNow } from "./today/stock-and-month";
 import { TodayJobs, TodayNumbers, jobsHeadline } from "./today/today-jobs";
 import { TodayWorklist } from "./today/today-worklist";
 import { WeekSchedule } from "./today/week-schedule";
 
-/**
- * Home (UI redesign): four numbers, today's jobs with one button each, what
- * needs attention, stock right now, then the next 7 days. Below that,
- * business insights for people who read reports.
- */
 export function DashboardPage() {
   const summary = useLiveDashboardSummary();
   const { organizationName } = useOrganizationName();
   // Insights are a report: only for people who may read reports (not workers).
-  const { canReadOperational } = useFinancialReportPermissions();
+  const { canReadOperational, canReadFinancial } = useFinancialReportPermissions();
 
   if (summary.isLoading && !summary.data) {
     return (
@@ -57,7 +52,7 @@ export function DashboardPage() {
       ) : null}
 
       {data ? (
-        <>
+        <DashboardWorkspace summary={data} operational={canReadOperational} financial={canReadFinancial}>
           <TodayNumbers summary={data} />
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <TodayJobs summary={data} />
@@ -67,8 +62,7 @@ export function DashboardPage() {
             </div>
           </div>
           <WeekSchedule today={data.worklist.today} entries={data.worklist.schedule} />
-          {canReadOperational && !data.moneyHidden ? <BusinessInsightsSection /> : null}
-        </>
+        </DashboardWorkspace>
       ) : null}
     </PageContainer>
   );

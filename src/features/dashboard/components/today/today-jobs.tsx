@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 
 import { AppButton } from "@/components/design-system/button";
@@ -119,7 +120,11 @@ export function TodayNumbers({ summary }: { summary: LiveDashboardSummary }) {
  * step (UI redesign). The row opens the order; the button does the step.
  */
 export function TodayJobs({ summary }: { summary: LiveDashboardSummary }) {
-  const jobs = todaysJobs(summary);
+  const [direction, setDirection] = useState("");
+  const [search, setSearch] = useState("");
+  const all = todaysJobs(summary);
+  const jobs = all.filter(job => (!direction || job.direction === direction) &&
+    (job.customerName + " " + job.orderNumber).toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <section
@@ -134,7 +139,13 @@ export function TodayJobs({ summary }: { summary: LiveDashboardSummary }) {
           All orders
         </Link>
       </div>
-      {jobs.length === 0 ? (
+      {all.length > 0 && <div className="flex flex-wrap gap-2 p-3 text-sm">
+        <input className="min-w-0 flex-1 rounded-lg border p-2" type="search" aria-label="Search jobs" placeholder="Customer or order" value={search} onChange={e=>setSearch(e.target.value)} />
+        <select aria-label="Job type" className="rounded-lg border bg-card p-2" value={direction} onChange={e=>setDirection(e.target.value)}>
+          <option value="">All jobs</option><option value="out">Dispatches</option><option value="back">Returns</option>
+        </select>
+      </div>}
+      {jobs.length === 0 && all.length > 0 ? <p className="p-4 text-sm">No matching jobs.</p> : jobs.length === 0 ? (
         <p className="px-4 py-6 text-sm text-muted-foreground">
           Nothing goes out or comes back today. The next 7 days are below.
         </p>

@@ -73,6 +73,7 @@ export function toProfitLossQuery(
   input: ProfitLossQueryParsed,
 ): ProfitLossQuery {
   return {
+    ...(input.trend ? { trend: input.trend } : {}),
     dateFrom: input.dateFrom,
     dateTo: input.dateTo,
   };
@@ -193,6 +194,7 @@ export function toBalanceSheetDto(report: BalanceSheetReport): BalanceSheetDto {
 
 export function toProfitLossDto(report: ProfitLossReport): ProfitLossDto {
   return {
+    ...(report.trend ? { trend: report.trend } : {}),
     dateFrom: toIsoDate(report.dateFrom),
     dateTo: toIsoDate(report.dateTo),
     revenue: report.revenue.map((line) => ({

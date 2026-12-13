@@ -275,3 +275,40 @@ describe("buildBusinessInsights", () => {
     expect(insights.customers.top).toEqual([]);
   });
 });
+
+describe("dashboard period and capacity", () => {
+  it("includes the end date and compares equal prior days across a month boundary", () => {
+    const result = buildBusinessInsights({
+      businessToday: TODAY, now: NOW, timeZone: "Asia/Karachi", months: 12,
+      range: {from:"2026-10-31", to:"2026-11-01", comparison:"prior"},
+      source: source({orders: [
+        order("before",{bookingDate:d(2026,10,30)}),
+        order("first",{bookingDate:d(2026,10,31)}),
+        order("last",{bookingDate:d(2026,11,1)}),
+        order("after",{bookingDate:d(2026,11,2)}),
+      ]}),
+    });
+    expect(result.monthly.map(x=>x.orders)).toEqual([1,1]);
+    expect(result.headline.orders).toMatchObject({current:2,previous:1});
+  });
+
+  it("clamps the prior year to February 28 on leap day",()=>{
+    const window=resolveBusinessInsightsWindow(12,TODAY,{from:"2024-02-29",to:"2024-02-29",comparison:"year"});
+    expect(window.previousFrom).toEqual(d(2023,2,28));
+    expect(window.previousTo).toEqual(window.previousFrom);
+  });
+
+  it("excludes drafts and cancellations and sums only overlapping event days",()=>{
+    const future=(status:string,start:number,end:number)=>order(status,{
+      bookingDate:TODAY,status,eventStartDate:d(2026,11,start),eventEndDate:d(2026,11,end),
+      items:[{productId:"chair",quantity:6,numberOfDays:1,lineTotal:1000}]
+    });
+    const result=build({
+      products:[{id:"chair",name:"Chair",code:"C",unitsOwned:10,purchaseCost:15,categoryName:null,isRentable:true}],
+      orders:[future("RESERVED",20,22),future("CONFIRMED",22,22),future("DRAFT",22,22),
+        future("CANCELLED",22,22),future("CONFIRMED",27,28)]
+    });
+    expect(result.upcoming?.map(x=>x.orders)).toEqual([2,3,3]);
+    expect(result.capacityRisks).toEqual([{name:"Chair",gap:2,date:"2026-11-22"}]);
+  });
+});

@@ -52,7 +52,8 @@ export function shortItemName(name: string): string {
 }
 
 function monthLabel(key: string): string {
-  const [year, month] = key.split("-");
+  const [year, month, day] = key.split("-");
+  if (day) return day+" "+MONTH_SHORT[Number(month)-1];
   return `${MONTH_SHORT[Number(month) - 1]} ${year?.slice(2)}`;
 }
 
@@ -165,7 +166,7 @@ function hasOrders(buckets: Array<{ orders: number }>) {
 // Tabs
 // ---------------------------------------------------------------------------
 
-function OverviewTab({ data, cards }: { data: BusinessInsights; cards: InsightCard[] }) {
+export function OverviewTab({ data, cards }: { data: BusinessInsights; cards: InsightCard[] }) {
   const { headline } = data;
   const trend = data.monthly.map((month) => ({
     label: monthLabel(month.month),
@@ -183,7 +184,7 @@ function OverviewTab({ data, cards }: { data: BusinessInsights; cards: InsightCa
         <Stat label="Customers served" value={formatNumber(headline.activeCustomers.current)} change={headline.activeCustomers.changePercent} />
         <Stat label="Expenses" value={formatCurrency(headline.expenses.current)} change={headline.expenses.changePercent} invert />
       </div>
-      <Panel title="Sales, cash and expenses by month" description="Bars are orders booked in the month; lines are cash received and expenses paid.">
+      <Panel title="Sales, cash and expenses" description="Bars are orders booked; lines are cash received and expenses paid.">
         {trend.some((point) => point.booked > 0 || point.collected > 0 || point.expenses > 0) ? (
           <MoneyTrendChart data={trend} />
         ) : (
@@ -198,7 +199,7 @@ function OverviewTab({ data, cards }: { data: BusinessInsights; cards: InsightCa
   );
 }
 
-function SeasonsTab({ data }: { data: BusinessInsights }) {
+export function SeasonsTab({ data }: { data: BusinessInsights }) {
   const { seasons } = data;
   const enough = seasons.totalOrders > 0;
   const seasonNote = `Based on ${formatNumber(seasons.totalOrders)} events in the last 2 years.`;
@@ -273,7 +274,7 @@ function ProductTable({ products }: { products: BusinessInsightsProduct[] }) {
             <th className="py-2 pr-3 text-right font-medium">Sales</th>
             <th className="py-2 pr-3 text-right font-medium">Per item owned</th>
             <th className="py-2 pr-3 text-right font-medium">Time on rent</th>
-            <th className="py-2 pr-3 text-right font-medium">Paid back</th>
+            <th className="py-2 pr-3 text-right font-medium">Sales / purchase cost</th>
             <th className="py-2 pr-3 text-right font-medium">Hired in</th>
             <th className="py-2 text-right font-medium">Damaged / lost</th>
           </tr>
@@ -309,7 +310,7 @@ function ProductTable({ products }: { products: BusinessInsightsProduct[] }) {
   );
 }
 
-function StockTab({ data }: { data: BusinessInsights }) {
+export function StockTab({ data }: { data: BusinessInsights }) {
   const top = (key: "quantity" | "revenuePerUnit" | "utilizationPercent") =>
     [...data.products]
       .filter((product) => (product[key] ?? 0) > 0)
@@ -356,7 +357,7 @@ function StockTab({ data }: { data: BusinessInsights }) {
   );
 }
 
-function CustomersTab({ data }: { data: BusinessInsights }) {
+export function CustomersTab({ data }: { data: BusinessInsights }) {
   const { customers } = data;
   const mix = data.monthly.map((month) => ({
     label: monthLabel(month.month),
@@ -411,7 +412,7 @@ function CustomersTab({ data }: { data: BusinessInsights }) {
   );
 }
 
-function MoneyTab({ data }: { data: BusinessInsights }) {
+export function MoneyTab({ data }: { data: BusinessInsights }) {
   const { money } = data;
   const methods = money.paymentMethods.map((method) => ({
     label: PAYMENT_METHOD_LABELS[method.method] ?? method.method,
@@ -436,7 +437,7 @@ function MoneyTab({ data }: { data: BusinessInsights }) {
         <Stat label="Still owed" value={formatCurrency(money.outstanding)} note="All open invoices" />
         <Stat label="Overdue" value={formatCurrency(money.overdue)} note="Past the due date" />
         <Stat
-          label="Left after expenses"
+          label="Booked value less expenses"
           value={money.marginPercent === null ? "—" : `${formatNumber(money.marginPercent)}%`}
           note={`Expenses ${formatCurrency(money.expenses)}`}
         />

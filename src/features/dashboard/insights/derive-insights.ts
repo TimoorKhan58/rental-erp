@@ -70,7 +70,7 @@ function peakHours(values: InsightCountValue[]): { start: number; share: number 
 export function deriveInsights(data: BusinessInsights): InsightCard[] {
   const cards: InsightCard[] = [];
   const { headline, seasons, customers, money } = data;
-  const periodName = `the last ${data.period.months} months`;
+  const periodName = `the selected period`;
 
   // Growth
   const change = headline.bookedValue.changePercent;
@@ -81,7 +81,7 @@ export function deriveInsights(data: BusinessInsights): InsightCard[] {
             id: "growth",
             tone: "good",
             title: `Sales up ${formatNumber(change)}%`,
-            detail: `Booked ${formatCurrency(headline.bookedValue.current)} in ${periodName}, against ${formatCurrency(headline.bookedValue.previous)} in the ${data.period.months} months before.`,
+            detail: `Booked ${formatCurrency(headline.bookedValue.current)} in ${periodName}, against ${formatCurrency(headline.bookedValue.previous)} in the comparison period.`,
           }
         : {
             id: "growth",

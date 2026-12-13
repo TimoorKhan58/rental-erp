@@ -160,3 +160,41 @@ describe("BusinessInsightsSection", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Business insights could not be loaded");
   });
 });
+
+vi.mock("@/features/financial-report/hooks/use-financial-report", () => ({
+  useProfitLoss: vi.fn(()=>({data:{totalRevenue:1200,totalExpenses:400,netProfit:800,trend:[]}})),
+  useCashFlow: vi.fn(()=>({})),
+}));
+import { useProfitLoss } from "@/features/financial-report/hooks/use-financial-report";
+import { DashboardWorkspace } from "../components/dashboard-workspace";
+import type { LiveDashboardSummary } from "../types";
+
+describe("dashboard workspace permissions",()=>{
+  const summary={worklist:{today:"2026-11-19",schedule:[],lateReturns:0,unpaidInvoices:0,overdueInvoices:0},
+    pendingReturns:0,repairsPending:0,repairsInProgress:0} as unknown as LiveDashboardSummary;
+  beforeEach(()=>{
+    vi.clearAllMocks();
+    insightsQuery.current={data:insights()};
+  });
+  it.each([[false,false],[true,true]])("keeps operations only when reports=%s and moneyHidden=%s",(operational,moneyHidden)=>{
+    render(<DashboardWorkspace summary={{...summary,moneyHidden}} operational={operational} financial>Job list</DashboardWorkspace>);
+    expect(screen.getByText("Job list")).toBeInTheDocument();
+    expect(screen.queryByText("Business analytics")).not.toBeInTheDocument();
+    expect(useProfitLoss).not.toHaveBeenCalled();
+  });
+  it("does not use cached financial results for operational readers",async()=>{
+    render(<DashboardWorkspace summary={summary} operational financial={false}>Job list</DashboardWorkspace>);
+    expect(screen.queryByText("Net profit")).not.toBeInTheDocument();
+    expect(screen.getByText("Booked value")).toBeInTheDocument();
+    expect(vi.mocked(useProfitLoss).mock.calls.every(([,options])=>options?.enabled===false)).toBe(true);
+    await userEvent.click(screen.getByText("Operations"));
+    expect(screen.getByText("Job list")).toBeInTheDocument();
+  });
+  it("shows profit for financial readers and opens the forecast",async()=>{
+    render(<DashboardWorkspace summary={summary} operational financial>Job list</DashboardWorkspace>);
+    expect(screen.getByText("Net profit")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Business analytics"));
+    await userEvent.click(screen.getByText("Forecast"));
+    expect(screen.getByText("Next 90 days")).toBeInTheDocument();
+  });
+});

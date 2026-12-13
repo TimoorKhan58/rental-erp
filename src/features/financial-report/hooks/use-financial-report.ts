@@ -53,7 +53,7 @@ export function useFinancialReportPermissions() {
 }
 
 export function useProfitLoss(
-  params: DateRangeParams = {},
+  params: DateRangeParams & { trend?: "daily" | "monthly" } = {},
   options: { enabled?: boolean } = {},
 ) {
   return useQuery({

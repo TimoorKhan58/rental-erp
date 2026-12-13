@@ -179,7 +179,17 @@ export class PrismaFinancialReportRepository
   }
 
   async getProfitLoss(query: ProfitLossQuery): Promise<ProfitLossReport> {
-    const aggregates = await this.getAccountBalanceAggregates(query);
+    // Use the same posted lines for both totals and the optional chart.
+    const trend = new Map<string, { period: string; revenue: number; expenses: number }>();
+    const aggregates = await this.getAccountBalanceAggregates(query, query.trend
+      ? (day, type, amount) => {
+          const period = day.toISOString().slice(0, query.trend === "daily" ? 10 : 7);
+          const point = trend.get(period) ?? { period, revenue: 0, expenses: 0 };
+          if (type === "INCOME") point.revenue = roundMoney(point.revenue + amount);
+          else point.expenses = roundMoney(point.expenses + amount);
+          trend.set(period, point);
+        }
+      : undefined);
 
     const revenue = aggregates
       .filter((row) => row.accountType === "INCOME")
@@ -221,6 +231,7 @@ export class PrismaFinancialReportRepository
     return {
       dateFrom: query.dateFrom ?? null,
       dateTo: query.dateTo ?? null,
+      ...(query.trend ? { trend: Array.from(trend.values()) } : {}),
       revenue,
       expenses,
       totalRevenue,
@@ -581,6 +592,7 @@ export class PrismaFinancialReportRepository
 
   async getAccountBalanceAggregates(
     query: TrialBalanceQuery,
+    onLine?: (day: Date, type: AccountType, amount: number) => void,
   ): Promise<AccountBalanceAggregate[]> {
     const dateFilter = buildJournalDateFilter(query.dateFrom, query.dateTo);
 
@@ -609,13 +621,20 @@ export class PrismaFinancialReportRepository
             accountId: true,
             debit: true,
             credit: true,
+            journalEntry: onLine ? { select: { journalDate: true } } : false,
           },
         }),
       { model: MODEL, operation: "getAccountBalanceAggregates.lines" },
     );
 
+    const types = new Map(accounts.map(a => [a.id, a.accountType]));
     const totals = new Map<string, { debit: number; credit: number }>();
     for (const line of lines) {
+      const type = types.get(line.accountId);
+      if (onLine && (type === "INCOME" || type === "EXPENSE")) {
+        onLine(line.journalEntry.journalDate, type, calculateEndingBalance(
+          type, decimalToNumber(line.debit), decimalToNumber(line.credit)));
+      }
       const current = totals.get(line.accountId) ?? { debit: 0, credit: 0 };
       current.debit = roundMoney(current.debit + decimalToNumber(line.debit));
       current.credit = roundMoney(

@@ -55,6 +55,7 @@ export interface ProfitLossAccountLineDto {
 }
 
 export interface ProfitLossDto {
+  trend?: Array<{ period: string; revenue: number; expenses: number }>;
   dateFrom: string | null;
   dateTo: string | null;
   revenue: ProfitLossAccountLineDto[];

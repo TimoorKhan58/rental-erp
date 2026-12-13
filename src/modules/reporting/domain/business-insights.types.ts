@@ -243,7 +243,12 @@ export type BusinessInsightsMoney = {
   damageCharges: number;
 };
 
+export type InsightRange = { from: string; to: string; comparison: "prior" | "year" };
+
 export type BusinessInsights = {
+  upcoming?: Array<{ days: number; orders: number; bookedValue: number }>;
+  capacityRisks?: Array<{ name: string; date: string; gap: number }>;
+  inactiveCustomers?: number;
   period: {
     from: string;
     to: string;

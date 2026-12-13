@@ -6,6 +6,7 @@ import {
   type BusinessInsightsPeriodMonths,
   type BusinessInsightsProduct,
   type BusinessInsightsSource,
+  type InsightRange,
   type InsightBucket,
   type InsightComparedValue,
   type InsightCountValue,
@@ -58,6 +59,7 @@ function startOfMonth(date: Date): Date {
 export function resolveBusinessInsightsWindow(
   months: BusinessInsightsPeriodMonths,
   businessToday: Date,
+  range?: InsightRange,
 ): BusinessInsightsWindow {
   const from = startOfMonth(addMonths(businessToday, -(months - 1)));
   const previousFrom = addMonths(from, -months);
@@ -65,6 +67,14 @@ export function resolveBusinessInsightsWindow(
   const seasonFrom = startOfMonth(
     addMonths(businessToday, -(BUSINESS_INSIGHTS_SEASON_MONTHS - 1)),
   );
+  if (range) {
+    const start = new Date(range.from);
+    const to = new Date(range.to);
+    const shift = to.getTime() - start.getTime() + DAY_MS;
+    const prior = (date: Date) => range.comparison === "year"
+      ? addMonths(date, -12) : new Date(date.getTime() - shift);
+    return { from: start, to, previousFrom: prior(start), previousTo: prior(to), seasonFrom };
+  }
   return { from, to: businessToday, previousFrom, previousTo, seasonFrom };
 }
 
@@ -220,6 +230,7 @@ function onBusinessDays(source: BusinessInsightsSource, timeZone: string): Busin
 
 export function buildBusinessInsights(input: {
   source: BusinessInsightsSource;
+  range?: InsightRange;
   months: BusinessInsightsPeriodMonths;
   businessToday: Date;
   now: Date;
@@ -227,7 +238,7 @@ export function buildBusinessInsights(input: {
 }): BusinessInsights {
   const { months, businessToday, timeZone } = input;
   const source = onBusinessDays(input.source, timeZone);
-  const window = resolveBusinessInsightsWindow(months, businessToday);
+  const window = resolveBusinessInsightsWindow(months, businessToday, input.range);
   const counted = source.orders.filter((order) => !NOT_COUNTED.has(order.status));
   const inPeriod = counted.filter((order) =>
     within(order.bookingDate, window.from, window.to),
@@ -312,9 +323,9 @@ export function buildBusinessInsights(input: {
 
   // --- monthly trend -------------------------------------------------------
   const monthly: BusinessInsightsMonth[] = [];
-  for (let index = 0; index < months; index += 1) {
-    const start = addMonths(window.from, index);
-    const end = new Date(
+  const daily = daysBetween(window.from, window.to) < 45;
+  for (let start = window.from; start <= window.to;) {
+    const end = daily ? start : new Date(
       Math.min(
         Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
         window.to.getTime(),
@@ -324,7 +335,7 @@ export function buildBusinessInsights(input: {
     const customers = customerIds(orders);
     const fresh = [...customers].filter((id) => isNewIn(id, start, end)).length;
     monthly.push({
-      month: monthKey(start),
+      month: daily ? start.toISOString().slice(0,10) : monthKey(start),
       bookedValue: roundMoney(sum(orders)),
       orders: orders.length,
       collected: roundMoney(
@@ -334,6 +345,7 @@ export function buildBusinessInsights(input: {
       newCustomers: fresh,
       returningCustomers: customers.size - fresh,
     });
+    start = new Date(end.getTime() + DAY_MS);
   }
 
   // --- seasons and peaks ---------------------------------------------------
@@ -540,7 +552,42 @@ export function buildBusinessInsights(input: {
   const hireInCost = products.reduce((total, product) => total + product.hireInCost, 0);
   const damageCharges = products.reduce((total, product) => total + product.damageCharges, 0);
 
+  const upcoming = [7, 30, 90].map((days) => {
+    const orders = counted.filter((order) =>
+      ["CONFIRMED", "RESERVED"].includes(order.status) &&
+      order.eventStartDate > businessToday &&
+      order.eventStartDate.getTime() <= businessToday.getTime() + days * DAY_MS);
+    return { days, orders: orders.length, bookedValue: roundMoney(sum(orders)) };
+  });
+
+  // Compare overlapping commitments with owned units before supplier cover.
+  const demand = new Map<string, number[]>();
+  for (const order of counted) {
+    if (["COMPLETED", "RETURNED"].includes(order.status)) continue;
+    const first = Math.max(1, daysBetween(businessToday, order.eventStartDate));
+    const last = Math.min(30, daysBetween(businessToday, order.eventEndDate));
+    if (last < first) continue;
+    for (const item of order.items) {
+      const units = demand.get(item.productId) ?? Array<number>(31).fill(0);
+      for (let i = first; i <= last; i++) units[i] += item.quantity;
+      demand.set(item.productId, units);
+    }
+  }
+  const capacityRisks = source.products.flatMap((product) => {
+    const units = demand.get(product.id);
+    if (!units || !product.isRentable) return [];
+    const peak = Math.max(...units);
+    if (peak <= product.unitsOwned) return [];
+    const date = new Date(businessToday.getTime() + units.indexOf(peak) * DAY_MS);
+    return [{ name: product.name, date: date.toISOString().slice(0,10), gap: peak - product.unitsOwned }];
+  }).sort((a,b) => b.gap - a.gap).slice(0,5);
+  const recent = customerIds(counted.filter(order =>
+    order.bookingDate.getTime() > businessToday.getTime() - 90 * DAY_MS));
+  const inactiveCustomers = source.customers.filter(customer =>
+    customer.firstBookingDate && !recent.has(customer.id)).length;
+
   return {
+    upcoming, capacityRisks, inactiveCustomers,
     period: {
       from: window.from.toISOString(),
       to: window.to.toISOString(),

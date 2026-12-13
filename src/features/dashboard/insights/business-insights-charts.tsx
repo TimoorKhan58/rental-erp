@@ -36,7 +36,7 @@ export type MonthPoint = {
 };
 
 /** Booked sales (bars) with cash collected and expenses (lines), same money axis. */
-export function MoneyTrendChart({ data }: { data: MonthPoint[] }) {
+export function MoneyTrendChart({ data, ledger = false }: { data: MonthPoint[]; ledger?: boolean }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -60,9 +60,10 @@ export function MoneyTrendChart({ data }: { data: MonthPoint[] }) {
           wrapperStyle={{ fontSize: 12 }}
           formatter={(value) => <span className="text-foreground">{value}</span>}
         />
-        <Bar dataKey="booked" name="Sales booked" fill="var(--viz-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-        <Line dataKey="collected" name="Cash collected" stroke="var(--viz-2)" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
-        <Line dataKey="expenses" name="Expenses" stroke="var(--viz-3)" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3 }} activeDot={{ r: 5 }} />
+        {ledger ? <Line dataKey="booked" name="Revenue" stroke="#008c7c" strokeWidth={2.5} dot={{r:2}} /> :
+          <Bar dataKey="booked" name="Sales booked" fill="var(--viz-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />}
+        <Line dataKey="collected" name={ledger?"Net profit":"Cash collected"} stroke={ledger?"#5072e5":"var(--viz-2)"} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+        <Line dataKey="expenses" name="Expenses" stroke={ledger?"#e28b35":"var(--viz-3)"} strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3 }} activeDot={{ r: 5 }} />
       </ComposedChart>
     </ResponsiveContainer>
   );

@@ -1,6 +1,9 @@
 "use client";
 
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ROUTES } from "@/config/routes";
+import { useBranding } from "@/features/branding/use-branding";
 import { useSession } from "@/lib/auth/client";
 import { SidebarBrand } from "@/features/branding/components/sidebar-brand";
 import { Button } from "@/components/ui/button";
@@ -19,6 +22,9 @@ function getInitials(name: string): string {
 }
 
 export function Sidebar() {
+  const { branding } = useBranding();
+  const dashboard = usePathname() === ROUTES.dashboard;
+  const navy = dashboard && !branding.look.sidebarColor && !branding.assets.logoLight && !branding.assets.icon;
   const { collapsed, toggleCollapsed } = useSidebar();
   const { data: session } = useSession();
   const userName = session?.user.name ?? "Guest";
@@ -30,6 +36,7 @@ export function Sidebar() {
       data-collapsed={collapsed}
       className={cn(
         "hidden h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-in-out lg:flex",
+        navy && "dark [--sidebar:#0d2137] [--sidebar-foreground:#cfdae7] [--sidebar-border:#20374e] [--sidebar-accent:#163f4b] [--sidebar-accent-foreground:#64ebd0] [--sidebar-primary:#64ebd0]",
         collapsed ? "w-[4.25rem]" : "w-60",
       )}
     >
