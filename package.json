@@ -9,6 +9,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "check:local": "node --import tsx scripts/check-local.ts",
+    "dev:local": "npm run check:local && next dev --hostname localhost --port 3000",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
@@ -41,7 +43,7 @@
     "db:studio": "prisma studio",
     "demo:wedding": "node ./scripts/seed-wedding-scenario.mjs",
     "seed:malakand": "node ./scripts/seed-malakand-price-list.mjs",
-    "create:admin": "tsx ./scripts/create-admin.ts",
+    "create:admin": "node --import tsx ./scripts/create-admin.ts",
     "business:provision": "tsx ./scripts/provision-business.ts",
     "platform:create-owner": "tsx ./scripts/create-platform-owner.ts",
     "db:auth-generate": "better-auth generate --config src/lib/auth/config.ts -y",

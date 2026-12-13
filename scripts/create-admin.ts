@@ -15,12 +15,20 @@
  */
 import "dotenv/config";
 import { stdin as input, stdout as output } from "node:process";
+import { Writable } from "node:stream";
 import { createInterface } from "node:readline/promises";
 
-import { USER_ROLE_LIST, USER_ROLE_LABELS, type UserRole } from "../src/constants/roles";
+import {
+  USER_ROLE_LIST,
+  USER_ROLE_LABELS,
+  type UserRole,
+} from "../src/constants/roles";
 import { createIdentityApplicationServices } from "../src/modules/identity/infrastructure/factories/create-identity.services";
 import { createSharedDeps } from "../src/shared/infrastructure/di/shared-deps";
-import { ConflictError, NotFoundError } from "../src/shared/infrastructure/errors";
+import {
+  ConflictError,
+  NotFoundError,
+} from "../src/shared/infrastructure/errors";
 import { runInOrganization } from "../src/shared/infrastructure/tenancy/organization-scope";
 
 interface AdminCredentials {
@@ -62,9 +70,7 @@ function resolveProductionCredentials(): AdminCredentials {
   }
 
   if (!isUserRole(role)) {
-    throw new Error(
-      `ADMIN_ROLE must be one of: ${USER_ROLE_LIST.join(", ")}`,
-    );
+    throw new Error(`ADMIN_ROLE must be one of: ${USER_ROLE_LIST.join(", ")}`);
   }
 
   return { name, email, password, role };
@@ -85,11 +91,28 @@ async function promptRequired(
   }
 }
 
+// Readline controls TTY echo. Suppress its output only during the password question.
+let hidden = false;
+const terminal = new Writable({
+  write(chunk, _encoding, done) {
+    if (hidden) done();
+    else output.write(chunk, done);
+  },
+});
+
 async function promptPassword(
   rl: ReturnType<typeof createInterface>,
 ): Promise<string> {
   while (true) {
-    const password = (await rl.question("Password (min 8 chars): ")).trim();
+    output.write("Password (min 8 chars, hidden): ");
+    hidden = true;
+    let password: string;
+    try {
+      password = await rl.question("");
+    } finally {
+      hidden = false;
+      output.write("\n");
+    }
 
     if (password.length >= 8) {
       return password;
@@ -139,18 +162,30 @@ async function resolveInteractiveCredentials(
  */
 async function resolveOrganization(
   deps: ReturnType<typeof createSharedDeps>,
+  rl: ReturnType<typeof createInterface> | null,
 ): Promise<{ id: string; name: string }> {
   const slug = process.env.ADMIN_ORGANIZATION?.trim();
   const organizations = await deps.prisma.organization.findMany({
     where: slug ? { slug } : undefined,
     select: { id: true, name: true, slug: true },
-    take: 2,
+    orderBy: { slug: "asc" },
+    take: rl ? undefined : 2,
   });
 
   if (slug && organizations.length === 0) {
     throw new Error(`No business with slug "${slug}" (ADMIN_ORGANIZATION).`);
   }
 
+  if (organizations.length === 0)
+    throw new Error("No business found. Check the database and migrations.");
+  if (organizations.length > 1 && rl) {
+    for (const business of organizations)
+      console.log(business.slug, "-", business.name);
+    const selected = await promptRequired(rl, "Business slug");
+    const match = organizations.find((b) => b.slug === selected);
+    if (!match) throw new Error("Choose an existing business slug.");
+    return match;
+  }
   if (organizations.length !== 1) {
     throw new Error(
       "Several businesses exist; set ADMIN_ORGANIZATION to the business slug for this administrator.",
@@ -161,15 +196,20 @@ async function resolveOrganization(
 }
 
 async function bootstrapAdministrator(
-  credentials: AdminCredentials,
+  rl: ReturnType<typeof createInterface> | null,
 ): Promise<void> {
   const deps = createSharedDeps();
 
   try {
-    const organization = await resolveOrganization(deps);
+    const organization = await resolveOrganization(deps, rl);
     console.log(`\nBusiness: ${organization.name}`);
 
-    await runInOrganization(organization.id, () => createAdministrator(deps, credentials));
+    const credentials = rl
+      ? await resolveInteractiveCredentials(rl)
+      : resolveProductionCredentials();
+    await runInOrganization(organization.id, () =>
+      createAdministrator(deps, credentials),
+    );
   } finally {
     await deps.prisma.$disconnect();
   }
@@ -210,14 +250,17 @@ async function createAdministrator(
 
 async function main(): Promise<void> {
   const productionMode = hasProductionEnv();
-  const rl = productionMode ? null : createInterface({ input, output });
+  const rl = productionMode
+    ? null
+    : createInterface({
+        input,
+        output: terminal,
+        terminal: Boolean(input.isTTY && output.isTTY),
+        historySize: 0,
+      });
 
   try {
-    const credentials = productionMode
-      ? resolveProductionCredentials()
-      : await resolveInteractiveCredentials(rl!);
-
-    await bootstrapAdministrator(credentials);
+    await bootstrapAdministrator(rl);
   } catch (error) {
     if (error instanceof ConflictError) {
       console.log("\nAdministrator already exists.");

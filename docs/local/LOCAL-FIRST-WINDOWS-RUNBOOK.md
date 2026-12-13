@@ -131,9 +131,9 @@ npm run db:migrate:deploy
 
 Uses `prisma migrate deploy` — applies committed migrations without reset.
 
-### Safe — optional seed (fresh database)
+### Required reference data for a fresh database
 
-On a **new empty** database, seeding loads baseline reference data (roles, accounts, etc.):
+On a **new empty** database, load roles, accounts and notification templates. Missing templates can block order confirmation, dispatch, returns, invoice issue and payments.
 
 ```powershell
 npm run db:seed
@@ -169,11 +169,13 @@ Public sign-up is **disabled**. Create the first user with:
 npm run create:admin
 ```
 
+If several businesses exist, choose the slug before entering account details. The tool shows the business name. Check it carefully. In non-interactive mode, specify `ADMIN_ORGANIZATION` when several businesses exist.
+
 **Interactive prompts (default):**
 
 1. `Name`
 2. `Email`
-3. `Password (min 8 chars)`
+3. `Password (min 8 chars, hidden)`
 4. `Role [owner]:` — press Enter for **owner**, or choose: owner, manager, worker, accountant, viewer
 
 If an administrator with that email already exists, the command reports that and exits without changes.
@@ -194,17 +196,24 @@ npm install
 # .env configured, PostgreSQL running, database rental_erp exists
 npm run db:status
 npm run db:migrate:deploy
-npm run db:seed          # if fresh database / if admin creation requires roles
+npm run db:seed          # fresh installation only
+npm run check:local
 npm run create:admin     # once
 ```
 
 ### Daily development startup
 
+Run from the project root. This optional local launcher checks the URLs, the migration list, the roles, workflow templates and active businesses before starting Next.js on localhost port 3000. It leaves the database and environment files unchanged.
+
 ```powershell
-npm run dev
+npm run dev:local
 ```
 
-Open: **http://localhost:3000**
+Open **http://localhost:3000**. If the port is busy, stop the previous RentCore terminal with Ctrl+C, then retry. Do not stop unrelated processes.
+
+Use `npm run check:local` to run only the checks. For Invalid origin, verify both `APP_URL` and `BETTER_AUTH_URL` match that exact URL in the current PowerShell session and the local environment files. Restart after editing. Keep credentials private.
+
+The check is for local PostgreSQL and HTTP development. Use the existing `npm run dev` for intentionally different configurations. For missing reference data in an existing business, verify the target and backup before making any changes. Review disabled templates separately because seeding skips existing rows.
 
 ### Production-style local startup (after build)
 

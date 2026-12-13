@@ -4,7 +4,7 @@ Production and fresh local environments use the same bootstrap flow. Follow thes
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 22.x
 - PostgreSQL database
 - Environment file configured (copy `.env.example` to `.env` if needed)
 
@@ -37,7 +37,7 @@ npx prisma migrate status
 
 ## 3. Seed
 
-Load essential reference data (roles, units of measure, expense categories):
+Load essential reference data on a fresh installation before the first order. Workflows depend on their notification templates.
 
 ```bash
 npx prisma db seed
@@ -49,6 +49,8 @@ Seeded data:
 
 | Dataset | Records |
 | --- | --- |
+| Notification templates | Eight workflow events including order confirmation and payment posting |
+| Accounts | Default ledger accounts |
 | Roles | `owner`, `manager`, `worker`, `accountant`, `viewer` |
 | Units of measure | `PCS`, `SET`, `DAY` |
 | Expense categories | Fuel, Labour, Vehicle Maintenance, Repair, Office, Purchase, Utility, Transport, Miscellaneous |
